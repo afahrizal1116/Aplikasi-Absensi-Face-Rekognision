@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absensi Wajah Santri</title>
+  <!-- Memanggil library face-api.js gratis -->
+  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 16px; background: #f4f6f9; }
+    video { width: 100%; max-width: 400px; border-radius: 12px; background: #000; }
+    .card { background: white; padding: 16px; border-radius: 12px; max-width: 420px; margin: 12px auto; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    input, button { width: 92%; padding: 10px; margin: 6px 0; border-radius: 8px; border: 1px solid #ccc; }
+    button { background: #198754; color: white; border: none; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>Absensi Wajah Santri</h2>
+  <p id="status">Memuat kamera & model AI...</p>
+  <video id="video" autoplay muted playsinline></video>
+
+  <div class="card">
+    <h3>Daftar Wajah Santri Baru</h3>
+    <input type="text" id="nama" placeholder="Nama Santri">
+    <input type="text" id="kelas" placeholder="Kelas / Kamar">
+    <input type="text" id="wa" placeholder="No WA Wali (contoh: 628123456789)">
+    <button onclick="daftarSantri()">Simpan Wajah Santri</button>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "MASUKKAN_URL_APPS_SCRIPT_ANDA";
+    const MODEL_URL = "https://justadudewhohacks.github.io/face-api.js/models";
+    const video = document.getElementById('video');
+    const statusEl = document.getElementById('status');
+
+    async function mulai() {
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+        faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+        faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+      ]);
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+      video.srcObject = stream;
+      statusEl.innerText = "Siap! Arahkan wajah ke kamera.";
+    }
+
+    async function daftarSantri() {
+      const deteksi = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+        .withFaceLandmarks().withFaceDescriptor();
+      if (!deteksi) return alert("Wajah tidak terdeteksi! Pastikan cahaya terang.");
+
+      const payload = {
+        action: "daftar",
+        id: "S-" + Date.now(),
+        nama: document.getElementById('nama').value,
+        kelas: document.getElementById('kelas').value,
+        wa: document.getElementById('wa').value,
+        descriptor: Array.from(deteksi.descriptor)
+      };
+
+      await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+      alert("Santri berhasil didaftarkan ke Google Sheets!");
+    }
+
+    window.addEventListener('load', mulai);
+  </script>
+</body>
+</html>
