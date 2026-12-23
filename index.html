@@ -8,9 +8,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
 <style>
         /* ==================== CSS STYLESHEET ==================== */
@@ -1288,6 +1285,14 @@ body.tanpa-lengket .top-header{position:relative;top:0}
 body.tanpa-hover .riak{display:none}body.tanpa-hover .btn:hover,body.tanpa-hover .card:hover{transform:none;translate:none}
 html.tanpa-halus{scroll-behavior:auto}
 body.tanpa-atas #keAtas{display:none}
+.absen-sekarang{display:flex;align-items:center;justify-content:center;gap:18px;width:100%;margin-bottom:16px;padding:22px;border:0;border-radius:24px;cursor:pointer;color:#fff;text-align:left;background:linear-gradient(135deg,#059669,#2563eb);box-shadow:0 12px 30px #2563eb55}
+.absen-sekarang i{font-size:2.4rem}.absen-sekarang b{display:block;font-size:1.5rem;color:#fff}.absen-sekarang small{color:#fff}.absen-sekarang:hover{filter:brightness(1.1)}
+/* mode ringan */
+*{transition:none}button,a,.card,.btn,.turun ul,#panelGaya,#keAtas,.isi-hari i,.batang i{transition:transform .2s,translate .2s,opacity .2s,background-color .2s,border-color .2s,visibility .2s,width .4s}
+*,*::before,*::after{backdrop-filter:none!important}
+.page-section::before,.page-section::after,.app-bg-bubbles{display:none}
+body,[data-latar="aurora"],[data-latar="kotak"],#beranda .dashboard-hero-banner{animation:none}
+@media(max-width:900px){#langit{display:none}}
 </style>
 </head>
 <body data-theme="default">
@@ -1346,6 +1351,7 @@ body.tanpa-atas #keAtas{display:none}
       <div class="cincin" id="cincin"><div id="jamBesar">--:--:--</div></div>
       <div><p class="redup" id="salam"></p><div id="tanggalBesar"></div><p class="redup">Waktu Indonesia Barat</p></div>
     </div>
+    <button type="button" class="absen-sekarang" id="absenSekarang"><i class="fa-solid fa-camera"></i><span><b>Absen Sekarang</b><small>Sekali tekan, santri tinggal bergantian di depan kamera</small></span></button>
     <div class="pintas"><button type="button" data-ke="pindai" style="--w:linear-gradient(135deg,#06b6d4,#2563eb)"><i class="fa-solid fa-camera"></i>Scan wajah</button><button type="button" data-ke="manual" style="--w:linear-gradient(135deg,#f59e0b,#ef4444)"><i class="fa-solid fa-pen-to-square"></i>Input manual</button><button type="button" data-ke="rekap" style="--w:linear-gradient(135deg,#10b981,#047857)"><i class="fa-solid fa-table-list"></i>Rekap</button><button type="button" data-ke="kalender" style="--w:linear-gradient(135deg,#a855f7,#ec4899)"><i class="fa-solid fa-calendar-days"></i>Kalender</button></div>
     <div class="card"><h3><i class="fa-solid fa-user-check"></i> Kehadiran hari ini</h3><div class="isi-hari"><i id="isiHari"></i></div><p id="teksHari" class="redup">Memuat data…</p></div>
     <div class="grid-container">
@@ -1395,9 +1401,10 @@ body.tanpa-atas #keAtas{display:none}
         <label class="baris"><input type="checkbox" id="suara" checked> Perintah suara</label>
       </div>
       <div class="hasil" id="hasil" hidden></div>
-      <select class="form-control" id="mode"><option>Berangkat</option><option>Terlambat</option><option>Pulang</option></select>
+      <select id="mode" class="form-control"><option value="Otomatis">Otomatis sesuai jam</option><option>Berangkat</option><option>Terlambat</option><option>Pulang</option></select>
+      <div class="baris" style="margin-bottom:10px"><label>Terlambat mulai <input type="time" id="jamTelat" value="07:00" class="form-control" style="width:auto;margin:0"></label><label>Pulang mulai <input type="time" id="jamPulang" value="12:00" class="form-control" style="width:auto;margin:0"></label><label class="baris"><input type="checkbox" id="tengok" checked> Perintah tengok kiri dan kanan</label></div>
       <input class="form-control" id="ketWajah" placeholder="Keterangan (boleh kosong)">
-      <button class="btn btn-accent" id="bPindai"><i class="fa-solid fa-expand"></i> Pindai dan catat</button>
+      
     </div>
   </section>
 
@@ -1510,9 +1517,9 @@ body.tanpa-atas #keAtas{display:none}
       <div class="vimi-box">
         <h4><i class="fa-solid fa-camera"></i> Absen dengan wajah</h4>
         <ul>
-          <li>Buka menu Pindai dan tunggu tulisan Model siap.</li>
-          <li>Pilih Berangkat, Terlambat, atau Pulang.</li>
-          <li>Klik Pindai dan catat, lalu pastikan nama yang muncul benar.</li>
+          <li>Di beranda, tekan <b>Absen Sekarang</b>. Kamera dan scan berjalan sendiri.</li>
+          <li>Santri bergantian menghadap kamera dan mengikuti perintah yang muncul.</li>
+          <li>Status mengikuti jam: sebelum batas terlambat dicatat Berangkat, sesudahnya Terlambat, lalu Pulang.</li>
         </ul>
       </div>
       <div class="vimi-box">
@@ -1699,18 +1706,6 @@ async function baca(video) {
   if (!d) Swal.fire('Wajah tidak terdeteksi', 'Hadap kamera di tempat terang.', 'warning');
   return d ? Array.from(d.descriptor) : null;
 }
-$('bPindai').onclick = async () => {
-  const daftar = santri.filter(s => s.polaWajah);
-  if (!daftar.length) return Swal.fire('Belum ada wajah', 'Rekam wajah di menu Data santri.', 'info');
-  const pola = await baca($('vPindai'));
-  if (!pola) return;
-  const m = new faceapi.FaceMatcher(daftar.map(s => new faceapi.LabeledFaceDescriptors(s.nis, [new Float32Array(s.polaWajah)])), 0.5);
-  const h = m.findBestMatch(new Float32Array(pola));
-  if (h.label === 'unknown') return Swal.fire('Tidak dikenali', 'Coba lagi atau pakai input manual.', 'error');
-  const s = daftar.find(x => x.nis === h.label);
-  const k = await Swal.fire({ title: s.nama + '?', text: $('mode').value, showCancelButton: true, confirmButtonText: 'Ya, catat', cancelButtonText: 'Bukan' });
-  if (k.isConfirmed) absen({ nis: s.nis, status: $('mode').value, keterangan: $('ketWajah').value, metode: 'Wajah' });
-};
 
 async function simpanSantri(pakaiWajah) {
   const d = { nis: $('nis').value.trim(), nama: $('nama').value.trim(), kelas: $('kelas').value.trim(), wa: $('wa').value.trim() };
@@ -1764,18 +1759,22 @@ pasangTema(localStorage.getItem('tema') || 'default');
 setInterval(() => $('jam').textContent = jamKini() + ' WIB', 1000);
 
 const c = $('langit'), g = c.getContext('2d');
+let warnaLangit = '#2196f3', meteor = [], bingkaiLalu = 0, scanAktif = false;
 const ukur = () => { c.width = innerWidth; c.height = innerHeight; };
-onresize = ukur; ukur();
-const bintang = Array.from({ length: 70 }, () => [Math.random(), Math.random(), Math.random() * 1.5 + .3]);
-let meteor = [];
+addEventListener('resize', ukur); ukur();
+const ringan = matchMedia('(max-width: 900px), (prefers-reduced-motion: reduce)');
+const bintang = Array.from({ length: 30 }, () => [Math.random(), Math.random(), Math.random() * 1.5 + .3]);
+setInterval(() => { warnaLangit = getComputedStyle(document.body).getPropertyValue('--accent-color'); }, 1000);
 (function langit(t = 0) {
-  g.clearRect(0, 0, c.width, c.height);
-  g.fillStyle = g.strokeStyle = getComputedStyle(document.body).getPropertyValue('--accent-color');
-  bintang.forEach(([x, y, r], i) => { g.globalAlpha = .4 + .4 * Math.sin(t / 700 + i); g.beginPath(); g.arc(x * c.width, y * c.height, r, 0, 7); g.fill(); });
-  if (Math.random() < .015) meteor.push({ x: Math.random() * c.width * 1.3, y: -20 });
-  g.globalAlpha = .7; g.lineWidth = 2;
-  meteor = meteor.filter(m => { g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(m.x + 70, m.y - 70); g.stroke(); m.x -= 7; m.y += 7; return m.y < c.height + 80; });
   requestAnimationFrame(langit);
+  if (t - bingkaiLalu < 40 || scanAktif || document.hidden || ringan.matches) return;
+  bingkaiLalu = t;
+  g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = g.strokeStyle = warnaLangit;
+  bintang.forEach(([x, y, r], i) => { g.globalAlpha = .4 + .4 * Math.sin(t / 700 + i); g.beginPath(); g.arc(x * c.width, y * c.height, r, 0, 7); g.fill(); });
+  if (Math.random() < .02 && meteor.length < 3) meteor.push({ x: Math.random() * c.width * 1.3, y: -20 });
+  g.globalAlpha = .7; g.lineWidth = 2;
+  meteor = meteor.filter(m => { g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(m.x + 70, m.y - 70); g.stroke(); m.x -= 12; m.y += 12; return m.y < c.height + 80; });
 })();
 
 
@@ -2140,14 +2139,20 @@ api = async (aksi, data) => {
     return false;
   }
 
+  let pencocok = null, daftarWajah = [];
   async function kenali() {
     const d = await faceapi.detectSingleFace(video, opsi()).withFaceLandmarks().withFaceDescriptor();
     if (!d) return { ada: false };
-    const daftar = santri.filter(s => s.polaWajah);
-    const m = new faceapi.FaceMatcher(daftar.map(s => new faceapi.LabeledFaceDescriptors(s.nis, [new Float32Array(s.polaWajah)])), 0.5);
-    const h = m.findBestMatch(d.descriptor);
-    return { ada: true, santri: daftar.find(s => s.nis === h.label) };
+    const h = pencocok.findBestMatch(d.descriptor);
+    return { ada: true, santri: daftarWajah.find(s => s.nis === h.label) };
   }
+  const statusSekarang = () => {
+    if ($('mode').value !== 'Otomatis') return $('mode').value;
+    const jam = jamKini().slice(0, 5);
+    return jam >= $('jamPulang').value ? 'Pulang' : jam >= $('jamTelat').value ? 'Terlambat' : 'Berangkat';
+  };
+  const sudahAbsen = (nis, status) => rekap.some(r => r.nis === nis && r.tanggal === hariIni() &&
+    (status === 'Pulang' ? r.status === 'Pulang' : r.status === 'Berangkat' || r.status === 'Terlambat'));
 
   function tampilkan(s, mode, pesan) {
     const jam = jamKini().slice(0, 5);
@@ -2167,21 +2172,21 @@ api = async (aksi, data) => {
         if (!aktif(n)) break;
         if (!awal.ada) { $('perintah').textContent = 'Arahkan wajah ke dalam bingkai'; await jeda(300); continue; }
         if (!awal.santri) { $('perintah').textContent = 'Wajah belum terdaftar'; await jeda(900); continue; }
-        const s = awal.santri, mode = $('mode').value, kunci = s.nis + mode;
-        if (Date.now() - (terakhir[kunci] || 0) < 60000 || rekap.some(r => r.nis === s.nis && r.status === mode && r.tanggal === hariIni())) {
-          $('perintah').textContent = s.nama + ' sudah tercatat ' + mode;
+        const s = awal.santri, mode = statusSekarang(), kunci = s.nis + mode;
+        if (Date.now() - (terakhir[kunci] || 0) < 60000 || sudahAbsen(s.nis, mode)) {
+          $('perintah').textContent = s.nama + ' sudah tercatat. Silakan santri berikutnya';
           await jeda(1500); continue;
         }
         maju(20);
         const langkah = [['← Tengok ke kiri', r => r > 0.64], ['Tengok ke kanan →', r => r < 0.36]];
         if (Math.random() < 0.5) langkah.reverse();
         let lulus = true;
-        for (const [i, [teks, cocok]] of langkah.entries()) {
+        for (const [i, [teks, cocok]] of ($('tengok').checked ? langkah : []).entries()) {
           ucap(teks);
           if (!await tunggu(cocok, n)) { lulus = false; break; }
           maju(45 + i * 25);
         }
-        if (lulus) { ucap('Kembali lihat ke depan'); lulus = await tunggu(r => r > 0.43 && r < 0.57, n); }
+        if (lulus && $('tengok').checked) { ucap('Kembali lihat ke depan'); lulus = await tunggu(r => r > 0.43 && r < 0.57, n); }
         if (!aktif(n)) break;
         const akhir = lulus ? await kenali() : null;
         if (!akhir || !akhir.santri || akhir.santri.nis !== s.nis) {
@@ -2193,8 +2198,10 @@ api = async (aksi, data) => {
         maju(100);
         ucap(j.sukses ? 'Terima kasih, ' + s.nama : j.pesan);
         tampilkan(s, mode, j.pesan);
-        if (j.sukses) muat();
-        await jeda(3500);
+        if (j.sukses) rekap.unshift({ baris: 0, tanggal: hariIni(), waktu: jamKini(), nis: s.nis, nama: s.nama, kelas: s.kelas, status: mode, wa: s.wa, keterangan: $('ketWajah').value || '-', statusWa: 'BELUM', metode: 'Wajah' });
+        await jeda(2500);
+        ucap('Silakan santri berikutnya');
+        await jeda(800);
       } catch (err) {
         console.error(err);
         notif('Scan terhenti sebentar, mencoba lagi', 'gagal');
@@ -2205,24 +2212,64 @@ api = async (aksi, data) => {
   }
 
   function berhenti() {
+    const tadi = jalan || scanAktif;
     jalan = false;
+    scanAktif = false;
+    if (tadi) muat();
     maju(0);
     $('kotakPindai').className = 'pindai-kotak';
     $('perintah').textContent = 'Tekan Mulai scan otomatis';
     $('bOtomatis').innerHTML = '<i class="fa-solid fa-play"></i> Mulai scan otomatis';
   }
 
-  $('bOtomatis').onclick = async () => {
-    if (jalan) { putaran++; berhenti(); speechSynthesis?.cancel(); return; }
-    if (!santri.some(s => s.polaWajah)) return Swal.fire('Belum ada wajah', 'Rekam wajah santri dulu di menu Santri.', 'info');
+  async function mulai() {
+    if (jalan) return;
+    if (!santri.some(s => s.polaWajah)) return Swal.fire('Belum ada wajah', 'Data masih dimuat atau belum ada wajah. Rekam wajah di menu Santri.', 'info');
+    $('perintah').textContent = 'Menyiapkan kamera…';
     await nyalakan();
     if (!kamera) return;
-    jalan = true;
+    daftarWajah = santri.filter(s => s.polaWajah);
+    pencocok = new faceapi.FaceMatcher(daftarWajah.map(s => new faceapi.LabeledFaceDescriptors(s.nis, [new Float32Array(s.polaWajah)])), 0.5);
+    jalan = scanAktif = true;
+    g.clearRect(0, 0, c.width, c.height);
     $('bOtomatis').innerHTML = '<i class="fa-solid fa-stop"></i> Hentikan scan';
     notif('Scan otomatis dimulai');
     ulang(++putaran);
+  }
+  $('bOtomatis').onclick = () => { if (jalan) { putaran++; berhenti(); speechSynthesis?.cancel(); } else mulai(); };
+  $('absenSekarang').onclick = async () => {
+    document.querySelector('.nav-link[data-h="pindai"]').click();
+    // tunggu data dan model siap, tanpa perlu ditekan lagi
+    for (let i = 0; i < 80 && (!modelSiap || !santri.length); i++) { $('perintah').textContent = 'Menyiapkan data dan model…'; await jeda(250); }
+    if (!$('pindai').classList.contains('active')) return;
+    if (!modelSiap) return Swal.fire('Model belum siap', 'Cek internet, lalu muat ulang halaman.', 'error');
+    mulai();
   };
+  for (const id of ['jamTelat', 'jamPulang']) {
+    $(id).value = localStorage.getItem(id) || $(id).value;
+    $(id).onchange = () => localStorage.setItem(id, $(id).value);
+  }
   document.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => { if (b.dataset.h !== 'pindai' && jalan) { putaran++; berhenti(); } }));
+})();
+</script>
+<script>
+/* Pustaka ekspor dimuat saat pertama dipakai; grafik digambar hanya saat beranda terlihat */
+(() => {
+  const muatan = {};
+  const skrip = u => muatan[u] ||= new Promise((ok, gagal) => { const e = document.createElement('script'); e.src = u; e.onload = ok; e.onerror = () => { delete muatan[u]; e.remove(); gagal(); }; document.head.appendChild(e); });
+  const tunda = (id, daftar) => {
+    const asli = $(id).onclick;
+    $(id).onclick = async () => {
+      try { for (const u of daftar) await skrip(u); asli(); }
+      catch { Swal.fire('Gagal memuat', 'Cek internet lalu coba lagi.', 'error'); }
+    };
+  };
+  tunda('xls', ['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js']);
+  tunda('pdf', ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js']);
+  const gambar = gambarGrafik;
+  gambarGrafik = () => { if ($('beranda').classList.contains('active')) gambar(); };
+  document.querySelectorAll('[data-h="beranda"]').forEach(b => b.addEventListener('click', () => gambarGrafik()));
+  Chart.defaults.animation = false;
 })();
 </script>
 </body>
