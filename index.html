@@ -1990,7 +1990,7 @@ $('sinkron').onclick = muat;
 $('keluar').onclick = () => { sessionStorage.clear(); localStorage.removeItem('cadangan'); location.reload(); };
 function pasangTema(t) { document.body.dataset.theme = t; $('tema').value = t; localStorage.setItem('tema5', t); }
 $('tema').onchange = e => { pasangTema(e.target.value); gambarGrafik(); };
-pasangTema('default');
+pasangTema(localStorage.getItem('tema5') || 'default');
 setInterval(() => $('jam').textContent = jamKini() + ' WIB', 1000);
 
 const c = $('langit'), g = c.getContext('2d');
@@ -3059,16 +3059,13 @@ body.sisi-hp #menu .nav-link{justify-content:flex-start;padding-left:16px}body.s
 })();
 </script>
 <style>
-/* ===== Serba biru ===== */
+/* ===== Warna khusus tema Biru ===== */
 body[data-theme="default"]{--tombol:#1d4ed8;--secondary-color:#1b4f9c;--accent-color:#2563eb}
-#tema,#pTema,#panelGaya h4:first-of-type{display:none!important}
-#beranda .grid-container .card-compact:nth-child(1){background-color:#1e3a8a!important}
-#beranda .grid-container .card-compact:nth-child(2){background-color:#1d4ed8!important}
-#beranda .grid-container .card-compact:nth-child(3){background-color:#0369a1!important}
-#beranda .grid-container .card-compact:nth-child(4){background-color:#1e40af!important}
-#beranda .dashboard-hero-banner,body .absen-sekarang{background:linear-gradient(120deg,#0f172a,#1b3b6f,#1d4ed8)!important}
-#app .pintas i{background:linear-gradient(135deg,#38bdf8,#1d4ed8)!important}
-#bGaya{background:linear-gradient(135deg,#38bdf8,#1e3a8a)}
+body[data-theme="default"] #beranda .grid-container .card-compact:nth-child(1){background-color:#1e3a8a!important}
+body[data-theme="default"] #beranda .grid-container .card-compact:nth-child(2){background-color:#1d4ed8!important}
+body[data-theme="default"] #beranda .grid-container .card-compact:nth-child(3){background-color:#0369a1!important}
+body[data-theme="default"] #beranda .grid-container .card-compact:nth-child(4){background-color:#1e40af!important}
+body[data-theme="default"] #app .pintas i{background:linear-gradient(135deg,#38bdf8,#1d4ed8)!important}
 /* ===== Kata mutiara dan hadis ===== */
 #motivasi{white-space:pre-line;line-height:1.7;border-left-color:#1d4ed8}
 </style>
@@ -3097,6 +3094,107 @@ body[data-theme="default"]{--tombol:#1d4ed8;--secondary-color:#1b4f9c;--accent-c
   }
   ganti();
   setInterval(() => { if (!document.hidden && diBeranda()) ganti(); }, 8000);
+})();
+</script>
+<style>
+/* ===== Latar belakang (kini benar-benar berganti) ===== */
+body[data-latar="aurora"]{background:radial-gradient(circle at 15% 20%,color-mix(in srgb,var(--secondary-color) 40%,transparent),transparent 40%),radial-gradient(circle at 85% 70%,color-mix(in srgb,var(--accent-color) 35%,transparent),transparent 40%),var(--bg-color)!important;background-attachment:fixed!important}
+body[data-latar="gradasi"]{background:linear-gradient(-45deg,var(--bg-color),color-mix(in srgb,var(--secondary-color) 35%,var(--bg-color)),var(--bg-color),color-mix(in srgb,var(--accent-color) 30%,var(--bg-color)))!important;background-size:400% 400%!important;animation:appBodyGradient 14s ease infinite}
+body[data-latar="kotak"]{background:linear-gradient(#8883 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,#8883 1px,transparent 1px) 0 0/34px 34px,var(--bg-color)!important;animation:kisi 6s linear infinite}
+body[data-latar="titik"]{background:radial-gradient(color-mix(in srgb,var(--judul) 35%,transparent) 2px,transparent 2px) 0 0/26px 26px,var(--bg-color)!important}
+body[data-latar="garis"]{background:repeating-linear-gradient(45deg,transparent 0 18px,#8882 18px 20px),var(--bg-color)!important}
+/* ===== Gaya perpindahan halaman ===== */
+body[data-transisi="geser"] #app .page-section.active>*{animation-name:dariKanan}@keyframes dariKanan{from{opacity:0;translate:60px 0}}
+body[data-transisi="balik"] #app .page-section.active>*{animation-name:balik}@keyframes balik{from{opacity:0;transform:perspective(700px) rotateX(-50deg)}}
+body[data-transisi="tanpa"] #app .page-section.active>*{animation:none}
+body.tanpa-siluet #siluet{display:none}
+body.tanpa-gerak #app *,body.tanpa-gerak #siluet *{animation:none!important}
+#bTema{width:100%;margin-bottom:8px;background:#ffffff1f;border:0;border-radius:5px;padding:8px;cursor:pointer}
+@media(max-width:768px){body:not(.sisi-hp) #bTema span{display:none}}
+body.sisi-ringkas #bTema span{display:none}
+#panelGaya input[type=color]{width:52px;height:34px;border:0;background:none;cursor:pointer}
+/* ===== Catatan mini ===== */
+#fCatat{display:flex;gap:8px;margin:10px 0}#fCatat input{margin:0}
+#dCatat label{display:flex;align-items:center;gap:10px;padding:9px;border-bottom:1px solid #8883;animation:geser .4s backwards}
+#dCatat span{flex:1;overflow-wrap:anywhere}#dCatat input:checked+span{text-decoration:line-through;opacity:.55}
+</style>
+<script>
+/* ===== Pilihan gaya tambahan dan catatan mini ===== */
+(() => {
+  const ambil = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+  const taruh = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+  // Latar tambahan
+  $('pLatar').insertAdjacentHTML('beforeend', '<button type="button" data-v="titik">Titik</button><button type="button" data-v="garis">Garis</button>');
+  $('pLatar').querySelectorAll('button').forEach(b => b.classList.toggle('dipilih', b.dataset.v === ambil('latar', 'aurora')));
+
+  $('pLatar').insertAdjacentHTML('afterend', `<h4>Warna kesukaan</h4>
+    <div class="sakelar"><span>Warna tombol dan judul</span><input type="color" id="wAksen" value="#1d4ed8" aria-label="Warna tombol dan judul"></div>
+    <div class="sakelar"><span>Warna latar</span><input type="color" id="wLatar" value="#bcd6f2" aria-label="Warna latar"></div>
+    <button type="button" class="btn pucat" id="wReset" style="margin-top:8px">Kembali ke warna tema</button>
+    <h4>Gaya perpindahan halaman</h4><div class="pilihan" id="pTransisi">${[['zoom', 'Zoom'], ['geser', 'Geser'], ['balik', 'Balik'], ['tanpa', 'Tanpa']].map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('')}</div>
+    <h4>Animasi</h4>
+    <label class="sakelar"><span>Siluet masjid</span><input type="checkbox" id="aSiluet"></label>
+    <label class="sakelar"><span>Animasi bergerak</span><input type="checkbox" id="aGerak"></label>`);
+
+  // Warna kesukaan: teks disesuaikan otomatis agar tetap terbaca
+  const terang = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114 > 150; };
+  const gaya = document.body.style;
+  function warna() {
+    ['--tombol', '--teks-tombol', '--secondary-color', '--accent-color', '--judul', '--bg-color', '--card-bg', '--text-color', '--text-muted'].forEach(v => gaya.removeProperty(v));
+    const a = ambil('wAksen', ''), l = ambil('wLatar', '');
+    if (l) {
+      const teks = terang(l) ? '#111827' : '#f8fafc';
+      gaya.setProperty('--bg-color', l);
+      gaya.setProperty('--card-bg', `color-mix(in srgb, ${l} 88%, ${terang(l) ? '#fff' : '#94a3b8'})`);
+      gaya.setProperty('--text-color', teks); gaya.setProperty('--text-muted', teks); gaya.setProperty('--judul', teks);
+      $('wLatar').value = l;
+    }
+    if (a) {
+      gaya.setProperty('--tombol', a); gaya.setProperty('--teks-tombol', terang(a) ? '#111827' : '#ffffff');
+      gaya.setProperty('--secondary-color', a); gaya.setProperty('--accent-color', a);
+      gaya.setProperty('--judul', `color-mix(in srgb, ${a} 55%, var(--text-color))`);
+      $('wAksen').value = a;
+    }
+  }
+  for (const id of ['wAksen', 'wLatar']) $(id).onchange = e => { taruh(id, e.target.value); warna(); gambarGrafik(); };
+  $('wReset').onclick = () => { taruh('wAksen', ''); taruh('wLatar', ''); warna(); gambarGrafik(); };
+  // Memilih tema menghapus warna buatan sendiri, agar tema tampil utuh
+  $('pTema').addEventListener('click', e => { if (e.target.closest('button')) $('wReset').click(); });
+  $('tema').addEventListener('change', () => $('wReset').click());
+  warna();
+
+  const transisi = v => {
+    document.body.dataset.transisi = v; taruh('transisi', v);
+    $('pTransisi').querySelectorAll('button').forEach(b => b.classList.toggle('dipilih', b.dataset.v === v));
+  };
+  $('pTransisi').onclick = e => { const b = e.target.closest('button'); if (b) transisi(b.dataset.v); };
+  transisi(ambil('transisi', 'zoom'));
+  for (const [id, kelas] of [['aSiluet', 'tanpa-siluet'], ['aGerak', 'tanpa-gerak']]) {
+    const c = $(id);
+    c.checked = ambil(id, '1') === '1';
+    const pakai = () => document.body.classList.toggle(kelas, !c.checked);
+    c.onchange = () => { taruh(id, c.checked ? '1' : '0'); pakai(); };
+    pakai();
+  }
+
+  // Tombol Tema di sidebar
+  $('keluar').insertAdjacentHTML('beforebegin', '<button type="button" id="bTema" title="Tema dan gaya"><i class="fa-solid fa-palette"></i> <span>Tema &amp; gaya</span></button>');
+  $('bTema').onclick = () => { $('panelGaya').classList.add('buka'); $('bGaya').setAttribute('aria-expanded', true); };
+
+  // Catatan mini
+  document.querySelector('#beranda .pintas').insertAdjacentHTML('afterend', `<div class="card"><h3><i class="fa-solid fa-note-sticky"></i> Catatan mini</h3>
+    <form id="fCatat"><input class="form-control" id="iCatat" placeholder="Tulis catatan…" maxlength="200" aria-label="Catatan baru" required><button class="btn btn-accent">Tambah</button></form>
+    <div id="dCatat"></div><small class="redup">Tersimpan di perangkat ini.</small></div>`);
+  let daftar = []; try { daftar = JSON.parse(ambil('catatanMini', '[]')) || []; } catch {}
+  function gambar() {
+    $('dCatat').innerHTML = daftar.map((c, i) => `<label><input type="checkbox" data-i="${i}" ${c.selesai ? 'checked' : ''}><span>${esc(c.teks)}</span><button type="button" class="btn pucat" data-buangcatat="${i}" aria-label="Hapus catatan"><i class="fa-solid fa-trash"></i></button></label>`).join('') || '<p class="redup">Belum ada catatan.</p>';
+  }
+  const simpan = () => { taruh('catatanMini', JSON.stringify(daftar)); gambar(); };
+  $('fCatat').onsubmit = e => { e.preventDefault(); const t = $('iCatat').value.trim(); if (!t) return; daftar.unshift({ teks: t }); $('iCatat').value = ''; simpan(); };
+  $('dCatat').onchange = e => { daftar[e.target.dataset.i].selesai = e.target.checked; simpan(); };
+  $('dCatat').onclick = e => { const b = e.target.closest('[data-buangcatat]'); if (b) { e.preventDefault(); daftar.splice(b.dataset.buangcatat, 1); simpan(); } };
+  gambar();
 })();
 </script>
 </body>
