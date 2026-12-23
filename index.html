@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SiAbsen AI — MA Al Ikhlas Berbah</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
@@ -1366,6 +1366,17 @@ body .absen-sekarang{background:var(--secondary-color);border-radius:16px}
 .top-header{background:var(--bg-color)!important}
 body .absen-sekarang{margin-bottom:22px}
 @media(max-width:400px){.u-tgl{flex-wrap:wrap}.u-tgl>div,.u-tgl>div:nth-child(3){flex:1 1 40%}.header-title h1{font-size:1rem}}
+
+/* ===== Judul, font, dan kartu kelas ===== */
+h1,h2,h3,h4,.angka,#jamBesar,.ubin b,#salam,.nav-link,.swal2-title,#kTab .btn{font-family:'Outfit','Plus Jakarta Sans',system-ui,sans-serif!important}
+h1,h2,h3{letter-spacing:.2px}h3{font-size:1.2rem}
+.header-title h1{color:var(--secondary-color)!important;-webkit-text-fill-color:currentColor;background:none}
+.sidebar .nav-menu{overflow-x:hidden}
+.kartu-kelas{border-top:5px solid var(--secondary-color);border-radius:18px}
+.kartu-kelas h3{color:var(--secondary-color);font-size:1.5rem;margin-bottom:6px}
+.kartu-kelas tbody tr:nth-child(even){background:#8881}.kartu-kelas tbody tr:hover{background:#8883}
+.kartu-kelas th{font-family:'Outfit',sans-serif;text-transform:uppercase;font-size:.75rem;letter-spacing:1px;color:var(--text-muted)}
+.avatar{display:inline-grid;place-items:center;width:30px;height:30px;margin-right:10px;border-radius:50%;color:#fff;font-weight:700;background:#2563eb}.avatar.p{background:#db2777}
 </style>
 </head>
 <body data-theme="default">
@@ -1394,10 +1405,10 @@ body .absen-sekarang{margin-bottom:22px}
 <div id="app" class="app-wrapper" style="display:none">
 <aside class="sidebar" id="menu">
   <div class="sidebar-header"><i class="fa-solid fa-mosque animated-bell-icon"></i><h3>MA Al Ikhlas</h3><p id="siapa"></p></div>
-  <ul class="nav-menu"><li class="nav-item"><a class="nav-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a></li><li class="nav-item"><a class="nav-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a></li><li class="nav-item"><a class="nav-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Manual</span></a></li><li class="nav-item"><a class="nav-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Santri</span></a></li><li class="nav-item"><a class="nav-link" data-h="kelas"><i class="fa-solid fa-chalkboard-user"></i><span>Daftar Kelas</span></a></li><li class="nav-item"><a class="nav-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap</span></a></li><li class="nav-item"><a class="nav-link" data-h="kalender"><i class="fa-solid fa-calendar-days"></i><span>Kalender</span></a></li><li class="nav-item"><a class="nav-link" data-h="laporan"><i class="fa-solid fa-file-signature"></i><span>Laporan &amp; Kartu</span></a></li><li class="nav-item"><a class="nav-link" data-h="akun"><i class="fa-solid fa-users-gear"></i><span>Akun petugas</span></a></li><li class="nav-item"><a class="nav-link" data-h="sekolah"><i class="fa-solid fa-mosque"></i><span>Tentang MA</span></a></li><li class="nav-item"><a class="nav-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></li></ul>
+  <ul class="nav-menu"><li class="nav-item"><a class="nav-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a></li><li class="nav-item"><a class="nav-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a></li><li class="nav-item"><a class="nav-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Manual</span></a></li><li class="nav-item"><a class="nav-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Santri</span></a></li><li class="nav-item"><a class="nav-link" data-h="daftarkelas"><i class="fa-solid fa-chalkboard-user"></i><span>Daftar Kelas</span></a></li><li class="nav-item"><a class="nav-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap</span></a></li><li class="nav-item"><a class="nav-link" data-h="kalender"><i class="fa-solid fa-calendar-days"></i><span>Kalender</span></a></li><li class="nav-item"><a class="nav-link" data-h="laporan"><i class="fa-solid fa-file-signature"></i><span>Laporan &amp; Kartu</span></a></li><li class="nav-item"><a class="nav-link" data-h="akun"><i class="fa-solid fa-users-gear"></i><span>Akun petugas</span></a></li><li class="nav-item"><a class="nav-link" data-h="sekolah"><i class="fa-solid fa-mosque"></i><span>Tentang MA</span></a></li><li class="nav-item"><a class="nav-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></li></ul>
   <div class="sidebar-footer"><button class="btn-logout" id="keluar"><i class="fa-solid fa-power-off"></i> Keluar</button></div>
 </aside>
-<nav class="mobile-nav"><a class="mobile-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a><a class="mobile-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a><a class="mobile-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Manual</span></a><a class="mobile-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Santri</span></a><a class="mobile-link" data-h="kelas"><i class="fa-solid fa-chalkboard-user"></i><span>Kelas</span></a><a class="mobile-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap</span></a><a class="mobile-link" data-h="kalender"><i class="fa-solid fa-calendar-days"></i><span>Kalender</span></a><a class="mobile-link" data-h="laporan"><i class="fa-solid fa-file-signature"></i><span>Laporan</span></a><a class="mobile-link" data-h="akun"><i class="fa-solid fa-users-gear"></i><span>Akun</span></a><a class="mobile-link" data-h="sekolah"><i class="fa-solid fa-mosque"></i><span>Tentang MA</span></a><a class="mobile-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></nav>
+<nav class="mobile-nav"><a class="mobile-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a><a class="mobile-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a><a class="mobile-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Manual</span></a><a class="mobile-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Santri</span></a><a class="mobile-link" data-h="daftarkelas"><i class="fa-solid fa-chalkboard-user"></i><span>Kelas</span></a><a class="mobile-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap</span></a><a class="mobile-link" data-h="kalender"><i class="fa-solid fa-calendar-days"></i><span>Kalender</span></a><a class="mobile-link" data-h="laporan"><i class="fa-solid fa-file-signature"></i><span>Laporan</span></a><a class="mobile-link" data-h="akun"><i class="fa-solid fa-users-gear"></i><span>Akun</span></a><a class="mobile-link" data-h="sekolah"><i class="fa-solid fa-mosque"></i><span>Tentang MA</span></a><a class="mobile-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></nav>
 <main class="main-content">
   <header class="top-header">
     <div class="header-title"><h1 class="animated-dashboard-title" id="judul">Beranda</h1><p>SiAbsen AI MA Al Ikhlas Berbah</p></div>
@@ -1512,7 +1523,7 @@ body .absen-sekarang{margin-bottom:22px}
     <div class="card tabel"><table><thead><tr><th>NIS</th><th>Nama</th><th>Kelas</th><th>Wajah</th><th>Aksi</th></tr></thead><tbody id="tSantri"></tbody></table></div>
   </section>
 
-  <section id="kelas" class="page-section">
+  <section id="daftarkelas" class="page-section">
     <div class="card">
       <h3>Daftar kelas</h3>
       <p class="redup" id="kStatus"></p>
@@ -2513,7 +2524,7 @@ api = async (aksi, data) => {
   const AWAL = [["0099354346", "AGISTA LOVESIA PUTRI", "P", "X"], ["0107933082", "AZAH FAUZIYAH", "P", "X"], ["0108359668", "DAFA NAUVA PRADITYA", "L", "X"], ["0119282674", "DEVA NAJWA NUR LATIFAH", "P", "X"], ["0113195193", "FARAH ATIKAH", "P", "X"], ["3111041820", "FARHAN FADILLAH ZAELANI", "L", "X"], ["0113549577", "FRENITIAS KHOLISMA PUTRI", "P", "X"], ["0103339544", "LINDA TRI AYUNI", "P", "X"], ["3111217702", "MAYHAR ELFINA RACHMAWATI", "P", "X"], ["0112564165", "MIRZA NAUFAL AFKAR RAMADHAN", "L", "X"], ["0112128541", "MOHAMMAD HANAN ASYAFA", "L", "X"], ["0107666627", "NAFI'ATUR ROSYADAH", "P", "X"], ["0103646878", "NATHANIA SALMA SAFITRI", "P", "X"], ["3106427833", "OCTAVIAN MAULANA DWI PRAYOGO", "L", "X"], ["0101637724", "REZA AHMAD SAPUTRA", "L", "X"], ["0115236230", "RIZKY ZHAFIRA RAMADHANI", "P", "X"], ["0102416490", "ALIFIA ALININDYA PUTRI", "P", "XI.1"], ["3098345683", "EKA ITA ASTUTI", "P", "XI.1"], ["0105702085", "FATHIA NUHAA LATHIFAH", "P", "XI.1"], ["3107494710", "IRSYAD 'ABDURRAHMAN ADDAKHIL", "L", "XI.1"], ["3103386561", "KHASOL MOCHAMED ARIQ", "L", "XI.1"], ["0103970357", "MUHAMMAD BARIK MAHDI", "L", "XI.1"], ["0093313879", "OCKTAVIANA NUR ZHARIFAH", "P", "XI.1"], ["0097915266", "SHOFIYYATUN NISA'", "P", "XI.1"], ["0094914940", "ADELIA EKA NUR FITRIYANI", "P", "XI.2"], ["0106321970", "AHCMAD ZAKI DAUSAD", "L", "XI.2"], ["0107460077", "AMANDA LIRIS ZADA", "P", "XI.2"], ["0093085845", "AZZIS ALIKHAS NURRIN", "L", "XI.2"], ["0105519911", "DHEA NOVITA", "P", "XI.2"], ["3109159984", "FATHI DUHA MUBAROK", "L", "XI.2"], ["0094780181", "HASNA AULIA SYIFA", "P", "XI.2"], ["0107896293", "MUHAMMAD NAWFAL ELNIA ALZHARIIF", "L", "XI.2"], ["0107287903", "MUHAMMAD REIHAN WIJAYA", "L", "XI.2"], ["0099551808", "RAFI AHMAD KURNIAWAN", "L", "XI.2"], ["0105850986", "RYFA KURNIAWAN", "L", "XI.2"], ["3106255285", "WENING SEKAR SUCI", "P", "XI.2"], ["0082365810", "AZIZAH AZZAHRA NUR RAMADHANI", "P", "XII.1"], ["3093259470", "AZZAHRA TAUFIANA SETYAMURTI", "P", "XII.1"], ["0086104115", "CAROLIN GISELLA ADELIA PUTRI", "P", "XII.1"], ["0083906275", "MUHAMMAD ALFIAN ARDIANSYAH", "L", "XII.1"], ["0091788385", "MUHAMMAD ASYAM AADIL", "L", "XII.1"], ["3096930941", "MUMTAZA WAFDA IMALA", "P", "XII.1"], ["0083115553", "MUTMAINNAH YIPING SUSANTI", "P", "XII.1"], ["0093065225", "NABILA ARDELIA PUTRI", "P", "XII.1"], ["0086126829", "NUR HAFIZAH", "P", "XII.1"], ["0095186897", "OBAMA SAPUTRA", "L", "XII.1"], ["0081905287", "SOVIA NURASILA", "P", "XII.1"], ["0085280811", "AHMAD FAIDH RAMADHAN", "L", "XII.2"], ["3097857847", "ALDO YOGI PRATAMA", "L", "XII.2"], ["0095446336", "AMAYRA MUTIARA SANI", "P", "XII.2"], ["0082219965", "ASSYIFA CAHYA NING TYAS", "P", "XII.2"], ["0083577154", "ATHIFA RIZKY NURAINI", "P", "XII.2"], ["0097629311", "HANIF SYABB FAJAR", "L", "XII.2"], ["0098537530", "IBRAHIM MOVIC", "L", "XII.2"], ["3097774596", "INAS LATHIFAH YUSRA", "P", "XII.2"], ["0084763476", "LUTHFIYYAH ASMA FAUZIYYAH", "P", "XII.2"], ["3083099580", "MUHAMMAD HAKIM NASRULLAH", "L", "XII.2"], ["0096201884", "RAHMATIKA KHORIAH PUTRI", "P", "XII.2"]].map(([nis, nama, jk, kelas]) => ({ nis, nama, jk, kelas, wa: '' }));
   const WALI_AWAL = {"X": "Ika Putri Indriyani., S.Pd.", "XI.1": "Halinda Risnawati, S.Pd.", "XI.2": "Ira Nurastuti, S. Pd.", "XII.1": "Vani Rizki Muhrani, S.Pd.", "XII.2": "Agus Triyanta, M.Hum.,Gr."};
   let siswa = AWAL, wali = { ...WALI_AWAL }, pilihan = 'Semua', tersambung = false;
-  MOTIVASI.kelas = 'Kenali setiap siswa, dampingi setiap langkahnya.';
+  MOTIVASI.daftarkelas = 'Kenali setiap siswa, dampingi setiap langkahnya.';
   const admin = () => user?.role === 'Admin';
   const daftarKelas = () => [...new Set([...Object.keys(wali), ...siswa.map(s => s.kelas)])].filter(Boolean)
     .sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
@@ -2526,10 +2537,10 @@ api = async (aksi, data) => {
     $('kDaftar').innerHTML = daftarKelas().filter(k => pilihan === 'Semua' || k === pilihan).map(k => {
       const isi = siswa.filter(s => s.kelas === k).sort((a, b) => a.nama.localeCompare(b.nama));
       const tampil = isi.filter(s => (s.nama + ' ' + s.nis).toLowerCase().includes(cari));
-      return `<div class="card"><h3>Kelas ${esc(k)}</h3>
+      return `<div class="card kartu-kelas"><h3><i class="fa-solid fa-chalkboard-user"></i> Kelas ${esc(k)}</h3>
         <p>Wali kelas: <b>${esc(wali[k] || 'Belum diisi')}</b> ${admin() ? `<button type="button" class="btn pucat" data-wali="${esc(k)}"><i class="fa-solid fa-pen"></i> Ubah</button>` : ''}</p>
         <p class="redup">${isi.length} siswa (L: ${isi.filter(s => s.jk === 'L').length}, P: ${isi.filter(s => s.jk === 'P').length})</p>
-        <div class="tabel"><table><thead><tr><th>No</th><th>NISN</th><th>Nama</th><th>L/P</th><th>WA orang tua</th>${admin() ? '<th>Aksi</th>' : ''}</tr></thead><tbody>${tampil.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.nis)}</td><td>${esc(s.nama)}</td><td>${esc(s.jk)}</td><td>${esc(s.wa)}</td>${admin() ? `<td><button type="button" class="btn pucat" data-ubahsiswa="${esc(s.nis)}" aria-label="Edit"><i class="fa-solid fa-pen"></i></button> <button type="button" class="btn pucat" data-hapussiswa="${esc(s.nis)}" aria-label="Hapus"><i class="fa-solid fa-trash"></i></button></td>` : ''}</tr>`).join('') || '<tr><td colspan="6">Tidak ada siswa.</td></tr>'}</tbody></table></div></div>`;
+        <div class="tabel"><table><thead><tr><th>No</th><th>NISN</th><th>Nama</th><th>L/P</th><th>WA orang tua</th>${admin() ? '<th>Aksi</th>' : ''}</tr></thead><tbody>${tampil.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.nis)}</td><td><span class="avatar ${s.jk === 'P' ? 'p' : ''}">${esc(s.nama.charAt(0))}</span>${esc(s.nama)}</td><td>${esc(s.jk)}</td><td>${esc(s.wa)}</td>${admin() ? `<td><button type="button" class="btn pucat" data-ubahsiswa="${esc(s.nis)}" aria-label="Edit"><i class="fa-solid fa-pen"></i></button> <button type="button" class="btn pucat" data-hapussiswa="${esc(s.nis)}" aria-label="Hapus"><i class="fa-solid fa-trash"></i></button></td>` : ''}</tr>`).join('') || '<tr><td colspan="6">Tidak ada siswa.</td></tr>'}</tbody></table></div></div>`;
     }).join('');
   }
 
@@ -2622,7 +2633,7 @@ api = async (aksi, data) => {
     } catch { Swal.fire('Gagal membaca file', 'Periksa file Excel dan koneksi internet.', 'error'); }
   };
 
-  document.querySelectorAll('[data-h="kelas"]').forEach(b => b.addEventListener('click', ambil));
+  document.querySelectorAll('[data-h="daftarkelas"]').forEach(b => b.addEventListener('click', ambil));
   gambar();
 })();
 </script>
