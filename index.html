@@ -1611,7 +1611,7 @@ body #beranda .absen-sekarang{padding:15px;margin-bottom:14px;gap:14px}
       </div>
       <div class="hasil" id="hasil" hidden></div>
       <select id="mode" class="form-control"><option value="Otomatis">Otomatis sesuai jam</option><option>Berangkat</option><option>Terlambat</option><option>Pulang</option></select>
-      <div class="baris" style="margin-bottom:10px"><label>Terlambat mulai <input type="time" id="jamTelat" value="07:00" class="form-control" style="width:auto;margin:0"></label><label>Pulang mulai <input type="time" id="jamPulang" value="12:00" class="form-control" style="width:auto;margin:0"></label><label class="baris"><input type="checkbox" id="tengok" checked> Perintah tengok kiri dan kanan</label></div>
+      <div class="baris" style="margin-bottom:10px"><label>Berangkat mulai <input type="time" id="jamBerangkat" value="06:00" class="form-control" style="width:auto;margin:0"></label><label>Terlambat mulai <input type="time" id="jamTelat" value="07:00" class="form-control" style="width:auto;margin:0"></label><label>Pulang mulai <input type="time" id="jamPulang" value="12:00" class="form-control" style="width:auto;margin:0"></label><label class="baris"><input type="checkbox" id="tengok" checked> Perintah tengok kiri dan kanan</label><button type="button" class="btn btn-accent" id="bTerapkan"><i class="fa-solid fa-check"></i> Terapkan</button></div>
       <input class="form-control" id="ketWajah" placeholder="Keterangan (boleh kosong)">
       
     </div>
@@ -1747,7 +1747,7 @@ body #beranda .absen-sekarang{padding:15px;margin-bottom:14px;gap:14px}
         <ul>
           <li>Di beranda, tekan <b>Absen Sekarang</b>. Kamera dan scan berjalan sendiri.</li>
           <li>Santri bergantian menghadap kamera dan mengikuti perintah yang muncul.</li>
-          <li>Status mengikuti jam: sebelum batas terlambat dicatat Berangkat, sesudahnya Terlambat, lalu Pulang.</li>
+          <li>Status mengikuti jam: mulai jam berangkat dicatat Berangkat, sesudah batas terlambat Terlambat, lalu Pulang. Admin mengatur jamnya di menu Pindai, lalu menekan Terapkan.</li>
         </ul>
       </div>
       <div class="vimi-box">
@@ -1945,7 +1945,19 @@ async function baca(video) {
 async function simpanSantri(pakaiWajah) {
   const d = { nis: $('nis').value.trim(), nama: $('nama').value.trim(), kelas: $('kelas').value.trim(), wa: $('wa').value.trim() };
   if (!d.nis || !d.nama) return Swal.fire('Data kurang', 'NISN dan nama wajib diisi.', 'warning');
-  if (pakaiWajah && !(d.polaWajah = await baca($('vDaftar')))) return;
+  if (pakaiWajah) {
+    if (!(d.polaWajah = await baca($('vDaftar')))) return;
+    try { const t = await api('data'); if (t.sukses) santri = t.santri; } catch { return galat(); } // daftar terbaru
+    const jarak = p => Math.hypot(...p.map((v, i) => v - d.polaWajah[i]));
+    const lain = santri.find(s => s.nis !== d.nis && s.polaWajah && jarak(s.polaWajah) < 0.5);
+    if (lain) return Swal.fire('Wajah sudah terdaftar', `Wajah ini sudah terdaftar atas nama ${esc(lain.nama)} (${esc(lain.nis)}).`, 'warning');
+    const ini = santri.find(s => s.nis === d.nis);
+    if (ini?.polaWajah) {
+      const k = await Swal.fire({ title: 'Wajah sudah terdaftar', text: ini.nama + ' sudah mendaftarkan wajah.' + (user.role === 'Admin' ? ' Ganti dengan rekaman baru?' : ' Hubungi admin jika perlu diganti.'), icon: 'warning', showCancelButton: user.role === 'Admin', confirmButtonText: user.role === 'Admin' ? 'Ganti wajah' : 'Tutup', cancelButtonText: 'Batal' });
+      if (user.role !== 'Admin' || !k.isConfirmed) return;
+      d.gantiWajah = true;
+    }
+  }
   try { const j = await api('simpanSantri', d); await Swal.fire(j.sukses ? 'Tersimpan' : 'Gagal', j.pesan, j.sukses ? 'success' : 'error'); muat(); }
   catch { galat(); }
 }
@@ -2394,7 +2406,9 @@ api = async (aksi, data) => {
   const statusSekarang = () => {
     if ($('mode').value !== 'Otomatis') return $('mode').value;
     const jam = jamKini().slice(0, 5);
-    return jam >= $('jamPulang').value ? 'Pulang' : jam >= $('jamTelat').value ? 'Terlambat' : 'Berangkat';
+    const batas = (k, d) => localStorage.getItem(k) || d; // hanya jam yang sudah diterapkan
+    if (jam < batas('jamBerangkat', '06:00')) return null;
+    return jam >= batas('jamPulang', '12:00') ? 'Pulang' : jam >= batas('jamTelat', '07:00') ? 'Terlambat' : 'Berangkat';
   };
   const sudahAbsen = (nis, status) => rekap.some(r => r.nis === nis && r.tanggal === hariIni() &&
     (status === 'Pulang' ? r.status === 'Pulang' : r.status === 'Berangkat' || r.status === 'Terlambat'));
@@ -2418,6 +2432,7 @@ api = async (aksi, data) => {
         if (!awal.ada) { $('perintah').textContent = 'Arahkan wajah ke dalam bingkai'; await jeda(300); continue; }
         if (!awal.santri) { $('perintah').textContent = 'Wajah belum terdaftar'; await jeda(900); continue; }
         const s = awal.santri, mode = statusSekarang(), kunci = s.nis + mode;
+        if (!mode) { $('perintah').textContent = 'Belum waktunya absen berangkat'; await jeda(1500); continue; }
         if (Date.now() - (terakhir[kunci] || 0) < 60000 || sudahAbsen(s.nis, mode)) {
           $('perintah').textContent = s.nama + ' sudah tercatat. Silakan santri berikutnya';
           await jeda(1500); continue;
@@ -2490,10 +2505,7 @@ api = async (aksi, data) => {
     if (!modelSiap) return Swal.fire('Model belum siap', 'Cek internet, lalu muat ulang halaman.', 'error');
     mulai();
   };
-  for (const id of ['jamTelat', 'jamPulang']) {
-    $(id).value = localStorage.getItem(id) || $(id).value;
-    $(id).onchange = () => localStorage.setItem(id, $(id).value);
-  }
+  for (const id of ['jamBerangkat', 'jamTelat', 'jamPulang']) $(id).value = localStorage.getItem(id) || $(id).value;
   document.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => { if (b.dataset.h !== 'pindai' && jalan) { putaran++; berhenti(); } }));
 })();
 </script>
@@ -3200,7 +3212,8 @@ body.sisi-ringkas #bTema span{display:none}
     if (b) { e.preventDefault(); window.kirimTambahan('catatan_hapus', { id: daftar[b.dataset.buangcatat].id }); }
   };
 
-  const PENGATURAN = ['jamTelat', 'jamPulang', 'lKepala', 'lPetugas'];
+  const JAM = ['jamBerangkat', 'jamTelat', 'jamPulang'];
+  const PENGATURAN = [...JAM, 'lKepala', 'lPetugas'];
   function pasang(j) {
     if (j.agenda) { taruh('agenda', JSON.stringify(j.agenda)); window.gambarKalender?.(); }
     if (j.catatan) { daftar = j.catatan; taruh('catatanMini', JSON.stringify(daftar)); gambar(); }
@@ -3208,6 +3221,7 @@ body.sisi-ringkas #bTema span{display:none}
       if (j.pengaturan[k] !== undefined) { $(k).value = j.pengaturan[k]; taruh(k, j.pengaturan[k]); }
       $(k).disabled = user?.role !== 'Admin';
     }
+    $('bTerapkan').hidden = user?.role !== 'Admin';
   }
   window.kirimTambahan = async (aksi, data) => {
     try {
@@ -3216,7 +3230,17 @@ body.sisi-ringkas #bTema span{display:none}
       pasang(j); return true;
     } catch { galat(); return false; }
   };
-  for (const k of PENGATURAN) $(k).onchange = () => window.kirimTambahan('pengaturan_simpan', { kunci: k, nilai: $(k).value.trim() });
+  for (const k of ['lKepala', 'lPetugas']) $(k).onchange = () => window.kirimTambahan('pengaturan_simpan', { kunci: k, nilai: $(k).value.trim() });
+  $('bTerapkan').onclick = async () => {
+    const nilai = JAM.map(k => $(k).value); // dibaca dulu, karena tiap simpan mengisi ulang kolom
+    const [b, t, p] = nilai;
+    if (!(b && t && p && b < t && t < p)) return Swal.fire('Periksa jam', 'Urutannya: Berangkat, lalu Terlambat, lalu Pulang.', 'warning');
+    $('bTerapkan').disabled = true;
+    let sukses = true;
+    for (let i = 0; sukses && i < JAM.length; i++) sukses = await window.kirimTambahan('pengaturan_simpan', { kunci: JAM[i], nilai: nilai[i] });
+    $('bTerapkan').disabled = false;
+    if (sukses) Swal.fire('Berhasil', 'Pengaturan jam tersimpan di spreadsheet.', 'success');
+  };
   window.terapkanTambahan = async () => {
     const j = window.dataTambahan;
     if (!j?.agenda) return; // Apps Script belum diperbarui: data perangkat dibiarkan
