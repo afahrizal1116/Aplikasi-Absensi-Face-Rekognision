@@ -1565,6 +1565,7 @@ body #app .tabel button.btn-ortu{background:#15803d!important;color:#fff!importa
     </div>
     <button type="button" class="absen-sekarang" id="absenSekarang"><i class="fa-solid fa-camera"></i><span><b>Absen Sekarang</b><small>Sekali tekan, santri tinggal bergantian di depan kamera</small></span></button>
     <div class="pintas"><button type="button" data-ke="pindai" style="--w:linear-gradient(135deg,#06b6d4,#2563eb)"><i class="fa-solid fa-camera"></i>Scan wajah</button><button type="button" data-ke="manual" style="--w:linear-gradient(135deg,#f59e0b,#ef4444)"><i class="fa-solid fa-pen-to-square"></i>Input manual</button><button type="button" data-ke="rekap" style="--w:linear-gradient(135deg,#10b981,#047857)"><i class="fa-solid fa-table-list"></i>Rekap</button><button type="button" data-ke="kalender" style="--w:linear-gradient(135deg,#a855f7,#ec4899)"><i class="fa-solid fa-calendar-days"></i>Kalender</button></div>
+    <div class="card" id="panelAbsen" hidden><h3><i class="fa-solid fa-user-xmark"></i> Tidak hadir hari ini</h3><p class="redup" id="ringkasAbsen"></p><div class="tabel" id="daftarAbsen"></div></div>
     <div class="card"><h3><i class="fa-solid fa-user-check"></i> Kehadiran hari ini</h3><div class="isi-hari"><i id="isiHari"></i></div><p id="teksHari" class="redup">Memuat data…</p></div>
     <div class="grid-container">
       <div class="card card-compact">
@@ -1891,6 +1892,7 @@ function render() {
   const x = Math.round(menit.reduce((a, b) => a + b, 0) / menit.length);
   $('sRata').textContent = menit.length ? String(x / 60 | 0).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0') : '--:--';
   gambarGrafik();
+  panelTidakHadir();
 }
 
 function gambarGrafik() {
@@ -1913,6 +1915,92 @@ const terfilter = () => rekap.filter(r =>
 const TANPA_JAM = ['Izin', 'Sakit', 'Alpha'];
 function jamTampil(r) { return TANPA_JAM.includes(r.status) ? '-' : r.waktu; }
 function jamPesan(r) { return TANPA_JAM.includes(r.status) ? '-' : r.waktu + ' WIB'; }
+// Kolom jam diganti "-" untuk Izin, Sakit, dan Alpha
+function aturJam(status, jam) {
+  let strip = jam.nextElementSibling;
+  if (!strip?.classList.contains('jam-strip')) {
+    jam.insertAdjacentHTML('afterend', '<input class="form-control jam-strip" value="- (tidak hadir)" disabled aria-label="Jam">');
+    strip = jam.nextElementSibling;
+  }
+  const atur = () => {
+    const tanpa = TANPA_JAM.includes(status.value);
+    jam.style.display = tanpa ? 'none' : '';
+    jam.disabled = tanpa;
+    strip.style.display = tanpa ? '' : 'none';
+    if (!tanpa && !jam.value) jam.value = jamKini();
+  };
+  status.addEventListener('change', atur);
+  atur();
+}
+aturJam($('mStatus'), $('mJam'));
+
+// Kalau santri sudah tercatat Alpha, Izin atau Sakit menggantikannya (tidak dobel)
+async function simpanStatus(d) {
+  const alpha = rekap.find(r => r.nis === d.nis && r.tanggal === d.tanggal && r.status === 'Alpha');
+  const ganti = alpha && ['Izin', 'Sakit'].includes(d.status) && user?.role === 'Admin';
+  try {
+    const j = await api(ganti ? 'ubahRekap' : 'absen', ganti
+      ? { ...d, lama: { nis: alpha.nis, tanggal: alpha.tanggal, status: alpha.status, waktu: alpha.waktu } }
+      : { ...d, metode: 'Manual' });
+    await Swal.fire(j.sukses ? 'Tercatat' : 'Perhatian', j.pesan, j.sukses ? 'success' : 'warning');
+    if (j.sukses) muat();
+  } catch { galat(); }
+}
+
+const lewatJamPulang = () => jamKini().slice(0, 5) >= $('jamPulang').value;
+let notifTerakhir = '';
+
+function panelTidakHadir() {
+  const hari = rekap.filter(r => r.tanggal === hariIni());
+  const datang = new Set(hari.filter(r => ['Berangkat', 'Terlambat'].includes(r.status)).map(r => r.nis));
+  // Tanpa satu pun yang datang dianggap hari libur
+  const tampil = lewatJamPulang() && santri.length && datang.size;
+  $('panelAbsen').hidden = !tampil;
+  if (!tampil) return;
+
+  const daftar = santri.filter(s => !datang.has(s.nis))
+    .map(s => ({ s, r: hari.find(r => r.nis === s.nis && TANPA_JAM.includes(r.status)) }))
+    .filter(x => x.r || !hari.some(r => r.nis === x.s.nis))
+    .sort((a, b) => a.s.kelas.localeCompare(b.s.kelas, 'id', { numeric: true }) || a.s.nama.localeCompare(b.s.nama));
+  const n = st => daftar.filter(x => x.r?.status === st).length;
+  const belum = daftar.filter(x => !x.r).length;
+  const ringkas = daftar.length
+    ? `${daftar.length} santri tidak hadir: Sakit ${n('Sakit')}, Izin ${n('Izin')}, Alpha ${n('Alpha')}${belum ? ', belum tercatat ' + belum : ''}.`
+    : 'Semua santri hadir hari ini.';
+  $('ringkasAbsen').textContent = ringkas;
+  $('daftarAbsen').innerHTML = !daftar.length ? '' : `<table><thead><tr><th>Nama</th><th>Kelas</th><th>Jam</th><th>Status</th><th>Orang tua</th></tr></thead><tbody>${daftar.map(({ s, r }) => {
+    const boleh = !r || user?.role === 'Admin';
+    const status = boleh
+      ? `<select class="form-control pilih-absen" data-nis="${esc(s.nis)}" style="width:auto;margin:0" aria-label="Status ${esc(s.nama)}">${[r ? '' : 'Belum tercatat', 'Sakit', 'Izin', 'Alpha'].filter(Boolean).map(o => `<option ${o === r?.status ? 'selected' : ''}>${o}</option>`).join('')}</select>`
+      : esc(r.status);
+    return `<tr><td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td><td>-</td><td>${status}</td><td>${tombolOrtu(`data-ortu="${esc(s.nis)}"`)}</td></tr>`;
+  }).join('')}</tbody></table>`;
+
+  const tanda = hariIni() + ringkas;
+  if (tanda !== notifTerakhir && typeof notif === 'function') {
+    notifTerakhir = tanda;
+    notif(ringkas + (daftar.length ? ' ' + daftar.map(x => x.s.nama).join(', ') : ''), daftar.length ? 'info' : 'sukses');
+  }
+}
+
+$('daftarAbsen').addEventListener('change', e => {
+  const pilih = e.target.closest('.pilih-absen');
+  if (!pilih) return;
+  const d = { nis: pilih.dataset.nis, status: pilih.value, tanggal: hariIni(), waktu: '-', keterangan: '-' };
+  const lama = rekap.find(r => r.nis === d.nis && r.tanggal === d.tanggal && TANPA_JAM.includes(r.status));
+  if (!lama) return simpanStatus(d);
+  api('ubahRekap', { ...d, lama: { nis: lama.nis, tanggal: lama.tanggal, status: lama.status, waktu: lama.waktu } })
+    .then(j => j.sukses ? muat() : Swal.fire('Gagal', j.pesan, 'error')).catch(galat);
+});
+
+// Cek tiap menit. Setelah jam pulang, data diambil ulang tiap 10 menit
+let menitCek = 0;
+setInterval(() => {
+  if (!token || !santri.length) return;
+  if (lewatJamPulang() && menitCek++ % 10 === 0 && !Swal.isVisible()) muat();
+  else panelTidakHadir();
+}, 60000);
+
 function tombolOrtu(atribut) {
   return `<button type="button" class="btn-ortu" ${atribut} title="Kirim ke orang tua"><i class="fa-brands fa-whatsapp"></i> Kirim</button>`;
 }
@@ -1976,7 +2064,7 @@ async function absen(data) {
 }
 $('fManual').onsubmit = e => {
   e.preventDefault();
-  absen({ nis: $('mSantri').value, status: $('mStatus').value, tanggal: $('mTgl').value, waktu: $('mJam').value, keterangan: $('mKet').value, metode: 'Manual' });
+  simpanStatus({ nis: $('mSantri').value, status: $('mStatus').value, tanggal: $('mTgl').value, waktu: TANPA_JAM.includes($('mStatus').value) ? '-' : $('mJam').value, keterangan: $('mKet').value });
 };
 
 async function muatModel() {
@@ -2593,7 +2681,7 @@ api = async (aksi, data) => {
   const tombol = (aksi, i) => `<button type="button" class="btn pucat" data-edit="${i}" aria-label="Edit"><i class="fa-solid fa-pen"></i></button> <button type="button" class="btn pucat" data-${aksi}="${i}" aria-label="Hapus"><i class="fa-solid fa-trash"></i></button>`;
   const isian = (id, label, nilai = '', tipe = 'text', tambahan = '') => `<label>${label}<input id="${id}" type="${tipe}" class="form-control" value="${esc(nilai)}" ${tambahan}></label>`;
   const pilih = (id, label, daftar, nilai) => `<label>${label}<select id="${id}" class="form-control">${daftar.map(([v, t]) => `<option value="${esc(v)}" ${v === nilai ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
-  const formulir = (judul, html, ambil) => Swal.fire({ title: judul, html: `<div style="text-align:left">${html}</div>`, showCancelButton: true, confirmButtonText: 'Simpan', cancelButtonText: 'Batal', preConfirm: ambil });
+  const formulir = (judul, html, ambil, buka) => Swal.fire({ didOpen: buka, title: judul, html: `<div style="text-align:left">${html}</div>`, showCancelButton: true, confirmButtonText: 'Simpan', cancelButtonText: 'Batal', preConfirm: ambil });
   const yakin = async teks => (await Swal.fire({ title: teks, text: 'Tindakan ini tidak bisa dibatalkan.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Hapus', cancelButtonText: 'Batal' })).isConfirmed;
   async function kirimData(aksi, data) {
     try {
@@ -2625,10 +2713,11 @@ api = async (aksi, data) => {
       (r ? '' : pilih('eSantri', 'Santri', santri.map(s => [s.nis, s.nis + ' - ' + s.nama]))) +
       pilih('eStatus', 'Status', STATUS.map(x => [x, x]), r?.status) +
       isian('eTgl', 'Tanggal', r?.tanggal || hariIni(), 'date') + isian('eJam', 'Jam', r?.waktu || jamKini(), 'time', 'step="1"') + isian('eKet', 'Keterangan', r?.keterangan),
-      () => ({ nis: r?.nis || $('eSantri').value, status: $('eStatus').value, tanggal: $('eTgl').value, waktu: $('eJam').value, keterangan: $('eKet').value }));
+      () => ({ nis: r?.nis || $('eSantri').value, status: $('eStatus').value, tanggal: $('eTgl').value, waktu: TANPA_JAM.includes($('eStatus').value) ? '-' : $('eJam').value, keterangan: $('eKet').value }),
+      () => aturJam($('eStatus'), $('eJam')));
     if (!h.isConfirmed) return;
-    const j = await kirimData(r ? 'ubahRekap' : 'absen', r ? { ...h.value, lama: kunci(r) } : { ...h.value, metode: 'Manual' });
-    if (j.sukses) muat();
+    if (!r) return simpanStatus(h.value);
+    if ((await kirimData('ubahRekap', { ...h.value, lama: kunci(r) })).sukses) muat();
   }
   $('tambahAbsen').onclick = () => formAbsen();
   const tabelDasar = tabelRekap;
