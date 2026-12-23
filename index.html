@@ -1215,6 +1215,17 @@ video{width:100%;max-width:480px;display:block;margin:0 auto 12px;border-radius:
 @media(max-width:768px){.main-content{margin-left:0;padding:12px 12px 90px}.mobile-nav{overflow-x:auto}.mobile-link{min-width:64px}.custom-cursor-dot,.custom-cursor-ring{display:none}.header-controls{flex-wrap:wrap}}
 @media(hover:none){.custom-cursor-dot,.custom-cursor-ring{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.muncul{opacity:1;translate:0}}
+.kal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0}
+.kal b{text-align:center;font-size:.8rem}.kal button{min-height:64px;border:1px solid #8884;border-radius:12px;background:var(--card-bg);color:var(--text-color);cursor:pointer;padding:4px;font-weight:600}
+.kal button:hover{border-color:var(--secondary-color);translate:0 -3px}.kal .minggu{color:var(--danger-color)}.kal .kini{outline:3px solid var(--accent-color)}
+.kal small{display:block;font-size:.6rem;color:#fff;background:var(--secondary-color);border-radius:6px;margin-top:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.kal small.Libur{background:var(--danger-color)}
+.baris-juara{display:flex;justify-content:space-between;gap:10px;padding:10px;border-bottom:1px solid #8883}
+@media(max-width:500px){.kal{gap:3px}.kal button{min-height:48px;border-radius:8px}}
+.kartu-santri{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.profil{border:1px solid #8884;border-radius:18px;padding:16px;text-align:center;background:var(--card-bg);color:var(--text-color);cursor:pointer}
+.profil:hover{translate:0 -4px;border-color:var(--secondary-color)}
+.inisial{width:62px;height:62px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--secondary-color),var(--primary-color))}
+.batang{height:8px;border-radius:99px;background:#8883;overflow:hidden;margin-top:8px}.batang i{display:block;height:100%;background:var(--success-color)}
 </style>
 </head>
 <body data-theme="default">
@@ -1243,15 +1254,16 @@ video{width:100%;max-width:480px;display:block;margin:0 auto 12px;border-radius:
 <div id="app" class="app-wrapper" style="display:none">
 <aside class="sidebar" id="menu">
   <div class="sidebar-header"><i class="fa-solid fa-mosque animated-bell-icon"></i><h3>MA Al Ikhlas</h3><p id="siapa"></p></div>
-  <ul class="nav-menu"><li class="nav-item"><a class="nav-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a></li><li class="nav-item"><a class="nav-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a></li><li class="nav-item"><a class="nav-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Manual</span></a></li><li class="nav-item"><a class="nav-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Santri</span></a></li><li class="nav-item"><a class="nav-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap</span></a></li><li class="nav-item"><a class="nav-link" data-h="sekolah"><i class="fa-solid fa-mosque"></i><span>Tentang MA</span></a></li><li class="nav-item"><a class="nav-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></li></ul>
+  <ul class="nav-menu"><li class="nav-item"><a class="nav-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a></li><li class="nav-item"><a class="nav-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a></li><li class="nav-item"><a class="nav-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Manual</span></a></li><li class="nav-item"><a class="nav-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Santri</span></a></li><li class="nav-item"><a class="nav-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap</span></a></li><li class="nav-item"><a class="nav-link" data-h="kalender"><i class="fa-solid fa-calendar-days"></i><span>Kalender</span></a></li><li class="nav-item"><a class="nav-link" data-h="laporan"><i class="fa-solid fa-file-signature"></i><span>Laporan &amp; Kartu</span></a></li><li class="nav-item"><a class="nav-link" data-h="sekolah"><i class="fa-solid fa-mosque"></i><span>Tentang MA</span></a></li><li class="nav-item"><a class="nav-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></li></ul>
   <div class="sidebar-footer"><button class="btn-logout" id="keluar"><i class="fa-solid fa-power-off"></i> Keluar</button></div>
 </aside>
-<nav class="mobile-nav"><a class="mobile-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a><a class="mobile-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a><a class="mobile-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Manual</span></a><a class="mobile-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Santri</span></a><a class="mobile-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap</span></a><a class="mobile-link" data-h="sekolah"><i class="fa-solid fa-mosque"></i><span>Tentang MA</span></a><a class="mobile-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></nav>
+<nav class="mobile-nav"><a class="mobile-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a><a class="mobile-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a><a class="mobile-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Manual</span></a><a class="mobile-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Santri</span></a><a class="mobile-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap</span></a><a class="mobile-link" data-h="kalender"><i class="fa-solid fa-calendar-days"></i><span>Kalender</span></a><a class="mobile-link" data-h="laporan"><i class="fa-solid fa-file-signature"></i><span>Laporan</span></a><a class="mobile-link" data-h="sekolah"><i class="fa-solid fa-mosque"></i><span>Tentang MA</span></a><a class="mobile-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></nav>
 <main class="main-content">
   <header class="top-header">
     <div class="header-title"><h1 class="animated-dashboard-title" id="judul">Beranda</h1><p>SiAbsen AI MA Al Ikhlas Berbah</p></div>
     <div class="header-controls baris">
       <b id="jam"></b>
+      <div class="baris" aria-label="Ukuran tampilan"><button class="btn pucat" id="zKecil" aria-label="Perkecil">A-</button><button class="btn pucat" id="zNormal">100%</button><button class="btn pucat" id="zBesar" aria-label="Perbesar">A+</button></div>
       <select id="tema" class="form-control" aria-label="Tema" style="width:auto;margin:0"><option value="default">Biru</option><option value="dark">Gelap</option><option value="emerald">Hijau</option><option value="cyberpunk">Cyberpunk</option></select>
       <div class="turun" id="turun"><button class="btn btn-accent" id="bTurun" aria-expanded="false"><i class="fa-solid fa-user"></i> Menu <i class="fa-solid fa-chevron-down"></i></button>
         <ul><li><button id="sinkron"><i class="fa-solid fa-rotate"></i> Sinkronkan data</button></li><li><button onclick="document.querySelector('.nav-link[data-h=rekap]').click()"><i class="fa-solid fa-table"></i> Buka rekap</button></li><li><button onclick="$('keluar').click()"><i class="fa-solid fa-power-off"></i> Keluar</button></li></ul></div>
@@ -1274,6 +1286,7 @@ video{width:100%;max-width:480px;display:block;margin:0 auto 12px;border-radius:
       <div class="card"><h3>7 hari tercatat terakhir</h3><canvas id="gTren"></canvas></div>
       <div class="card"><h3>Komposisi status</h3><canvas id="gDonat"></canvas></div>
     </div>
+    <div class="card"><h3><i class="fa-solid fa-trophy"></i> Paling tepat waktu bulan ini</h3><div id="peringkat"></div></div>
     <div class="card" id="rekapBulan">
       <div class="baris" style="justify-content:space-between"><h3>Rekap per bulan</h3><input class="form-control" type="month" id="bulan" aria-label="Bulan" style="width:auto"></div>
       <div class="tabel"><table><thead><tr><th>Nama</th><th>Kelas</th><th>Berangkat</th><th>Terlambat</th><th>Pulang</th><th>Izin</th><th>Sakit</th><th>Alpha</th></tr></thead><tbody id="tBulan"></tbody></table></div>
@@ -1329,7 +1342,7 @@ video{width:100%;max-width:480px;display:block;margin:0 auto 12px;border-radius:
   <section id="sekolah" class="page-section">
     <div class="card"><h2>MA Al Ikhlas Berbah</h2><p>Madrasah Aliyah berbasis pesantren di Berbah, Sleman, Daerah Istimewa Yogyakarta. Pendidikan agama dan pengetahuan umum berjalan bersama, dengan pemanfaatan teknologi digital.</p></div>
     <div class="grid-container">
-      <div class="card"><h3>Visi</h3><p>Terwujudnya peserta didik yang beriman, bertakwa, berakhlakul karimah, cerdas, terampil, dan berdaya saing.</p></div>
+<div class="card"><h3>Visi</h3><p>Terwujudnya peserta didik yang beriman, bertakwa, berakhlakul karimah, cerdas, terampil, dan berdaya saing.</p></div>
       <div class="card"><h3>Misi</h3><p>Memadukan kurikulum nasional dan kepesantrenan, menanamkan disiplin ibadah dan adab, mengembangkan teknologi informasi, serta bersinergi dengan orang tua.</p></div>
     </div>
   </section>
@@ -1338,6 +1351,35 @@ video{width:100%;max-width:480px;display:block;margin:0 auto 12px;border-radius:
     <div class="card"><h2>SiAbsen AI 3.0</h2><p>Pengenalan wajah berjalan di browser dengan face-api. Data tersimpan di Google Sheets, bisa diekspor ke Excel, PDF, atau JSON. Pesan WhatsApp dibuka otomatis, lalu Anda menekan tombol kirim.</p></div>
   </section>
 
+  <section id="kalender" class="page-section">
+    <div class="card">
+      <div class="baris" style="justify-content:space-between"><button class="btn btn-accent" id="kMundur" aria-label="Bulan sebelumnya"><i class="fa-solid fa-chevron-left"></i></button><h3 id="kJudul"></h3><button class="btn btn-accent" id="kMaju" aria-label="Bulan berikutnya"><i class="fa-solid fa-chevron-right"></i></button></div>
+      <div class="kal" id="kGrid"></div>
+      <p class="redup">Ketuk tanggal untuk menambah kegiatan. Kegiatan tersimpan di perangkat ini.</p>
+    </div>
+    <div class="grid-container">
+      <form class="card" id="fAgenda"><h3>Tambah kegiatan</h3><input type="date" id="aTgl" class="form-control" required><select id="aJenis" class="form-control"><option>Kegiatan</option><option>Libur</option><option>Ujian</option><option>Rapat</option></select><input id="aJudul" class="form-control" placeholder="Nama kegiatan" required><button class="btn btn-accent">Simpan kegiatan</button></form>
+      <div class="card"><h3>Agenda bulan ini</h3><div id="aDaftar"></div></div>
+    </div>
+  </section>
+  <section id="laporan" class="page-section">
+    <div class="card">
+      <h3><i class="fa-solid fa-print"></i> Laporan bulanan resmi</h3>
+      <div class="grid-container">
+        <div><label for="lBulan">Bulan</label><input type="month" id="lBulan" class="form-control"></div>
+        <div><label for="lKelas">Kelas</label><select id="lKelas" class="form-control"></select></div>
+        <div><label for="lKepala">Nama kepala madrasah</label><input id="lKepala" class="form-control" placeholder="Boleh dikosongkan"></div>
+        <div><label for="lPetugas">Nama guru piket</label><input id="lPetugas" class="form-control" placeholder="Boleh dikosongkan"></div>
+      </div>
+      <button class="btn btn-accent" id="lCetak"><i class="fa-solid fa-print"></i> Cetak atau simpan PDF</button>
+      <div class="tabel" id="lPratinjau" style="margin-top:14px"></div>
+    </div>
+    <div class="card">
+      <h3><i class="fa-solid fa-id-badge"></i> Kartu profil santri</h3>
+      <input id="kCari" class="form-control" placeholder="Cari nama, NIS, atau kelas">
+      <div class="kartu-santri" id="kDaftar"></div>
+    </div>
+  </section>
 </main>
 </div>
 <button id="keAtas" aria-label="Kembali ke atas"><i class="fa-solid fa-arrow-up"></i></button>
@@ -1625,6 +1667,122 @@ if (token && user) masuk();
     document.querySelectorAll('[data-h]').forEach(x => x.classList.toggle('active', x.dataset.h === b.dataset.h));
     $('judul').textContent = b.textContent.trim(); scrollTo({ top: 0, behavior: 'smooth' });
   }));
+})();
+</script>
+<script>
+/* ===== Bagian 1: kalender, peringkat, ukuran tampilan ===== */
+(() => {
+  MOTIVASI.kalender = 'Waktu yang direncanakan adalah waktu yang dijaga.';
+  const ambil = () => { try { return JSON.parse(localStorage.getItem('agenda')) || []; } catch { return []; } };
+  const simpan = a => { try { localStorage.setItem('agenda', JSON.stringify(a)); } catch { Swal.fire('Gagal', 'Penyimpanan perangkat penuh atau diblokir.', 'error'); } };
+  let [th, bl] = hariIni().split('-').map(Number); bl--;
+  const kunci = d => `${th}-${String(bl + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+  function kalender() {
+    const agenda = ambil();
+    $('kJudul').textContent = new Date(th, bl).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    const awal = new Date(th, bl, 1).getDay(), jumlah = new Date(th, bl + 1, 0).getDate();
+    let h = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'].map(x => `<b>${x}</b>`).join('') + '<span></span>'.repeat(awal);
+    for (let d = 1; d <= jumlah; d++) {
+      const k = kunci(d), isi = agenda.filter(a => a.tgl === k);
+      h += `<button type="button" data-tgl="${k}" class="${(awal + d - 1) % 7 ? '' : 'minggu'} ${k === hariIni() ? 'kini' : ''}">${d}${isi.slice(0, 2).map(a => `<small class="${esc(a.jenis)}">${esc(a.judul)}</small>`).join('')}</button>`;
+    }
+    $('kGrid').innerHTML = h;
+    $('aDaftar').innerHTML = agenda.filter(a => a.tgl.startsWith(kunci(1).slice(0, 7))).sort((a, b) => a.tgl.localeCompare(b.tgl))
+      .map(a => `<div class="baris-juara"><span>${esc(a.tgl.slice(8))} · ${esc(a.jenis)}: ${esc(a.judul)}</span><button type="button" class="btn pucat" data-hapus="${a.id}" aria-label="Hapus"><i class="fa-solid fa-trash"></i></button></div>`).join('') || '<p class="redup">Belum ada kegiatan. Tambahkan lewat formulir.</p>';
+  }
+  const geser = n => { const t = new Date(th, bl + n); th = t.getFullYear(); bl = t.getMonth(); kalender(); };
+  $('kMundur').onclick = () => geser(-1);
+  $('kMaju').onclick = () => geser(1);
+  $('kGrid').onclick = e => { const b = e.target.closest('[data-tgl]'); if (b) { $('aTgl').value = b.dataset.tgl; $('aJudul').focus(); } };
+  $('aDaftar').onclick = e => { const b = e.target.closest('[data-hapus]'); if (b) { simpan(ambil().filter(a => String(a.id) !== b.dataset.hapus)); kalender(); } };
+  $('fAgenda').onsubmit = e => {
+    e.preventDefault();
+    simpan([...ambil(), { id: Date.now(), tgl: $('aTgl').value, jenis: $('aJenis').value, judul: $('aJudul').value.trim() }]);
+    [th, bl] = $('aTgl').value.split('-').map(Number); bl--;
+    $('aJudul').value = ''; kalender();
+    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Kegiatan tersimpan', timer: 1800, showConfirmButton: false });
+  };
+  kalender();
+
+  function peringkat() {
+    const bulan = hariIni().slice(0, 7);
+    const data = santri.map(s => ({ s, n: rekap.filter(r => r.nis === s.nis && r.status === 'Berangkat' && r.tanggal.startsWith(bulan)).length }))
+      .filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 5);
+    $('peringkat').innerHTML = data.map((x, i) => `<div class="baris-juara"><span>${i + 1}. ${esc(x.s.nama)} (${esc(x.s.kelas)})</span><b>${x.n} hari</b></div>`).join('') || '<p class="redup">Belum ada kehadiran tepat waktu bulan ini.</p>';
+  }
+  const renderLama = render;
+  render = () => { renderLama(); peringkat(); };
+  peringkat();
+
+  let z = Number(localStorage.getItem('ukuran')) || 100;
+  const ukuran = n => { z = Math.min(130, Math.max(80, n)); document.querySelector('.main-content').style.zoom = z / 100; $('zNormal').textContent = z + '%'; localStorage.setItem('ukuran', z); };
+  $('zKecil').onclick = () => ukuran(z - 10);
+  $('zBesar').onclick = () => ukuran(z + 10);
+  $('zNormal').onclick = () => ukuran(100);
+  ukuran(z);
+})();
+</script>
+<script>
+/* ===== Bagian 2: laporan resmi dan kartu santri ===== */
+(() => {
+  MOTIVASI.laporan = 'Laporan yang jujur membantu pembinaan yang tepat.';
+  const STATUS = ['Berangkat', 'Terlambat', 'Pulang', 'Izin', 'Sakit', 'Alpha'];
+  const hitung = (nis, bulan) => STATUS.map(t => rekap.filter(r => r.nis === nis && r.status === t && r.tanggal.startsWith(bulan)).length);
+  const namaBulan = v => new Date(v + '-01T00:00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+  $('lBulan').value = hariIni().slice(0, 7);
+
+  function tabelLaporan() {
+    const daftar = santri.filter(s => !$('lKelas').value || s.kelas === $('lKelas').value);
+    return `<table><thead><tr><th>No</th><th>NIS</th><th>Nama</th><th>Kelas</th>${STATUS.map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${daftar.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.nis)}</td><td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td>${hitung(s.nis, $('lBulan').value).map(n => `<td>${n}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="10">Belum ada santri.</td></tr>'}</tbody></table>`;
+  }
+  const pratinjau = () => { $('lPratinjau').innerHTML = tabelLaporan(); };
+
+  $('lCetak').onclick = () => {
+    if (!$('lBulan').value) return Swal.fire('Pilih bulan', 'Isi bulan laporan dulu.', 'warning');
+    const w = window.open('', '_blank');
+    if (!w) return Swal.fire('Jendela diblokir', 'Izinkan pop-up untuk situs ini, lalu coba lagi.', 'warning');
+    const ttd = (jabatan, nama) => `<div>${jabatan}<br><br><br><br><b>${esc(nama) || '(..............................)'}</b></div>`;
+    w.document.write(`<!DOCTYPE html><meta charset="UTF-8"><title>Laporan ${esc($('lBulan').value)}</title>
+      <style>@page{size:A4 landscape;margin:14mm}body{font-family:serif;color:#000}header{text-align:center;border-bottom:4px double #000;padding-bottom:8px}h1,h2,p{margin:4px}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px}th,td{border:1px solid #000;padding:5px}thead{display:table-header-group}.ttd{display:flex;justify-content:space-between;text-align:center;margin-top:34px;break-inside:avoid}</style>
+      <header><h1>MA AL IKHLAS BERBAH</h1><p>Berbah, Sleman, Daerah Istimewa Yogyakarta</p></header>
+      <h2 style="text-align:center;margin-top:12px">Rekap Kehadiran Santri</h2><p style="text-align:center">Bulan ${namaBulan($('lBulan').value)}${$('lKelas').value ? ', Kelas ' + esc($('lKelas').value) : ''}</p>
+      ${tabelLaporan()}
+      <div class="ttd">${ttd('Mengetahui,<br>Kepala Madrasah', $('lKepala').value)}${ttd('Berbah, ' + new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + '<br>Guru Piket', $('lPetugas').value)}</div>`);
+    w.document.close();
+    w.focus();
+    setTimeout(() => w.print(), 300);
+  };
+
+  function kartu() {
+    const q = $('kCari').value.toLowerCase(), bulan = hariIni().slice(0, 7);
+    $('kDaftar').innerHTML = santri.filter(s => `${s.nama} ${s.nis} ${s.kelas}`.toLowerCase().includes(q)).map(s => {
+      const [b, t] = hitung(s.nis, bulan);
+      const persen = b + t ? Math.round(b / (b + t) * 100) : 0;
+      return `<button type="button" class="profil" data-nis="${esc(s.nis)}"><div class="inisial">${esc(s.nama.charAt(0).toUpperCase())}</div><b>${esc(s.nama)}</b><br><small>${esc(s.nis)} · ${esc(s.kelas)}</small><div class="batang"><i style="width:${persen}%"></i></div><small>${b + t ? persen + '% tepat waktu' : 'Belum ada data bulan ini'}</small></button>`;
+    }).join('') || '<p class="redup">Santri tidak ditemukan.</p>';
+  }
+
+  $('kDaftar').onclick = e => {
+    const tombol = e.target.closest('[data-nis]');
+    if (!tombol) return;
+    const s = santri.find(x => x.nis === tombol.dataset.nis);
+    const riwayat = rekap.filter(r => r.nis === s.nis).slice(0, 10);
+    Swal.fire({ title: esc(s.nama), width: 620, confirmButtonText: 'Tutup',
+      html: `<p>${esc(s.nis)} · ${esc(s.kelas)} · ${s.polaWajah ? 'Wajah sudah direkam' : 'Wajah belum direkam'}</p><div style="overflow:auto"><table style="width:100%;font-size:.85rem"><tr><th>Tanggal</th><th>Jam</th><th>Status</th><th>Keterangan</th></tr>${riwayat.map(r => `<tr><td>${esc(r.tanggal)}</td><td>${esc(r.waktu)}</td><td>${esc(r.status)}</td><td>${esc(r.keterangan)}</td></tr>`).join('') || '<tr><td colspan="4">Belum ada riwayat.</td></tr>'}</table></div>` });
+  };
+
+  function segarkan() {
+    const pilih = $('lKelas').value;
+    $('lKelas').innerHTML = '<option value="">Semua kelas</option>' + [...new Set(santri.map(s => s.kelas))].sort().map(k => `<option>${esc(k)}</option>`).join('');
+    $('lKelas').value = pilih;
+    pratinjau(); kartu();
+  }
+  $('lBulan').onchange = $('lKelas').onchange = pratinjau;
+  $('kCari').oninput = kartu;
+  const renderLama = render;
+  render = () => { renderLama(); segarkan(); };
+  segarkan();
 })();
 </script>
 </body>
