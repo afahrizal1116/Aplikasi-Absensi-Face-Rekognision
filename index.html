@@ -1386,9 +1386,53 @@ h1,h2,h3{letter-spacing:.2px}h3{font-size:1.2rem}
 #menu .nav-link{font-weight:700;font-size:.92rem;border-radius:0 30px 30px 0}
 #beranda *:not(i){font-family:'Fredoka',system-ui,sans-serif!important}
 #beranda .dashboard-hero-banner h2{font-size:2rem;font-weight:700}
+
+/* ===== Komposisi warna tiap tema ===== */
+body[data-theme="default"]{--bg-color:#eaf2fb;--card-bg:#ffffff;--sisi:#1b3b6f;--text-color:#1f2937;--text-muted:#4b5563;--judul:#1b4f9c;--tombol:#1d4ed8;--teks-tombol:#ffffff;--secondary-color:#1b4f9c;--accent-color:#1d4ed8;--bg-gradient:linear-gradient(-45deg,#eaf2fb,#eaf2fb)}
+body[data-theme="senja"]{--bg-color:#2b0f2e;--card-bg:#431d46;--sisi:#210a24;--text-color:#fff5f0;--text-muted:#ecc9cc;--judul:#ffb4a2;--tombol:#ffb703;--teks-tombol:#2b0f2e;--secondary-color:#ffb4a2;--accent-color:#ffb703;--bg-gradient:linear-gradient(-45deg,#2b0f2e,#2b0f2e)}
+body[data-theme="dark"]{--bg-color:#090d16;--card-bg:#1a2335;--sisi:#0f172a;--text-color:#f8fafc;--text-muted:#b6c2d6;--judul:#7dd3fc;--tombol:#fbbf24;--teks-tombol:#111827;--secondary-color:#7dd3fc;--accent-color:#fbbf24;--bg-gradient:linear-gradient(-45deg,#090d16,#090d16)}
+body[data-theme="emerald"]{--bg-color:#eefbf3;--card-bg:#ffffff;--sisi:#064e3b;--text-color:#0f3d2e;--text-muted:#3f6656;--judul:#046c4e;--tombol:#047857;--teks-tombol:#ffffff;--secondary-color:#046c4e;--accent-color:#047857;--bg-gradient:linear-gradient(-45deg,#eefbf3,#eefbf3)}
+body[data-theme="cyberpunk"]{--bg-color:#120018;--card-bg:#240a30;--sisi:#1b0026;--text-color:#eafcff;--text-muted:#d3a6ff;--judul:#3df5ff;--tombol:#ff5c96;--teks-tombol:#1a000c;--secondary-color:#3df5ff;--accent-color:#ff5c96;--bg-gradient:linear-gradient(-45deg,#120018,#120018)}
+body[data-theme="laut"]{--bg-color:#03182f;--card-bg:#0a2a4a;--sisi:#021f45;--text-color:#eefbff;--text-muted:#b4dcea;--judul:#67e8f9;--tombol:#ffd166;--teks-tombol:#062033;--secondary-color:#67e8f9;--accent-color:#ffd166;--bg-gradient:linear-gradient(-45deg,#03182f,#03182f)}
+body[data-theme="sakura"]{--bg-color:#fff1f6;--card-bg:#ffffff;--sisi:#831843;--text-color:#4a0e2b;--text-muted:#7d4159;--judul:#9d174d;--tombol:#be185d;--teks-tombol:#ffffff;--secondary-color:#9d174d;--accent-color:#be185d;--bg-gradient:linear-gradient(-45deg,#fff1f6,#fff1f6)}
+body[data-theme="hutan"]{--bg-color:#06190f;--card-bg:#0f2c1d;--sisi:#0b2e1a;--text-color:#f0fdf4;--text-muted:#bcd9c5;--judul:#bef264;--tombol:#facc15;--teks-tombol:#132a0e;--secondary-color:#bef264;--accent-color:#facc15;--bg-gradient:linear-gradient(-45deg,#06190f,#06190f)}
+body[data-theme="nila"]{--bg-color:#0b0a24;--card-bg:#1b1944;--sisi:#17153b;--text-color:#eef2ff;--text-muted:#c3c7f0;--judul:#a5b4fc;--tombol:#22d3ee;--teks-tombol:#06202a;--secondary-color:#a5b4fc;--accent-color:#22d3ee;--bg-gradient:linear-gradient(-45deg,#0b0a24,#0b0a24)}
+body{background:var(--bg-color)!important;color:var(--text-color)}
+.card,.login-card,.top-header,.turun ul,.swal2-popup,#panelGaya,.pintas button,.profil,.kal button,.hasil{background-color:var(--card-bg)!important;color:var(--text-color)!important}
+.login-overlay{background:var(--bg-color)!important}
+.sidebar,.mobile-nav{background:var(--sisi)!important}
+.sidebar *,.mobile-nav *{color:#fff!important}
+.nav-link.active,.mobile-link.active{background:#ffffff2e!important}
+h1,h2,h3,h4,.header-title h1,.angka,#salam,#tanggalBesar{color:var(--judul)!important;-webkit-text-fill-color:var(--judul)!important;background-image:none}
+.card p,.card li,.card label,.card strong,.card td,.login-card p,.login-card label,.login-card a,.turun li button,#panelGaya span{color:var(--text-color)!important}
+.redup,.card th,.card small,#panelGaya small{color:var(--text-muted)!important}
+.card th{background:var(--card-bg)!important}
+.form-control,select,option{background-color:var(--card-bg)!important;color:var(--text-color)!important;border-color:var(--text-muted)!important}
+#login .form-control{background:#fff!important;color:#1f2937!important}
+::placeholder{color:var(--text-muted)!important;opacity:.85}
+body .btn:not(.pucat),body .swal2-confirm,body .btn:not(.pucat) i,#kTab .btn-accent{background-color:var(--tombol);color:var(--teks-tombol)!important}
+body .btn:not(.pucat),body .swal2-confirm{background:var(--tombol)!important}
+body .btn:not(.pucat) i{background:none}
+body .btn.pucat,.pilihan button,.zoom-control-box button{background:var(--card-bg)!important;color:var(--text-color)!important;border-color:var(--judul)!important}
+body .btn.pucat i{color:inherit!important}
+body .tabel button[data-edit],body button[data-ubahsiswa]{background:#b45309!important}
+body .tabel button[data-buang],body button[data-hapussiswa]{background:#b91c1c!important}
+body .tabel button[data-edit] i,body .tabel button[data-buang] i,body button[data-ubahsiswa] i,body button[data-hapussiswa] i{color:#fff!important}
+#beranda .dashboard-hero-banner{background:linear-gradient(120deg,#4a1942,#8a2252,#a63d2f)!important}
+#beranda .dashboard-hero-banner *,#beranda .card-compact *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+#beranda .card-compact{color:#fff!important}
+#beranda .grid-container .card-compact:nth-child(1){background-color:#4338ca!important}#beranda .grid-container .card-compact:nth-child(2){background-color:#047857!important}
+#beranda .grid-container .card-compact:nth-child(3){background-color:#c2410c!important}#beranda .grid-container .card-compact:nth-child(4){background-color:#be185d!important}
+body .absen-sekarang{background:linear-gradient(120deg,#047857,#1d4ed8)!important}
+.absen-sekarang *{color:#fff!important}
+.ubin>div{background:var(--tombol)!important;color:var(--teks-tombol)!important}
+.ubin>div *{color:var(--teks-tombol)!important;-webkit-text-fill-color:var(--teks-tombol)!important}
+#login .login-header h2{font-family:'Fredoka',sans-serif!important;font-weight:700;font-size:1.6rem;line-height:1.3}
+.login-quote-box{background:var(--bg-color)!important;border-color:var(--judul)!important}.login-quote-box,.login-quote-box *{color:var(--text-color)!important}
+#login ::placeholder{color:#6b7280!important}
 </style>
 </head>
-<body data-theme="default">
+<body data-theme="senja">
 <div class="custom-cursor-dot" id="cursor-dot"></div><div class="custom-cursor-ring" id="cursor-ring"></div>
 <ul class="app-bg-bubbles"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul>
 <canvas id="langit"></canvas>
@@ -1881,9 +1925,9 @@ document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => {
 
 $('sinkron').onclick = muat;
 $('keluar').onclick = () => { sessionStorage.clear(); localStorage.removeItem('cadangan'); location.reload(); };
-function pasangTema(t) { document.body.dataset.theme = t; $('tema').value = t; localStorage.setItem('tema', t); }
+function pasangTema(t) { document.body.dataset.theme = t; $('tema').value = t; localStorage.setItem('tema2', t); }
 $('tema').onchange = e => { pasangTema(e.target.value); gambarGrafik(); };
-pasangTema(localStorage.getItem('tema') || 'default');
+pasangTema(localStorage.getItem('tema2') || 'senja');
 setInterval(() => $('jam').textContent = jamKini() + ' WIB', 1000);
 
 const c = $('langit'), g = c.getContext('2d');
