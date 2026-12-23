@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SiAbsen AI — MA Al Ikhlas Berbah</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -1293,6 +1293,39 @@ body.tanpa-atas #keAtas{display:none}
 .page-section::before,.page-section::after,.app-bg-bubbles{display:none}
 body,[data-latar="aurora"],[data-latar="kotak"],#beranda .dashboard-hero-banner{animation:none}
 @media(max-width:900px){#langit{display:none}}
+/* ===== Tampilan HP ===== */
+@media(max-width:768px){
+html,body{overflow-x:clip}
+html{scroll-padding-top:70px}
+.main-content{padding:8px 10px calc(128px + env(safe-area-inset-bottom,0px))}
+.top-header{top:0;flex-direction:row;flex-wrap:nowrap;align-items:center;padding:10px 12px;margin-bottom:12px;gap:8px;background:var(--bg-color)}
+.mobile-nav{background:var(--bg-color)}
+.top-header.nempel{padding-top:6px;padding-bottom:6px}
+.top-header{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.header-title{min-width:0}.header-title h1{font-size:1.05rem;margin:0}.header-title p{font-size:.7rem;margin:0}
+.header-title h1,.header-title p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-controls{display:contents}
+.header-controls .btn,.header-controls select{min-height:36px;height:36px;padding:0 10px;margin:0;font-size:.8rem}
+#lonceng,#turun{grid-row:1;position:static}
+.top-header{grid-template-columns:minmax(0,1fr) auto auto}
+.header-title{grid-column:1;grid-row:1}#lonceng{grid-column:2}#turun{grid-column:3}
+#bTurun .fa-chevron-down{display:none}
+#dNotif,#turun ul{top:calc(100% + 6px);right:0;width:min(300px,100%)}
+.alat-hp{grid-column:1/-1;grid-row:2;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.alat-hp>.baris{flex-wrap:nowrap;gap:4px}
+.alat-hp #jam{font-size:.78rem;white-space:nowrap}
+.alat-hp select{max-width:88px}
+.top-header.nempel .alat-hp,.top-header.nempel .header-title p{display:none}
+.mobile-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));row-gap:4px;overflow:visible;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+.mobile-link{min-width:0;font-size:.62rem;white-space:nowrap;text-align:center}
+.mobile-link i,.mobile-link.active i,.mobile-link:hover i{transform:none}
+#keAtas,#bGaya{width:40px;height:40px;right:10px}
+#keAtas{bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+#bGaya{bottom:calc(160px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:560px){#rekap .card>.baris{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#rekap .card>.baris .btn{width:100%;margin:0;padding-left:8px;padding-right:8px;font-size:.8rem}}
+@media(max-width:360px){.alat-hp #zNormal{display:none}.header-controls #bTurun{font-size:0}#bTurun i{font-size:.9rem}}
+@media(min-width:769px){.alat-hp{display:contents}}
 </style>
 </head>
 <body data-theme="default">
@@ -1329,9 +1362,9 @@ body,[data-latar="aurora"],[data-latar="kotak"],#beranda .dashboard-hero-banner{
   <header class="top-header">
     <div class="header-title"><h1 class="animated-dashboard-title" id="judul">Beranda</h1><p>SiAbsen AI MA Al Ikhlas Berbah</p></div>
     <div class="header-controls baris">
-      <b id="jam"></b>
+      <div class="alat-hp"><b id="jam"></b>
       <div class="baris" aria-label="Ukuran tampilan"><button class="btn pucat" id="zKecil" aria-label="Perkecil">A-</button><button class="btn pucat" id="zNormal">100%</button><button class="btn pucat" id="zBesar" aria-label="Perbesar">A+</button></div>
-      <select id="tema" class="form-control" aria-label="Tema" style="width:auto;margin:0"><option value="default">Biru</option><option value="dark">Gelap</option><option value="emerald">Hijau</option><option value="cyberpunk">Cyberpunk</option><option value="senja">Senja</option><option value="laut">Laut</option><option value="sakura">Sakura</option><option value="hutan">Hutan</option><option value="nila">Nila</option></select>
+      <select id="tema" class="form-control" aria-label="Tema" style="width:auto;margin:0"><option value="default">Biru</option><option value="dark">Gelap</option><option value="emerald">Hijau</option><option value="cyberpunk">Cyberpunk</option><option value="senja">Senja</option><option value="laut">Laut</option><option value="sakura">Sakura</option><option value="hutan">Hutan</option><option value="nila">Nila</option></select></div>
       <div class="turun" id="lonceng"><button class="btn pucat" id="bLonceng" aria-label="Notifikasi"><i class="fa-solid fa-bell"></i> <span class="lencana" id="jmlNotif" hidden></span></button><ul id="dNotif"><li class="redup" style="padding:10px">Belum ada notifikasi.</li></ul></div>
       <div class="turun" id="turun"><button class="btn btn-accent" id="bTurun" aria-expanded="false"><i class="fa-solid fa-user"></i> Menu <i class="fa-solid fa-chevron-down"></i></button>
         <ul><li><button id="sinkron"><i class="fa-solid fa-rotate"></i> Sinkronkan data</button></li><li><button onclick="document.querySelector('.nav-link[data-h=rekap]').click()"><i class="fa-solid fa-table"></i> Buka rekap</button></li><li><button onclick="$('keluar').click()"><i class="fa-solid fa-power-off"></i> Keluar</button></li></ul></div>
@@ -1856,7 +1889,7 @@ if (token && user) masuk();
   const lihat = new IntersectionObserver(list => list.forEach(x => { if (x.isIntersecting) { x.target.classList.add('tampil'); lihat.unobserve(x.target); } }));
   document.querySelectorAll('.page-section .card').forEach(k => { k.classList.add('muncul'); lihat.observe(k); });
   // 5. Sticky header, 10. Back to top (9. Smooth scrolling diatur lewat CSS)
-  addEventListener('scroll', () => { document.querySelector('.top-header').classList.toggle('nempel', scrollY > 20); $('keAtas').classList.toggle('ada', scrollY > 300); });
+  addEventListener('scroll', () => { const h = document.querySelector('.top-header'); h.classList.toggle('nempel', scrollY > (h.classList.contains('nempel') ? 10 : 90)); $('keAtas').classList.toggle('ada', scrollY > 300); });
   $('keAtas').onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
   // 6. Hover feedback + riak saat diklik
   document.addEventListener('click', e => {
