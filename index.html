@@ -1486,6 +1486,9 @@ body #beranda .absen-sekarang{padding:15px;margin-bottom:14px;gap:14px}
 #beranda .pintas i{width:36px;height:36px;font-size:1rem;margin-bottom:4px}
 #beranda canvas{max-height:220px}
 </style>
+<style>
+body #app .tabel button.btn-ortu{background:#15803d!important;color:#fff!important;border:0;border-radius:10px;font-weight:700;margin-left:6px;padding:0 12px;white-space:nowrap}
+</style>
 </head>
 <body data-theme="laut">
 <div class="custom-cursor-dot" id="cursor-dot"></div><div class="custom-cursor-ring" id="cursor-ring"></div>
@@ -1876,7 +1879,7 @@ async function muat() {
 function render() {
   const opsi = santri.map(s => `<option value="${esc(s.nis)}">${esc(s.nis)} - ${esc(s.nama)}</option>`).join('');
   $('mSantri').innerHTML = '<option value="">Pilih santri</option>' + opsi;
-  $('tSantri').innerHTML = santri.map((s, i) => `<tr><td>${esc(s.nis)}</td><td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td><td>${s.polaWajah ? 'Ada' : 'Belum'}</td><td><button onclick="rekamUlang(${i})" aria-label="Rekam wajah" title="Rekam wajah"><i class="fa-solid fa-camera"></i></button> <button onclick="ubah(${i})" aria-label="Ubah"><i class="fa-solid fa-pen"></i></button> <button onclick="hapus(${i})" aria-label="Hapus"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('') || '<tr><td colspan="5">Belum ada santri.</td></tr>';
+  $('tSantri').innerHTML = santri.map((s, i) => `<tr><td>${esc(s.nis)}</td><td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td><td>${s.polaWajah ? 'Ada' : 'Belum'}</td><td><button onclick="rekamUlang(${i})" aria-label="Rekam wajah" title="Rekam wajah"><i class="fa-solid fa-camera"></i></button> <button onclick="ubah(${i})" aria-label="Ubah"><i class="fa-solid fa-pen"></i></button> <button onclick="hapus(${i})" aria-label="Hapus"><i class="fa-solid fa-trash"></i></button> ${tombolOrtu(`data-ortu="${esc(s.nis)}"`)}</td></tr>`).join('') || '<tr><td colspan="5">Belum ada santri.</td></tr>';
   tabelRekap();
   const jumlah = (list, s) => list.filter(r => r.status === s).length;
   const kini = rekap.filter(r => r.tanggal === hariIni());
@@ -1906,8 +1909,61 @@ const terfilter = () => rekap.filter(r =>
   `${r.nama} ${r.nis} ${r.kelas}`.toLowerCase().includes($('cari').value.toLowerCase()) &&
   (!$('fTgl').value || r.tanggal === $('fTgl').value));
 
+/* ===== Jam strip dan tombol kirim ke orang tua ===== */
+const TANPA_JAM = ['Izin', 'Sakit', 'Alpha'];
+function jamTampil(r) { return TANPA_JAM.includes(r.status) ? '-' : r.waktu; }
+function jamPesan(r) { return TANPA_JAM.includes(r.status) ? '-' : r.waktu + ' WIB'; }
+function tombolOrtu(atribut) {
+  return `<button type="button" class="btn-ortu" ${atribut} title="Kirim ke orang tua"><i class="fa-brands fa-whatsapp"></i> Kirim</button>`;
+}
+
+// r kosong berarti santri belum punya catatan hari ini
+async function kirimOrtu(s, r) {
+  let wa = String(s.wa || '').replace(/\D/g, '');
+  if (wa.startsWith('0')) wa = '62' + wa.slice(1);
+  else if (wa.startsWith('8')) wa = '62' + wa;
+  if (!wa) return Swal.fire('Nomor WA kosong', `Isi dulu nomor WhatsApp orang tua ${s.nama}.`, 'info');
+
+  const isi = r
+    ? `Status: ${r.status}\nTanggal: ${r.tanggal}\nPukul: ${jamPesan(r)}\nKeterangan: ${r.keterangan || '-'}`
+    : `Status: Belum tercatat hadir\nTanggal: ${hariIni()}\nPukul: -\nKeterangan: -`;
+  const pesan = `Assalamu'alaikum Bapak/Ibu.\n\nInfo absensi MA Al Ikhlas Berbah\nNama: ${s.nama}\nKelas: ${s.kelas}\n${isi}\n\nTerima kasih.`;
+
+  const k = await Swal.fire({
+    title: 'Kirim ke orang tua?',
+    html: `<div style="text-align:left;white-space:pre-line;font-size:.9rem">${esc(pesan)}</div>`,
+    showCancelButton: true, confirmButtonText: 'Buka WhatsApp', cancelButtonText: 'Batal',
+    preConfirm: () => { window.open(`https://wa.me/${wa}?text=${encodeURIComponent(pesan)}`, '_blank'); }
+  });
+  if (!k.isConfirmed || !r || r.statusWa === 'TERKIRIM') return;
+
+  const sudah = await Swal.fire({ title: 'Pesan sudah dikirim?', showCancelButton: true, confirmButtonText: 'Sudah', cancelButtonText: 'Belum' });
+  if (!sudah.isConfirmed) return;
+  try {
+    const t = await api('tandaiWa', { lama: { nis: r.nis, tanggal: r.tanggal, status: r.status, waktu: r.waktu } });
+    if (!t.sukses) return Swal.fire('Gagal', t.pesan, 'error');
+    r.statusWa = 'TERKIRIM';
+    tabelRekap();
+  } catch { galat(); }
+}
+
+// Fase capture supaya tidak bentrok dengan tombol edit dan hapus di tabel
+document.addEventListener('click', e => {
+  const b = e.target.closest('.btn-ortu');
+  if (!b) return;
+  e.stopPropagation();
+  if (b.dataset.ortuBaris !== undefined) {
+    const r = terfilter()[b.dataset.ortuBaris];
+    const s = santri.find(x => x.nis === r.nis);
+    return kirimOrtu({ nama: r.nama, kelas: r.kelas, wa: s?.wa || r.wa }, r);
+  }
+  const s = santri.find(x => x.nis === b.dataset.ortu);
+  if (!s) return Swal.fire('Belum tersimpan', 'Simpan data siswa ke spreadsheet dulu, lalu sinkronkan.', 'info');
+  kirimOrtu(s, rekap.find(r => r.nis === s.nis && r.tanggal === hariIni()));
+}, true);
+
 function tabelRekap() {
-  $('tRekap').innerHTML = terfilter().map(r => `<tr><td>${esc(r.tanggal)}</td><td>${esc(r.waktu)}</td><td>${esc(r.nis)}</td><td>${esc(r.nama)}</td><td>${esc(r.kelas)}</td><td>${esc(r.status)}</td><td>${esc(r.keterangan)}</td><td>${r.statusWa === 'TERKIRIM' ? 'Terkirim' : 'Belum'}</td></tr>`).join('') || '<tr><td colspan="8">Belum ada data.</td></tr>';
+  $('tRekap').innerHTML = terfilter().map((r, i) => `<tr><td>${esc(r.tanggal)}</td><td>${esc(jamTampil(r))}</td><td>${esc(r.nis)}</td><td>${esc(r.nama)}</td><td>${esc(r.kelas)}</td><td>${esc(r.status)}</td><td>${esc(r.keterangan)}</td><td>${r.statusWa === 'TERKIRIM' ? 'Terkirim' : 'Belum'} ${tombolOrtu(`data-ortu-baris="${i}"`)}</td></tr>`).join('') || '<tr><td colspan="8">Belum ada data.</td></tr>';
 }
 $('cari').oninput = $('fTgl').onchange = tabelRekap;
 
@@ -1974,7 +2030,7 @@ window.hapus = async i => {
 $('waLanjut').onclick = async () => {
   const r = [...terfilter()].reverse().find(x => x.statusWa !== 'TERKIRIM' && x.wa);
   if (!r) return Swal.fire('Selesai', 'Tidak ada pesan yang belum dikirim.', 'success');
-  const pesan = `Assalamu'alaikum. Info absensi MA Al Ikhlas Berbah: ${r.nama} (${r.kelas}) tercatat ${r.status} pada ${r.tanggal} pukul ${r.waktu} WIB. Keterangan: ${r.keterangan}`;
+  const pesan = `Assalamu'alaikum. Info absensi MA Al Ikhlas Berbah: ${r.nama} (${r.kelas}) tercatat ${r.status} pada ${r.tanggal} pukul ${jamPesan(r)}. Keterangan: ${r.keterangan}`;
   const k = await Swal.fire({ title: 'Kirim ke orang tua ' + r.nama + '?', showCancelButton: true, confirmButtonText: 'Buka WhatsApp', cancelButtonText: 'Batal', preConfirm: () => { window.open(`https://wa.me/${r.wa}?text=${encodeURIComponent(pesan)}`, '_blank'); } });
   if (!k.isConfirmed) return;
   const s = await Swal.fire({ title: 'Pesan sudah dikirim?', showCancelButton: true, confirmButtonText: 'Sudah', cancelButtonText: 'Belum' });
@@ -1982,11 +2038,11 @@ $('waLanjut').onclick = async () => {
 };
 
 const nama = e => `Absensi_Al_Ikhlas_${hariIni()}.${e}`;
-$('xls').onclick = () => { const b = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(b, XLSX.utils.json_to_sheet(terfilter().map(({ nis, ...r }) => ({ NISN: nis, ...r }))), 'Rekap'); XLSX.writeFile(b, nama('xlsx')); };
+$('xls').onclick = () => { const b = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(b, XLSX.utils.json_to_sheet(terfilter().map(({ nis, ...r }) => ({ NISN: nis, ...r, waktu: jamTampil(r) }))), 'Rekap'); XLSX.writeFile(b, nama('xlsx')); };
 $('pdf').onclick = () => {
   const d = new jspdf.jsPDF('landscape');
   d.text('Rekap Absensi MA Al Ikhlas Berbah', 14, 15);
-  d.autoTable({ startY: 22, head: [['Tanggal', 'Waktu', 'NISN', 'Nama', 'Kelas', 'Status', 'Keterangan']], body: terfilter().map(r => [r.tanggal, r.waktu, r.nis, r.nama, r.kelas, r.status, r.keterangan]) });
+  d.autoTable({ startY: 22, head: [['Tanggal', 'Waktu', 'NISN', 'Nama', 'Kelas', 'Status', 'Keterangan']], body: terfilter().map(r => [r.tanggal, jamTampil(r), r.nis, r.nama, r.kelas, r.status, r.keterangan]) });
   d.save(nama('pdf'));
 };
 $('json').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(terfilter(), null, 2)], { type: 'application/json' })); a.download = nama('json'); a.click(); };
@@ -2222,7 +2278,7 @@ if (token && user) masuk();
     const s = santri.find(x => x.nis === tombol.dataset.nis);
     const riwayat = rekap.filter(r => r.nis === s.nis).slice(0, 10);
     Swal.fire({ title: esc(s.nama), width: 620, confirmButtonText: 'Tutup',
-      html: `<p>${esc(s.nis)} · ${esc(s.kelas)} · ${s.polaWajah ? 'Wajah sudah direkam' : 'Wajah belum direkam'}</p><div style="overflow:auto"><table style="width:100%;font-size:.85rem"><tr><th>Tanggal</th><th>Jam</th><th>Status</th><th>Keterangan</th></tr>${riwayat.map(r => `<tr><td>${esc(r.tanggal)}</td><td>${esc(r.waktu)}</td><td>${esc(r.status)}</td><td>${esc(r.keterangan)}</td></tr>`).join('') || '<tr><td colspan="4">Belum ada riwayat.</td></tr>'}</table></div>` });
+      html: `<p>${esc(s.nis)} · ${esc(s.kelas)} · ${s.polaWajah ? 'Wajah sudah direkam' : 'Wajah belum direkam'}</p><div style="overflow:auto"><table style="width:100%;font-size:.85rem"><tr><th>Tanggal</th><th>Jam</th><th>Status</th><th>Keterangan</th></tr>${riwayat.map(r => `<tr><td>${esc(r.tanggal)}</td><td>${esc(jamTampil(r))}</td><td>${esc(r.status)}</td><td>${esc(r.keterangan)}</td></tr>`).join('') || '<tr><td colspan="4">Belum ada riwayat.</td></tr>'}</table></div>` });
   };
 
   function segarkan() {
@@ -2664,7 +2720,7 @@ api = async (aksi, data) => {
       return `<div class="card kartu-kelas"><h3><i class="fa-solid fa-chalkboard-user"></i> Kelas ${esc(k)}</h3>
         <p>Wali kelas: <b>${esc(wali[k] || 'Belum diisi')}</b> ${admin() ? `<button type="button" class="btn pucat" data-wali="${esc(k)}"><i class="fa-solid fa-pen"></i> Ubah</button>` : ''}</p>
         <p class="redup">${isi.length} siswa (L: ${isi.filter(s => s.jk === 'L').length}, P: ${isi.filter(s => s.jk === 'P').length})</p>
-        <div class="tabel"><table><thead><tr><th>No</th><th>NISN</th><th>Nama</th><th>L/P</th><th>WA orang tua</th>${admin() ? '<th>Aksi</th>' : ''}</tr></thead><tbody>${tampil.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.nis)}</td><td><span class="avatar ${s.jk === 'P' ? 'p' : ''}">${esc(s.nama.charAt(0))}</span>${esc(s.nama)}</td><td>${esc(s.jk)}</td><td>${esc(s.wa)}</td>${admin() ? `<td><button type="button" class="btn pucat" data-ubahsiswa="${esc(s.nis)}" aria-label="Edit"><i class="fa-solid fa-pen"></i></button> <button type="button" class="btn pucat" data-hapussiswa="${esc(s.nis)}" aria-label="Hapus"><i class="fa-solid fa-trash"></i></button></td>` : ''}</tr>`).join('') || '<tr><td colspan="6">Tidak ada siswa.</td></tr>'}</tbody></table></div></div>`;
+        <div class="tabel"><table><thead><tr><th>No</th><th>NISN</th><th>Nama</th><th>L/P</th><th>WA orang tua</th>${admin() ? '<th>Aksi</th>' : ''}</tr></thead><tbody>${tampil.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.nis)}</td><td><span class="avatar ${s.jk === 'P' ? 'p' : ''}">${esc(s.nama.charAt(0))}</span>${esc(s.nama)}</td><td>${esc(s.jk)}</td><td>${esc(s.wa)} ${tombolOrtu(`data-ortu="${esc(s.nis)}"`)}</td>${admin() ? `<td><button type="button" class="btn pucat" data-ubahsiswa="${esc(s.nis)}" aria-label="Edit"><i class="fa-solid fa-pen"></i></button> <button type="button" class="btn pucat" data-hapussiswa="${esc(s.nis)}" aria-label="Hapus"><i class="fa-solid fa-trash"></i></button></td>` : ''}</tr>`).join('') || '<tr><td colspan="6">Tidak ada siswa.</td></tr>'}</tbody></table></div></div>`;
     }).join('');
   }
 
