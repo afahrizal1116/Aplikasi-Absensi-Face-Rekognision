@@ -1388,7 +1388,7 @@ h1,h2,h3{letter-spacing:.2px}h3{font-size:1.2rem}
 #beranda .dashboard-hero-banner h2{font-size:2rem;font-weight:700}
 
 /* ===== Komposisi warna tiap tema ===== */
-body[data-theme="default"]{--bg-color:#eaf2fb;--card-bg:#ffffff;--sisi:#1b3b6f;--text-color:#1f2937;--text-muted:#4b5563;--judul:#1b4f9c;--tombol:#1d4ed8;--teks-tombol:#ffffff;--secondary-color:#1b4f9c;--accent-color:#1d4ed8;--bg-gradient:linear-gradient(-45deg,#eaf2fb,#eaf2fb)}
+body[data-theme="default"]{--bg-color:#eaf2fb;--card-bg:#ffffff;--sisi:#1b3b6f;--text-color:#1f2937;--text-muted:#4b5563;--judul:#1b3b6f;--tombol:#d97706;--teks-tombol:#ffffff;--secondary-color:#1b4f9c;--accent-color:#1d4ed8;--bg-gradient:linear-gradient(-45deg,#eaf2fb,#eaf2fb)}
 body[data-theme="senja"]{--bg-color:#2b0f2e;--card-bg:#431d46;--sisi:#210a24;--text-color:#fff5f0;--text-muted:#ecc9cc;--judul:#ffb4a2;--tombol:#ffb703;--teks-tombol:#2b0f2e;--secondary-color:#ffb4a2;--accent-color:#ffb703;--bg-gradient:linear-gradient(-45deg,#2b0f2e,#2b0f2e)}
 body[data-theme="dark"]{--bg-color:#090d16;--card-bg:#1a2335;--sisi:#0f172a;--text-color:#f8fafc;--text-muted:#b6c2d6;--judul:#7dd3fc;--tombol:#fbbf24;--teks-tombol:#111827;--secondary-color:#7dd3fc;--accent-color:#fbbf24;--bg-gradient:linear-gradient(-45deg,#090d16,#090d16)}
 body[data-theme="emerald"]{--bg-color:#eefbf3;--card-bg:#ffffff;--sisi:#064e3b;--text-color:#0f3d2e;--text-muted:#3f6656;--judul:#046c4e;--tombol:#047857;--teks-tombol:#ffffff;--secondary-color:#046c4e;--accent-color:#047857;--bg-gradient:linear-gradient(-45deg,#eefbf3,#eefbf3)}
@@ -1401,7 +1401,7 @@ body{background:var(--bg-color)!important;color:var(--text-color)}
 .card,.login-card,.top-header,.turun ul,.swal2-popup,#panelGaya,.pintas button,.profil,.kal button,.hasil{background-color:var(--card-bg)!important;color:var(--text-color)!important}
 .login-overlay{background:var(--bg-color)!important}
 .sidebar,.mobile-nav{background:var(--sisi)!important}
-.sidebar *,.mobile-nav *{color:#fff!important}
+.sidebar *,.mobile-nav *{color:#fff!important;-webkit-text-fill-color:#fff!important}
 .nav-link.active,.mobile-link.active{background:#ffffff2e!important}
 h1,h2,h3,h4,.header-title h1,.angka,#salam,#tanggalBesar{color:var(--judul)!important;-webkit-text-fill-color:var(--judul)!important;background-image:none}
 .card p,.card li,.card label,.card strong,.card td,.login-card p,.login-card label,.login-card a,.turun li button,#panelGaya span{color:var(--text-color)!important}
@@ -1452,12 +1452,13 @@ body .absen-sekarang{background:linear-gradient(120deg,#047857,#1d4ed8)!importan
 #login .login-header h2{color:#1b3b6f!important;-webkit-text-fill-color:#1b3b6f!important}
 #login .login-quote-box{background:#eef1f6!important;border-color:#ff9800!important}
 #login .login-quote-box,#login .login-quote-box *{color:#444!important}
-#login .btn{background:#ff9800!important;color:#fff!important}
+#login .btn{background:#d97706!important;color:#fff!important}
 #login .btn i{color:#fff!important}
 #login .form-control{border-color:#d1d5db!important}
+body[data-theme="default"] #beranda .dashboard-hero-banner,body[data-theme="default"] .absen-sekarang{background:linear-gradient(120deg,#0f172a,#1b3b6f,#1d4ed8)!important}
 </style>
 </head>
-<body data-theme="senja">
+<body data-theme="default">
 <div class="custom-cursor-dot" id="cursor-dot"></div><div class="custom-cursor-ring" id="cursor-ring"></div>
 <ul class="app-bg-bubbles"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul>
 <canvas id="langit"></canvas>
@@ -1958,9 +1959,9 @@ document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => {
 
 $('sinkron').onclick = muat;
 $('keluar').onclick = () => { sessionStorage.clear(); localStorage.removeItem('cadangan'); location.reload(); };
-function pasangTema(t) { document.body.dataset.theme = t; $('tema').value = t; localStorage.setItem('tema2', t); }
+function pasangTema(t) { document.body.dataset.theme = t; $('tema').value = t; localStorage.setItem('tema3', t); }
 $('tema').onchange = e => { pasangTema(e.target.value); gambarGrafik(); };
-pasangTema(localStorage.getItem('tema2') || 'senja');
+pasangTema(localStorage.getItem('tema3') || 'default');
 setInterval(() => $('jam').textContent = jamKini() + ' WIB', 1000);
 
 const c = $('langit'), g = c.getContext('2d');
