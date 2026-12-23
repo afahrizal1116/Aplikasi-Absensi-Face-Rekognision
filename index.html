@@ -1974,7 +1974,7 @@ window.hapus = async i => {
 $('waLanjut').onclick = async () => {
   const r = [...terfilter()].reverse().find(x => x.statusWa !== 'TERKIRIM' && x.wa);
   if (!r) return Swal.fire('Selesai', 'Tidak ada pesan yang belum dikirim.', 'success');
-  const pesan = `Assalamu'alaikum. Info absensi MA Al Ikhlas Berbah: ${r.nama} (${r.kelas}) tercatat ${r.status} pada ${r.tanggal} pukul ${r.waktu} WIB. Keterangan: ${r.keterangan}`;
+  const pesan = `Assalamu'alaikum. Info absensi MA Al Ikhlas Berbah: ${r.nama} (${r.kelas}) tercatat ${r.status} pada ${r.tanggal} ${['Izin', 'Sakit', 'Alpha'].includes(r.status) ? '' : 'pukul ' + r.waktu + ' WIB'}. Keterangan: ${r.keterangan}`;
   const k = await Swal.fire({ title: 'Kirim ke orang tua ' + r.nama + '?', showCancelButton: true, confirmButtonText: 'Buka WhatsApp', cancelButtonText: 'Batal', preConfirm: () => { window.open(`https://wa.me/${r.wa}?text=${encodeURIComponent(pesan)}`, '_blank'); } });
   if (!k.isConfirmed) return;
   const s = await Swal.fire({ title: 'Pesan sudah dikirim?', showCancelButton: true, confirmButtonText: 'Sudah', cancelButtonText: 'Belum' });
@@ -3259,6 +3259,92 @@ body.sisi-ringkas #bTema span{display:none}
   };
   window.terapkanTambahan();
   gambar();
+})();
+</script>
+<script>
+/* ===== Tambahan: WA per santri, daftar tidak masuk, tanpa jam ===== */
+(() => {
+  const ABSEN = ['Izin', 'Sakit', 'Alpha'];
+  const tombolWa = (no, teks, isi = '') => no
+    ? `<a class="btn btn-accent" ${isi} target="_blank" rel="noopener" href="https://wa.me/${esc(no)}?text=${encodeURIComponent(teks)}"><i class="fa-brands fa-whatsapp"></i> Kirim</a>`
+    : '<span class="redup">No WA kosong</span>';
+  const pesan = (s, status, tanggal, waktu, ket) =>
+    `Assalamu'alaikum Bapak/Ibu.\n\nInfo absensi MA Al Ikhlas Berbah\nNama: ${s.nama}\nKelas: ${s.kelas}\nStatus: ${status}\nTanggal: ${tanggal}` +
+    (waktu ? `\nPukul: ${waktu} WIB` : '') + `\nKeterangan: ${ket || '-'}\n\nTerima kasih.`;
+
+  // Izin, Sakit, Alpha disimpan tanpa jam (tambah maupun edit)
+  const apiLama = api;
+  api = async (aksi, data) => {
+    if ((aksi === 'absen' || aksi === 'ubahRekap') && ABSEN.includes(data.status)) data = { ...data, waktu: '-' };
+    const j = await apiLama(aksi, data);
+    if (j.pesan) j.pesan = j.pesan.replace(' pukul -', '');
+    return j;
+  };
+  const notifLama = notif;
+  notif = (teks, jenis) => notifLama(String(teks).replace(' pukul -', ''), jenis);
+
+  // Halaman Rekap: tombol WA di kolom Aksi
+  const rekapLama = tabelRekap;
+  tabelRekap = () => {
+    rekapLama();
+    $('thAksiRekap').hidden = false;
+    const data = terfilter();
+    [...$('tRekap').rows].forEach((baris, i) => {
+      const r = data[i];
+      if (!r) return;
+      const tanpaJam = ABSEN.includes(r.status);
+      if (tanpaJam) baris.cells[1].textContent = '-';
+      const sel = baris.cells[8] || baris.insertCell();
+      sel.insertAdjacentHTML('beforeend', ' ' + tombolWa(r.wa, pesan(r, r.status, r.tanggal, tanpaJam ? '' : r.waktu, r.keterangan), `data-rekap="${i}"`));
+    });
+  };
+
+  // Setelah tombol WA diklik, tandai Terkirim
+  $('tRekap').addEventListener('click', e => {
+    const a = e.target.closest('a[data-rekap]');
+    if (!a) return;
+    const r = terfilter()[a.dataset.rekap];
+    setTimeout(async () => {
+      const k = await Swal.fire({ title: 'Pesan sudah dikirim?', text: r.nama, showCancelButton: true, confirmButtonText: 'Sudah', cancelButtonText: 'Belum' });
+      if (!k.isConfirmed) return;
+      try {
+        const j = await api('tandaiWa', { lama: { nis: r.nis, tanggal: r.tanggal, status: r.status, waktu: r.waktu } });
+        if (!j.sukses) return Swal.fire('Gagal', j.pesan, 'error');
+        r.statusWa = 'TERKIRIM'; tabelRekap();
+      } catch { galat(); }
+    }, 500);
+  });
+
+  // Halaman Manual: daftar santri yang tidak masuk
+  $('manual').insertAdjacentHTML('beforeend', `<div class="card tabel"><h3>Santri tidak masuk</h3><p class="redup" id="tmInfo"></p><input class="form-control" id="tmCari" placeholder="Cari nama atau kelas"><table><thead><tr><th>Nama</th><th>Kelas</th><th>Status</th><th>Kirim WA</th></tr></thead><tbody id="tTidakMasuk"></tbody></table></div>`);
+
+  function tabelTidakMasuk() {
+    const tgl = $('mTgl').value || hariIni();
+    const cari = $('tmCari').value.toLowerCase();
+    const hariItu = rekap.filter(r => r.tanggal === tgl);
+    const hadir = new Set(hariItu.filter(r => !ABSEN.includes(r.status)).map(r => r.nis));
+    const daftar = santri.filter(s => !hadir.has(s.nis) && `${s.nama} ${s.kelas}`.toLowerCase().includes(cari));
+    $('tmInfo').textContent = `Tanggal ${tgl}: ${daftar.length} santri`;
+    $('tTidakMasuk').innerHTML = daftar.map(s => {
+      const r = hariItu.find(x => x.nis === s.nis);
+      const status = r ? r.status : 'Belum tercatat';
+      return `<tr><td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td><td>${esc(status)}</td><td>${tombolWa(s.wa, pesan(s, r ? r.status : 'Belum tercatat hadir', tgl, '', r?.keterangan))}</td></tr>`;
+    }).join('') || '<tr><td colspan="4">Semua santri sudah masuk.</td></tr>';
+  }
+  $('tmCari').oninput = tabelTidakMasuk;
+  $('mTgl').addEventListener('change', tabelTidakMasuk);
+
+  const renderLama = render;
+  render = () => { renderLama(); tabelTidakMasuk(); };
+
+  // Kolom jam disembunyikan jika tidak masuk
+  const aturJam = () => {
+    const tanpa = ABSEN.includes($('mStatus').value);
+    $('mJam').style.display = tanpa ? 'none' : '';
+    $('mJam').required = !tanpa;
+  };
+  $('mStatus').addEventListener('change', aturJam);
+  aturJam();
 })();
 </script>
 </body>
