@@ -53,6 +53,30 @@ th,td{padding:10px;border-bottom:1px solid var(--garis);text-align:left}
 video{width:100%;max-width:480px;border-radius:16px;display:block;margin:0 auto 12px;transform:scaleX(-1);border:2px solid var(--aksen)}
 @media(max-width:850px){aside{translate:-100%}aside.buka{translate:0}main{margin:0}#burger{display:inline-block}#kursor{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#langit,#kursor{display:none}}
+
+body::before{content:"";position:fixed;inset:-20%;z-index:-2;background:radial-gradient(circle at 20% 25%,color-mix(in srgb,var(--aksen) 40%,transparent),transparent 40%),radial-gradient(circle at 80% 70%,#2563eb40,transparent 42%),radial-gradient(circle at 60% 10%,#f59e0b22,transparent 30%);animation:aurora 18s ease-in-out infinite alternate}
+@keyframes aurora{to{translate:6% -5%;rotate:8deg}}
+.kartu{backdrop-filter:blur(14px);box-shadow:0 14px 34px #0004}
+aside{backdrop-filter:blur(16px)}
+#login{padding:20px}
+.pintu{display:grid;grid-template-columns:1.1fr 1fr;width:100%;max-width:920px;border:1px solid var(--garis);border-radius:28px;overflow:hidden;box-shadow:0 30px 80px #0008,0 0 40px color-mix(in srgb,var(--aksen) 35%,transparent);animation:muncul .7s}
+.sambut{padding:40px;background:linear-gradient(150deg,#047857,#0f172a);color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:24px;position:relative;overflow:hidden}
+.sambut::after{content:"";position:absolute;right:-60px;bottom:-90px;width:260px;height:340px;border-radius:130px 130px 0 0;border:2px solid #ffffff33;box-shadow:0 0 0 22px #ffffff0d,0 0 0 44px #ffffff08}
+.sambut h1{font-size:2rem;line-height:1.2}
+.kutip{font-size:1.05rem;min-height:5.5em;position:relative;z-index:1;animation:muncul .6s}
+#login form.kartu{margin:0;border:0;border-radius:0;max-width:none;padding:44px 34px;align-self:stretch}
+.isian{position:relative}.isian i{position:absolute;left:14px;top:14px;color:var(--aksen)}
+.isian input{padding-left:42px}
+#lihat{position:absolute;right:4px;top:3px;background:transparent;color:var(--redup);box-shadow:none}
+#lihat i{position:static}
+#fLogin .masuk{width:100%;padding:14px;background:linear-gradient(90deg,var(--aksen),#2563eb)}
+.spanduk{border-left:5px solid var(--aksen);font-weight:600}
+.jamBesar{display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;text-align:center}
+.cincin{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--aksen) var(--detik,0deg),var(--garis) 0);box-shadow:0 0 34px color-mix(in srgb,var(--aksen) 45%,transparent)}
+.cincin div{width:168px;height:168px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:1.9rem;font-weight:800;font-variant-numeric:tabular-nums}
+#tanggalBesar{font-size:1.5rem;font-weight:800}
+.grid .kartu{transition:.25s}.grid .kartu:hover{translate:0 -5px;border-color:var(--aksen)}
+@media(max-width:760px){.pintu{grid-template-columns:1fr}.sambut{padding:26px}.sambut h1{font-size:1.5rem}}
 </style>
 </head>
 <body>
@@ -60,14 +84,20 @@ video{width:100%;max-width:480px;border-radius:16px;display:block;margin:0 auto 
 <div id="kursor"></div>
 
 <div id="login">
-  <form class="kartu" id="fLogin">
-    <div class="logo"><i class="fa-solid fa-mosque"></i></div>
-    <h2>SiAbsen AI</h2>
-    <p class="redup">Absensi wajah santri MA Al Ikhlas Berbah</p><br>
-    <input id="user" placeholder="Username" autocomplete="username" required>
-    <input id="pass" type="password" placeholder="Password" autocomplete="current-password" required>
-    <button><i class="fa-solid fa-right-to-bracket"></i> Masuk</button>
-  </form>
+  <div class="pintu">
+    <div class="sambut">
+      <div><div class="logo" style="color:#fff"><i class="fa-solid fa-mosque"></i></div><h1>MA Al Ikhlas Berbah</h1><p>Berilmu, beradab, dan disiplin.</p></div>
+      <p class="kutip" id="kutipLogin"></p>
+    </div>
+    <form class="kartu" id="fLogin">
+      <h2>Masuk ke SiAbsen AI</h2>
+      <p class="redup">Absensi wajah santri dan kabar untuk orang tua</p><br>
+      <div class="isian"><i class="fa-solid fa-user"></i><input id="user" placeholder="Username" autocomplete="username" required></div>
+      <div class="isian"><i class="fa-solid fa-lock"></i><input id="pass" type="password" placeholder="Password" autocomplete="current-password" required><button type="button" id="lihat" aria-label="Tampilkan password"><i class="fa-solid fa-eye"></i></button></div>
+      <label class="redup baris"><input type="checkbox" id="ingat" style="width:auto;margin:0"> Ingat username saya</label><br>
+      <button class="masuk"><i class="fa-solid fa-right-to-bracket"></i> Masuk</button>
+    </form>
+  </div>
 </div>
 
 <div id="app">
@@ -93,7 +123,13 @@ video{width:100%;max-width:480px;border-radius:16px;display:block;margin:0 auto 
     </div>
   </header>
 
+  <div class="kartu spanduk" id="motivasi"></div>
+
   <section id="beranda" class="aktif">
+    <div class="kartu jamBesar">
+      <div class="cincin" id="cincin"><div id="jamBesar">--:--:--</div></div>
+      <div><p class="redup" id="salam"></p><div id="tanggalBesar"></div><p class="redup">Waktu Indonesia Barat</p></div>
+    </div>
     <div class="grid">
       <div class="kartu">Total santri<div class="angka" id="sTotal">0</div></div>
       <div class="kartu">Berangkat hari ini<div class="angka" id="sHadir">0</div></div>
@@ -103,6 +139,10 @@ video{width:100%;max-width:480px;border-radius:16px;display:block;margin:0 auto 
     <div class="grid">
       <div class="kartu"><h3>7 hari tercatat terakhir</h3><canvas id="gTren"></canvas></div>
       <div class="kartu"><h3>Komposisi status</h3><canvas id="gDonat"></canvas></div>
+    </div>
+    <div class="kartu">
+      <div class="baris" style="justify-content:space-between"><h3>Rekap per bulan</h3><input type="month" id="bulan" aria-label="Bulan" style="width:auto"></div>
+      <div class="tabel"><table><thead><tr><th>Nama</th><th>Kelas</th><th>Berangkat</th><th>Terlambat</th><th>Pulang</th><th>Izin</th><th>Sakit</th><th>Alpha</th></tr></thead><tbody id="tBulan"></tbody></table></div>
     </div>
   </section>
 
@@ -145,6 +185,7 @@ video{width:100%;max-width:480px;border-radius:16px;display:block;margin:0 auto 
         <button id="pdf"><i class="fa-solid fa-file-pdf"></i> PDF</button>
         <button id="json"><i class="fa-solid fa-code"></i> JSON</button>
         <button class="pucat" id="simpanLokal">Simpan cadangan</button>
+        <button id="kirimSemua"><i class="fa-solid fa-paper-plane"></i> Kirim semua hari ini</button>
         <button id="waLanjut"><i class="fa-brands fa-whatsapp"></i> Kirim WA berikutnya</button>
       </div>
     </div>
@@ -166,7 +207,7 @@ video{width:100%;max-width:480px;border-radius:16px;display:block;margin:0 auto 
 </div>
 
 <script>
-const API = 'https://script.google.com/macros/s/AKfycbzL5eJJ2n7z6LVJpOMCmIspWHJYw3894VTdqXNBFRbejVVldoX33c0aTUJfQLcNlEhZeA/exec';
+const API = 'https://script.google.com/macros/s/AKfycbww7aPUt1QexY_pavt6HGwBawdKXzDrTN3nahJVDiEhg2x0n0_kbWs_Pnsid0ENfz88/exec';
 const MODEL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model/';
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -365,6 +406,50 @@ let meteor = [];
   meteor = meteor.filter(m => { g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(m.x + 70, m.y - 70); g.stroke(); m.x -= 7; m.y += 7; return m.y < c.height + 80; });
   requestAnimationFrame(langit);
 })();
+
+
+/* Motivasi, jam, rekap bulanan, kirim semua */
+const KUTIPAN = ['Disiplin hari ini adalah bekal untuk esok.', 'Ilmu dicari dengan sabar, adab dijaga dengan ikhlas.', 'Datang tepat waktu adalah cara menghargai ilmu.', 'Langkah kecil yang istiqamah membawa hasil besar.', 'Guru yang hadir sepenuh hati menumbuhkan santri yang bersemangat.'];
+const MOTIVASI = { beranda: 'Bismillah, mulai hari ini dengan niat yang baik.', pindai: 'Satu senyum saat hadir, satu semangat untuk belajar.', manual: 'Catat dengan jujur, karena amanah itu berharga.', santri: 'Setiap santri punya nama, cerita, dan masa depan.', rekap: 'Data yang rapi memudahkan kita saling peduli.', sekolah: 'Berilmu untuk memberi manfaat.', tentang: 'Teknologi membantu, adab tetap utama.' };
+let urutan = 0;
+const gantiKutipan = () => { const k = $('kutipLogin'); k.textContent = KUTIPAN[urutan++ % KUTIPAN.length]; k.animate([{ opacity: 0, translate: '0 12px' }, { opacity: 1, translate: '0 0' }], 600); };
+gantiKutipan(); setInterval(gantiKutipan, 5000);
+$('motivasi').textContent = MOTIVASI.beranda;
+document.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => $('motivasi').textContent = MOTIVASI[b.dataset.h]));
+
+$('lihat').onclick = () => { $('pass').type = $('pass').type === 'password' ? 'text' : 'password'; };
+$('user').value = localStorage.getItem('ingatUser') || '';
+$('ingat').checked = !!$('user').value;
+$('fLogin').addEventListener('submit', () => $('ingat').checked ? localStorage.setItem('ingatUser', $('user').value.trim()) : localStorage.removeItem('ingatUser'));
+
+function detak() {
+  const now = new Date(), jam = jamKini();
+  $('jamBesar').textContent = jam;
+  $('cincin').style.setProperty('--detik', now.getSeconds() * 6 + 'deg');
+  $('tanggalBesar').textContent = now.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const h = +jam.slice(0, 2);
+  $('salam').textContent = 'Selamat ' + (h < 11 ? 'pagi' : h < 15 ? 'siang' : h < 18 ? 'sore' : 'malam');
+}
+detak(); setInterval(detak, 1000);
+
+function tabelBulan() {
+  const data = rekap.filter(r => r.tanggal.startsWith($('bulan').value));
+  $('tBulan').innerHTML = santri.map(s => `<tr><td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td>${['Berangkat', 'Terlambat', 'Pulang', 'Izin', 'Sakit', 'Alpha'].map(st => `<td>${data.filter(r => r.nis === s.nis && r.status === st).length}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="8">Belum ada santri.</td></tr>';
+}
+$('bulan').value = hariIni().slice(0, 7);
+$('bulan').onchange = tabelBulan;
+const renderDasar = render;
+render = () => { renderDasar(); tabelBulan(); };
+
+$('kirimSemua').onclick = async () => {
+  const jumlah = rekap.filter(r => r.tanggal === hariIni() && r.statusWa === 'BELUM' && r.wa).length;
+  if (!jumlah) return Swal.fire('Tidak ada antrean', 'Semua absensi hari ini sudah terkirim atau belum ada.', 'info');
+  const k = await Swal.fire({ title: `Kirim ${jumlah} pesan ke orang tua?`, icon: 'question', showCancelButton: true, confirmButtonText: 'Kirim', cancelButtonText: 'Batal' });
+  if (!k.isConfirmed) return;
+  Swal.fire({ title: 'Mengirim…', text: 'Jangan tutup halaman ini.', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  try { const j = await api('kirimSemua'); await Swal.fire(j.sukses && !j.gagal ? 'Selesai' : 'Perhatian', j.pesan, j.sukses && !j.gagal ? 'success' : 'warning'); muat(); }
+  catch { galat(); }
+};
 
 if (token && user) masuk();
 </script>
