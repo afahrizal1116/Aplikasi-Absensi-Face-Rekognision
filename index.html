@@ -1633,10 +1633,10 @@ body #beranda .absen-sekarang{padding:15px;margin-bottom:14px;gap:14px}
       <h3>Tambah santri atau rekam wajah</h3>
       <button type="button" class="btn btn-accent" id="tambahSantri" style="margin-bottom:10px"><i class="fa-solid fa-plus"></i> Tambah santri baru</button>
       <video id="vDaftar" autoplay muted playsinline></video>
-      <div class="grid-container"><input class="form-control" id="nis" placeholder="NIS"><input class="form-control" id="nama" placeholder="Nama lengkap"><input class="form-control" id="kelas" placeholder="Kelas"><input class="form-control" id="wa" placeholder="WA orang tua (62…)"></div>
+      <div class="grid-container"><input class="form-control" id="nis" placeholder="NISN"><input class="form-control" id="nama" placeholder="Nama lengkap"><input class="form-control" id="kelas" placeholder="Kelas"><input class="form-control" id="wa" placeholder="WA orang tua (62…)"></div>
       <div class="baris"><button class="btn btn-accent" id="bRekam">Rekam wajah dan simpan</button><button class="pucat btn" id="bSimpan">Simpan tanpa wajah</button></div>
     </div>
-    <div class="card tabel"><table><thead><tr><th>NIS</th><th>Nama</th><th>Kelas</th><th>Wajah</th><th>Aksi</th></tr></thead><tbody id="tSantri"></tbody></table></div>
+    <div class="card tabel"><table><thead><tr><th>NISN</th><th>Nama</th><th>Kelas</th><th>Wajah</th><th>Aksi</th></tr></thead><tbody id="tSantri"></tbody></table></div>
   </section>
 
   <section id="daftarkelas" class="page-section">
@@ -1658,7 +1658,7 @@ body #beranda .absen-sekarang{padding:15px;margin-bottom:14px;gap:14px}
 
   <section id="rekap" class="page-section">
     <div class="card">
-      <div class="grid-container"><input class="form-control" id="cari" placeholder="Cari nama, NIS, kelas"><input class="form-control" type="date" id="fTgl"></div>
+      <div class="grid-container"><input class="form-control" id="cari" placeholder="Cari nama, NISN, kelas"><input class="form-control" type="date" id="fTgl"></div>
       <div class="baris">
         <button class="btn btn-accent" id="xls"><i class="fa-solid fa-file-excel"></i> Excel</button>
         <button class="btn btn-accent" id="pdf"><i class="fa-solid fa-file-pdf"></i> PDF</button>
@@ -1669,7 +1669,7 @@ body #beranda .absen-sekarang{padding:15px;margin-bottom:14px;gap:14px}
         <button class="btn btn-accent" id="waLanjut"><i class="fa-brands fa-whatsapp"></i> Kirim WA berikutnya</button>
       </div>
     </div>
-    <div class="card tabel"><table><thead><tr><th>Tanggal</th><th>Waktu</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Keterangan</th><th>WA</th><th id="thAksiRekap">Aksi</th></tr></thead><tbody id="tRekap"></tbody></table></div>
+    <div class="card tabel"><table><thead><tr><th>Tanggal</th><th>Waktu</th><th>NISN</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Keterangan</th><th>WA</th><th id="thAksiRekap">Aksi</th></tr></thead><tbody id="tRekap"></tbody></table></div>
   </section>
 
   <section id="sekolah" class="page-section">
@@ -1737,7 +1737,7 @@ body #beranda .absen-sekarang{padding:15px;margin-bottom:14px;gap:14px}
       <div class="vimi-box">
         <h4><i class="fa-solid fa-id-card"></i> Mendaftarkan santri</h4>
         <ul>
-          <li>Buka menu Santri, isi NIS, nama, kelas, dan nomor WhatsApp orang tua.</li>
+          <li>Buka menu Santri, isi NISN, nama, kelas, dan nomor WhatsApp orang tua.</li>
           <li>Izinkan kamera, hadapkan wajah santri, lalu klik Rekam wajah dan simpan.</li>
           <li>Di daftar, klik ikon pensil untuk mengubah data, atau ikon kamera lalu Rekam wajah dan simpan untuk merekam ulang wajah.</li>
         </ul>
@@ -1808,7 +1808,7 @@ body #beranda .absen-sekarang{padding:15px;margin-bottom:14px;gap:14px}
     </div>
     <div class="card">
       <h3><i class="fa-solid fa-id-badge"></i> Kartu profil santri</h3>
-      <input id="kCari" class="form-control" placeholder="Cari nama, NIS, atau kelas">
+      <input id="kCari" class="form-control" placeholder="Cari nama, NISN, atau kelas">
       <div class="kartu-santri" id="kDaftar"></div>
     </div>
   </section>
@@ -1943,7 +1943,7 @@ async function baca(video) {
 
 async function simpanSantri(pakaiWajah) {
   const d = { nis: $('nis').value.trim(), nama: $('nama').value.trim(), kelas: $('kelas').value.trim(), wa: $('wa').value.trim() };
-  if (!d.nis || !d.nama) return Swal.fire('Data kurang', 'NIS dan nama wajib diisi.', 'warning');
+  if (!d.nis || !d.nama) return Swal.fire('Data kurang', 'NISN dan nama wajib diisi.', 'warning');
   if (pakaiWajah && !(d.polaWajah = await baca($('vDaftar')))) return;
   try { const j = await api('simpanSantri', d); await Swal.fire(j.sukses ? 'Tersimpan' : 'Gagal', j.pesan, j.sukses ? 'success' : 'error'); muat(); }
   catch { galat(); }
@@ -1969,11 +1969,11 @@ $('waLanjut').onclick = async () => {
 };
 
 const nama = e => `Absensi_Al_Ikhlas_${hariIni()}.${e}`;
-$('xls').onclick = () => { const b = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(b, XLSX.utils.json_to_sheet(terfilter()), 'Rekap'); XLSX.writeFile(b, nama('xlsx')); };
+$('xls').onclick = () => { const b = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(b, XLSX.utils.json_to_sheet(terfilter().map(({ nis, ...r }) => ({ NISN: nis, ...r }))), 'Rekap'); XLSX.writeFile(b, nama('xlsx')); };
 $('pdf').onclick = () => {
   const d = new jspdf.jsPDF('landscape');
   d.text('Rekap Absensi MA Al Ikhlas Berbah', 14, 15);
-  d.autoTable({ startY: 22, head: [['Tanggal', 'Waktu', 'NIS', 'Nama', 'Kelas', 'Status', 'Keterangan']], body: terfilter().map(r => [r.tanggal, r.waktu, r.nis, r.nama, r.kelas, r.status, r.keterangan]) });
+  d.autoTable({ startY: 22, head: [['Tanggal', 'Waktu', 'NISN', 'Nama', 'Kelas', 'Status', 'Keterangan']], body: terfilter().map(r => [r.tanggal, r.waktu, r.nis, r.nama, r.kelas, r.status, r.keterangan]) });
   d.save(nama('pdf'));
 };
 $('json').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(terfilter(), null, 2)], { type: 'application/json' })); a.download = nama('json'); a.click(); };
@@ -1990,7 +1990,7 @@ $('sinkron').onclick = muat;
 $('keluar').onclick = () => { sessionStorage.clear(); localStorage.removeItem('cadangan'); location.reload(); };
 function pasangTema(t) { document.body.dataset.theme = t; $('tema').value = t; localStorage.setItem('tema5', t); }
 $('tema').onchange = e => { pasangTema(e.target.value); gambarGrafik(); };
-pasangTema(localStorage.getItem('tema5') || 'laut');
+pasangTema('default');
 setInterval(() => $('jam').textContent = jamKini() + ' WIB', 1000);
 
 const c = $('langit'), g = c.getContext('2d');
@@ -2172,7 +2172,7 @@ if (token && user) masuk();
 
   function tabelLaporan() {
     const daftar = santri.filter(s => !$('lKelas').value || s.kelas === $('lKelas').value);
-    return `<table><thead><tr><th>No</th><th>NIS</th><th>Nama</th><th>Kelas</th>${STATUS.map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${daftar.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.nis)}</td><td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td>${hitung(s.nis, $('lBulan').value).map(n => `<td>${n}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="10">Belum ada santri.</td></tr>'}</tbody></table>`;
+    return `<table><thead><tr><th>No</th><th>NISN</th><th>Nama</th><th>Kelas</th>${STATUS.map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${daftar.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.nis)}</td><td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td>${hitung(s.nis, $('lBulan').value).map(n => `<td>${n}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="10">Belum ada santri.</td></tr>'}</tbody></table>`;
   }
   const pratinjau = () => { $('lPratinjau').innerHTML = tabelLaporan(); };
 
@@ -2535,11 +2535,11 @@ api = async (aksi, data) => {
   // Santri
   async function ubahSantri(s) {
     const r = await formulir(s ? 'Edit santri' : 'Tambah santri',
-      isian('eNis', 'NIS', s?.nis, 'text', s ? 'readonly' : '') + isian('eNama', 'Nama lengkap', s?.nama) + isian('eKelas', 'Kelas', s?.kelas) + isian('eWa', 'WA orang tua (62…)', s?.wa, 'tel'),
+      isian('eNis', 'NISN', s?.nis, 'text', s ? 'readonly' : '') + isian('eNama', 'Nama lengkap', s?.nama) + isian('eKelas', 'Kelas', s?.kelas) + isian('eWa', 'WA orang tua (62…)', s?.wa, 'tel'),
       () => {
         const d = { nis: $('eNis').value.trim(), nama: $('eNama').value.trim(), kelas: $('eKelas').value.trim(), wa: $('eWa').value.trim() };
-        if (!d.nis || !d.nama) return Swal.showValidationMessage('NIS dan nama wajib diisi');
-        if (!s && santri.some(x => x.nis === d.nis)) return Swal.showValidationMessage('NIS sudah terdaftar');
+        if (!d.nis || !d.nama) return Swal.showValidationMessage('NISN dan nama wajib diisi');
+        if (!s && santri.some(x => x.nis === d.nis)) return Swal.showValidationMessage('NISN sudah terdaftar');
         return d;
       });
     if (r.isConfirmed && (await kirimData('simpanSantri', r.value)).sukses) muat();
@@ -2860,7 +2860,7 @@ body.sisi-ringkas .btn-logout{font-size:0}body.sisi-ringkas .btn-logout i{font-s
       const i = titik.findIndex(p => p.x >= px);
       if (i < 1) return;
       const p = titik[i - 1], q = titik[i], y = p.y + (q.y - p.y) * (px - p.x) / (q.x - p.x);
-      x.save(); x.fillStyle = '#22c55e'; x.shadowColor = '#22c55e'; x.shadowBlur = 16;
+      x.save(); x.fillStyle = '#2563eb'; x.shadowColor = '#2563eb'; x.shadowBlur = 16;
       x.beginPath(); x.arc(px, y, 6, 0, 7); x.fill(); x.restore();
     }
   };
@@ -2893,7 +2893,7 @@ body.sisi-ringkas .btn-logout{font-size:0}body.sisi-ringkas .btn-logout i{font-s
     const garis = (label, k, warna, isi) => ({ label, data: data.map(d => d[k]), borderColor: warna, backgroundColor: warna + '33', fill: isi, borderWidth: isi ? 3 : 2, pointRadius: 4, pointHoverRadius: 7, tension: 0 });
     chart = new Chart($('gBulan'), {
       type: 'line', plugins: [gerak],
-      data: { labels: p.map(x => x.nama), datasets: [garis('Total hadir', 'h', '#22c55e', true), garis('Terlambat', 't', '#f59e0b'), { ...garis('Izin, sakit, alpha', 'i', '#ef4444'), data: data.map(d => d.i + d.s + d.a) }] },
+      data: { labels: p.map(x => x.nama), datasets: [garis('Total hadir', 'h', '#2563eb', true), garis('Terlambat', 't', '#f59e0b'), { ...garis('Izin, sakit, alpha', 'i', '#ef4444'), data: data.map(d => d.i + d.s + d.a) }] },
       options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: sumbu(mode === 'hari' ? 'Tanggal' : 'Bulan', 'Jumlah catatan') }
     });
   }
@@ -3056,6 +3056,47 @@ body.sisi-hp #menu .nav-link{justify-content:flex-start;padding-left:16px}body.s
     donat.options.hoverOffset = 18;
     donat.update('none');
   })();
+})();
+</script>
+<style>
+/* ===== Serba biru ===== */
+body[data-theme="default"]{--tombol:#1d4ed8;--secondary-color:#1b4f9c;--accent-color:#2563eb}
+#tema,#pTema,#panelGaya h4:first-of-type{display:none!important}
+#beranda .grid-container .card-compact:nth-child(1){background-color:#1e3a8a!important}
+#beranda .grid-container .card-compact:nth-child(2){background-color:#1d4ed8!important}
+#beranda .grid-container .card-compact:nth-child(3){background-color:#0369a1!important}
+#beranda .grid-container .card-compact:nth-child(4){background-color:#1e40af!important}
+#beranda .dashboard-hero-banner,body .absen-sekarang{background:linear-gradient(120deg,#0f172a,#1b3b6f,#1d4ed8)!important}
+#app .pintas i{background:linear-gradient(135deg,#38bdf8,#1d4ed8)!important}
+#bGaya{background:linear-gradient(135deg,#38bdf8,#1e3a8a)}
+/* ===== Kata mutiara dan hadis ===== */
+#motivasi{white-space:pre-line;line-height:1.7;border-left-color:#1d4ed8}
+</style>
+<script>
+/* ===== Kata mutiara dan hadis bergantian di Beranda ===== */
+(() => {
+  const DAFTAR = [
+    '“Sesungguhnya amal itu tergantung pada niatnya.”\n— HR. Bukhari dan Muslim',
+    'Awali pagi dengan niat yang lurus, agar setiap langkah ke madrasah bernilai ibadah.',
+    '“Barang siapa menempuh jalan untuk mencari ilmu, Allah memudahkan baginya jalan menuju surga.”\n— HR. Muslim',
+    'Datang tepat waktu adalah adab pertama seorang penuntut ilmu.',
+    '“Sebaik-baik kalian adalah yang belajar Al-Qur’an dan mengajarkannya.”\n— HR. Bukhari',
+    'Sedikit demi sedikit, asal istiqamah, ilmu akan menjadi cahaya.',
+    '“Amalan yang paling dicintai Allah adalah yang terus-menerus, walaupun sedikit.”\n— HR. Bukhari dan Muslim',
+    'Hormati gurumu, sayangi temanmu, dan jaga lisanmu.',
+    '“Menuntut ilmu itu wajib bagi setiap muslim.”\n— HR. Ibnu Majah',
+    'Jujur dalam hal kecil melatih amanah dalam hal besar.'
+  ];
+  let ke = 0;
+  const diBeranda = () => $('beranda').classList.contains('active');
+  function ganti() {
+    MOTIVASI.beranda = DAFTAR[ke++ % DAFTAR.length];
+    if (!diBeranda()) return;
+    $('motivasi').textContent = MOTIVASI.beranda;
+    $('motivasi').animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], 700);
+  }
+  ganti();
+  setInterval(() => { if (!document.hidden && diBeranda()) ganti(); }, 8000);
 })();
 </script>
 </body>
