@@ -1,68 +1,1785 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-tema="emerald">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Absensi Wajah Santri</title>
-  <!-- Memanggil library face-api.js gratis -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiAbsen AI — MA Al Ikhlas Berbah</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Ikon (Font Awesome) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Pustaka Pendukung (SweetAlert2, Chart.js, SheetJS Excel, jsPDF, Face-API) -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+
   <style>
-    body { font-family: Arial, sans-serif; text-align: center; padding: 16px; background: #f4f6f9; }
-    video { width: 100%; max-width: 400px; border-radius: 12px; background: #000; }
-    .card { background: white; padding: 16px; border-radius: 12px; max-width: 420px; margin: 12px auto; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-    input, button { width: 92%; padding: 10px; margin: 6px 0; border-radius: 8px; border: 1px solid #ccc; }
-    button { background: #198754; color: white; border: none; font-weight: bold; cursor: pointer; }
+    /* =====================================================================
+       VARIABEL TEMA & WARNA
+    ===================================================================== */
+    :root, [data-tema="emerald"] {
+      --bg-utama: #061412;
+      --bg-sekunder: #0b1f1b;
+      --kartu: rgba(13, 38, 33, 0.78);
+      --kartu-solid: #0f2923;
+      --border: rgba(52, 211, 153, 0.2);
+      --teks: #ecfdf5;
+      --teks-redup: #94b8ad;
+      --aksen: #10b981;
+      --aksen-2: #34d399;
+      --aksen-gelap: #047857;
+      --gradient-btn: linear-gradient(135deg, #10b981, #059669);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --glow: 0 0 22px rgba(16, 185, 129, 0.35);
+      --bintang-warna: #a7f3d0;
+    }
+
+    [data-tema="ocean"] {
+      --bg-utama: #040d1a;
+      --bg-sekunder: #0a192f;
+      --kartu: rgba(15, 33, 61, 0.8);
+      --kartu-solid: #102442;
+      --border: rgba(56, 189, 248, 0.22);
+      --teks: #f0f9ff;
+      --teks-redup: #93b4d4;
+      --aksen: #0ea5e9;
+      --aksen-2: #38bdf8;
+      --aksen-gelap: #0369a1;
+      --gradient-btn: linear-gradient(135deg, #0ea5e9, #2563eb);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      --glow: 0 0 22px rgba(14, 165, 233, 0.38);
+      --bintang-warna: #bae6fd;
+    }
+
+    [data-tema="violet"] {
+      --bg-utama: #0e071c;
+      --bg-sekunder: #1a0f33;
+      --kartu: rgba(33, 19, 64, 0.8);
+      --kartu-solid: #231445;
+      --border: rgba(192, 132, 252, 0.24);
+      --teks: #faf5ff;
+      --teks-redup: #c4b5fd;
+      --aksen: #a855f7;
+      --aksen-2: #c084fc;
+      --aksen-gelap: #7e22ce;
+      --gradient-btn: linear-gradient(135deg, #a855f7, #ec4899);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
+      --glow: 0 0 22px rgba(168, 85, 247, 0.38);
+      --bintang-warna: #e9d5ff;
+    }
+
+    [data-tema="light"] {
+      --bg-utama: #f1f5f9;
+      --bg-sekunder: #ffffff;
+      --kartu: rgba(255, 255, 255, 0.92);
+      --kartu-solid: #ffffff;
+      --border: rgba(15, 118, 110, 0.18);
+      --teks: #0f172a;
+      --teks-redup: #475569;
+      --aksen: #0f766e;
+      --aksen-2: #14b8a6;
+      --aksen-gelap: #115e59;
+      --gradient-btn: linear-gradient(135deg, #0f766e, #0d9488);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --glow: 0 0 16px rgba(15, 118, 110, 0.2);
+      --bintang-warna: #0f766e;
+    }
+
+    /* =====================================================================
+       RESET & DASAR
+    ===================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background: var(--bg-utama);
+      color: var(--teks);
+      overflow-x: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    /* Canvas Background Meteor & Bintang */
+    #meteorCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Animasi Kursor Kustom */
+    .cursor-dot, .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      border-radius: 50%;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.2s ease, transform 0.12s ease-out;
+    }
+    .cursor-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--aksen-2);
+      box-shadow: 0 0 12px var(--aksen-2);
+    }
+    .cursor-ring {
+      width: 34px;
+      height: 34px;
+      border: 1.5px solid var(--aksen);
+      transition: width 0.18s ease, height 0.18s ease, background 0.18s ease;
+    }
+    .cursor-ring.hover {
+      width: 52px;
+      height: 52px;
+      background: rgba(16, 185, 129, 0.12);
+    }
+    @media (hover: none), (max-width: 768px) {
+      .cursor-dot, .cursor-ring { display: none !important; }
+    }
+
+    /* =====================================================================
+       HALAMAN LOGIN
+    ===================================================================== */
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(6px);
+      background: rgba(4, 12, 11, 0.45);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #loginScreen.sembunyi {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--kartu);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 28px;
+      box-shadow: var(--shadow), var(--glow);
+      backdrop-filter: blur(18px);
+      text-align: center;
+      animation: floatUp 0.6s ease;
+    }
+    @keyframes floatUp {
+      from { opacity: 0; transform: translateY(28px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .login-logo {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      background: var(--gradient-btn);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: #fff;
+      box-shadow: var(--glow);
+      animation: pulseLogo 3s infinite ease-in-out;
+    }
+    @keyframes pulseLogo {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .login-card h1 { font-size: 1.45rem; font-weight: 800; margin-bottom: 4px; }
+    .login-card p.sub { font-size: 0.88rem; color: var(--teks-redup); margin-bottom: 22px; }
+
+    .input-grup {
+      position: relative;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .input-grup i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--aksen-2);
+    }
+    .input-grup input {
+      width: 100%;
+      padding: 12px 14px 12px 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--teks);
+      font-size: 0.94rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .input-grup input:focus {
+      border-color: var(--aksen);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+    [data-tema="light"] .input-grup input { background: #f8fafc; }
+
+    /* =====================================================================
+       LAYOUT UTAMA (SIDEBAR + HEADER + KONTEN)
+    ===================================================================== */
+    #appContainer {
+      position: relative;
+      z-index: 1;
+      display: none;
+      min-height: 100vh;
+    }
+    #appContainer.tampil { display: flex; }
+
+    /* Sidebar */
+    aside.sidebar {
+      width: 268px;
+      background: var(--kartu);
+      border-right: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+    .sidebar-brand {
+      padding: 20px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--gradient-btn);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: var(--glow);
+    }
+    .brand-text h2 { font-size: 1.02rem; font-weight: 800; line-height: 1.2; }
+    .brand-text span { font-size: 0.72rem; color: var(--teks-redup); display: block; }
+
+    .sidebar-menu {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .menu-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--teks-redup);
+      padding: 10px 10px 4px;
+      font-weight: 700;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      color: var(--teks-redup);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.22s ease;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
+    .nav-item i { width: 20px; text-align: center; font-size: 1rem; }
+    .nav-item:hover {
+      color: var(--teks);
+      background: rgba(16, 185, 129, 0.1);
+      transform: translateX(4px);
+    }
+    .nav-item.aktif {
+      background: var(--gradient-btn);
+      color: #ffffff;
+      box-shadow: var(--glow);
+    }
+
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--teks-redup);
+    }
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      margin-bottom: 10px;
+    }
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--aksen);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+    }
+
+    /* Area Kanan */
+    .main-wrapper {
+      flex: 1;
+      margin-left: 268px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      width: calc(100% - 268px);
+    }
+
+    /* Header */
+    header.topbar {
+      height: 70px;
+      padding: 0 22px;
+      background: var(--kartu);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .btn-burger {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--teks);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+    .page-title h2 { font-size: 1.12rem; font-weight: 800; }
+    .page-title span { font-size: 0.76rem; color: var(--teks-redup); }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .clock-pill {
+      padding: 7px 13px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      animation: blink 1.6s infinite;
+    }
+    @keyframes blink { 50% { opacity: 0.35; } }
+
+    .theme-pills {
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+    }
+    .theme-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .theme-btn:hover { transform: scale(1.18); }
+    .theme-btn.active { border-color: #fff; box-shadow: 0 0 8px rgba(255,255,255,0.6); }
+
+    /* Konten Halaman */
+    main.content {
+      padding: 22px;
+      flex: 1;
+    }
+    .halaman {
+      display: none;
+      animation: fadeSlide 0.35s ease;
+    }
+    .halaman.aktif { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================================
+       KOMPONEN KARTU, GRID, TOMBOL, TABEL, FORM
+    ===================================================================== */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .kartu {
+      background: var(--kartu);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      transition: transform 0.22s ease, border-color 0.22s ease;
+      margin-bottom: 18px;
+    }
+    .kartu:hover { border-color: var(--aksen); }
+
+    .stat-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .stat-info span { font-size: 0.8rem; color: var(--teks-redup); font-weight: 600; }
+    .stat-info h3 { font-size: 1.75rem; font-weight: 800; margin-top: 4px; }
+    .stat-info small { font-size: 0.72rem; color: var(--aksen-2); }
+    .stat-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(6, 78, 59, 0.45));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .hero-banner h1 { font-size: 1.55rem; font-weight: 800; margin-bottom: 6px; }
+    .hero-banner p { color: var(--teks-redup); font-size: 0.92rem; max-width: 620px; line-height: 1.6; }
+
+    /* Tombol Menarik dengan Efek Kilau */
+    .btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      background: var(--gradient-btn);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+    .btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      transition: left 0.45s ease;
+    }
+    .btn:hover::after { left: 130%; }
+    .btn:hover { transform: translateY(-2px); box-shadow: var(--glow); }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-hijau { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .btn-kuning { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .btn-biru { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+    .btn-merah { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .btn-ungu { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+    .btn-outline {
+      background: transparent;
+      color: var(--teks);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+    .btn-outline:hover { background: rgba(16, 185, 129, 0.12); }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--teks-redup);
+      margin-bottom: 6px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--teks);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    [data-tema="light"] .field input,
+    [data-tema="light"] .field select,
+    [data-tema="light"] .field textarea { background: #f8fafc; }
+    .field select option { background: var(--kartu-solid); color: var(--teks); }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--aksen);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    /* Kamera */
+    .cam-box {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #020617;
+      border: 2px solid var(--border);
+      aspect-ratio: 4 / 3;
+      box-shadow: var(--glow);
+    }
+    .cam-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    .cam-scanline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--aksen-2), transparent);
+      box-shadow: 0 0 12px var(--aksen-2);
+      animation: scanMove 2.6s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes scanMove {
+      0% { top: 6%; opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { top: 92%; opacity: 0; }
+    }
+
+    .mode-pill { opacity: 0.6; }
+    .mode-pill.terpilih { opacity: 1; outline: 3px solid rgba(255,255,255,0.45); transform: scale(1.04); }
+
+    /* Tabel */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; min-width: 680px; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: rgba(16, 185, 129, 0.14); color: var(--teks); font-weight: 700; white-space: nowrap; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .b-Berangkat { background: #16a34a; }
+    .b-Terlambat { background: #d97706; }
+    .b-Pulang { background: #2563eb; }
+    .b-Izin { background: #8b5cf6; }
+    .b-Sakit { background: #ec4899; }
+    .b-Alpha { background: #dc2626; }
+
+    .overlay-mobile {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 95;
+    }
+
+    @media (max-width: 960px) {
+      aside.sidebar { transform: translateX(-100%); }
+      aside.sidebar.buka { transform: translateX(0); }
+      .overlay-mobile.buka { display: block; }
+      .main-wrapper { margin-left: 0; width: 100%; }
+      .btn-burger { display: inline-flex; align-items: center; justify-content: center; }
+      .clock-pill { display: none; }
+    }
   </style>
 </head>
 <body>
-  <h2>Absensi Wajah Santri</h2>
-  <p id="status">Memuat kamera & model AI...</p>
-  <video id="video" autoplay muted playsinline></video>
+  <!-- BACKGROUND METEOR & BINTANG -->
+  <canvas id="meteorCanvas"></canvas>
 
-  <div class="card">
-    <h3>Daftar Wajah Santri Baru</h3>
-    <input type="text" id="nama" placeholder="Nama Santri">
-    <input type="text" id="kelas" placeholder="Kelas / Kamar">
-    <input type="text" id="wa" placeholder="No WA Wali (contoh: 628123456789)">
-    <button onclick="daftarSantri()">Simpan Wajah Santri</button>
+  <!-- KURSOR ANIMASI -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- =====================================================================
+       HALAMAN LOGIN
+  ===================================================================== -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="login-logo"><i class="fa-solid fa-mosque"></i></div>
+      <h1>SiAbsen AI</h1>
+      <p class="sub">Sistem Absensi Wajah & Kehadiran Santri<br><strong>MA Al Ikhlas Berbah</strong></p>
+
+      <form id="formLogin" onsubmit="prosesLogin(event)">
+        <div class="input-grup">
+          <i class="fa-solid fa-user-shield"></i>
+          <input type="text" id="loginUser" placeholder="Username (contoh: admin)" required />
+        </div>
+        <div class="input-grup">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="loginPass" placeholder="Password (contoh: alikhlas2026)" required />
+        </div>
+        <button type="submit" class="btn" style="width:100%; padding:13px;" id="btnLoginSubmit">
+          <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Aplikasi
+        </button>
+      </form>
+
+      <p style="margin-top:16px; font-size:0.78rem; color:var(--teks-redup);">
+        Akun default: <strong>admin / alikhlas2026</strong> atau <strong>piket / piket123</strong>
+      </p>
+    </div>
   </div>
 
-  <script>
-    const SCRIPT_URL = "MASUKKAN_URL_APPS_SCRIPT_ANDA";
-    const MODEL_URL = "https://justadudewhohacks.github.io/face-api.js/models";
-    const video = document.getElementById('video');
-    const statusEl = document.getElementById('status');
+  <!-- OVERLAY MOBILE SIDEBAR -->
+  <div class="overlay-mobile" id="overlayMobile" onclick="toggleSidebar()"></div>
 
-    async function mulai() {
-      await Promise.all([
-        faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
-        faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
-        faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
-      ]);
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
-      video.srcObject = stream;
-      statusEl.innerText = "Siap! Arahkan wajah ke kamera.";
+  <!-- =====================================================================
+       APLIKASI UTAMA
+  ===================================================================== -->
+  <div id="appContainer">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+        <div class="brand-text">
+          <h2>MA Al Ikhlas</h2>
+          <span>Berbah • SiAbsen AI v2.0</span>
+        </div>
+      </div>
+
+      <div class="sidebar-menu">
+        <div class="menu-label">Menu Utama</div>
+        <button class="nav-item aktif" onclick="bukaHalaman('beranda', this)">
+          <i class="fa-solid fa-house"></i> Beranda
+        </button>
+        <button class="nav-item" onclick="bukaHalaman('absen', this)">
+          <i class="fa-solid fa-camera"></i> Pindai Wajah
+        </button>
+        <button class="nav-item" onclick="bukaHalaman('manual', this)">
+          <i class="fa-solid fa-pen-to-square"></i> Input Manual
+        </button>
+        <button class="nav-item" onclick="bukaHalaman('daftar', this)">
+          <i class="fa-solid fa-id-card"></i> Data & Daftar Wajah
+        </button>
+        <button class="nav-item" onclick="bukaHalaman('rekap', this)">
+          <i class="fa-solid fa-table-list"></i> Rekap & Ekspor
+        </button>
+
+        <div class="menu-label">Informasi & Sistem</div>
+        <button class="nav-item" onclick="bukaHalaman('profil', this)">
+          <i class="fa-solid fa-mosque"></i> Tentang MA Al Ikhlas
+        </button>
+        <button class="nav-item" onclick="bukaHalaman('aplikasi', this)">
+          <i class="fa-solid fa-circle-info"></i> Tentang Aplikasi
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div>
+            <div style="font-weight:700; color:var(--teks);" id="userNamaLabel">Administrator</div>
+            <div style="font-size:0.72rem;" id="userRoleLabel">Admin</div>
+          </div>
+        </div>
+        <button class="btn btn-merah" style="width:100%; padding:9px;" onclick="prosesLogout()">
+          <i class="fa-solid fa-power-off"></i> Keluar
+        </button>
+      </div>
+    </aside>
+
+    <!-- AREA KONTEN -->
+    <div class="main-wrapper">
+      <!-- HEADER -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn-burger" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+          <div class="page-title">
+            <h2 id="judulHalaman">Beranda Utama</h2>
+            <span id="subJudulHalaman">Ringkasan kehadiran & statistik santri MA Al Ikhlas Berbah</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="clock-pill">
+            <span class="status-dot"></span>
+            <span id="jamLive">--:--:--</span>
+          </div>
+          <div class="theme-pills" title="Ganti Tema Warna">
+            <button class="theme-btn active" style="background:#10b981;" onclick="gantiTema('emerald', this)" title="Emerald Pesantren"></button>
+            <button class="theme-btn" style="background:#0ea5e9;" onclick="gantiTema('ocean', this)" title="Midnight Ocean"></button>
+            <button class="theme-btn" style="background:#a855f7;" onclick="gantiTema('violet', this)" title="Royal Violet"></button>
+            <button class="theme-btn" style="background:#f8fafc; border-color:#94a3b8;" onclick="gantiTema('light', this)" title="Mode Terang"></button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ===============================================================
+             HALAMAN 1: BERANDA
+        ================================================================ -->
+        <section id="hal-beranda" class="halaman aktif">
+          <div class="hero-banner">
+            <div>
+              <h1>Selamat Datang di SiAbsen AI <i class="fa-solid fa-sparkles"></i></h1>
+              <p>
+                Sistem absensi wajah digital berbasis kecerdasan buatan yang terhubung langsung ke Google Sheets untuk
+                <strong>MA Al Ikhlas Berbah</strong>. Pantau kedatangan, keterlambatan, kepulangan, serta kirim notifikasi WhatsApp ke orang tua dengan cepat.
+              </p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn" onclick="bukaHalaman('absen')"><i class="fa-solid fa-camera"></i> Mulai Pindai</button>
+              <button class="btn btn-outline" onclick="muatSemuaData(true)"><i class="fa-solid fa-rotate"></i> Sinkronkan Data</button>
+            </div>
+          </div>
+
+          <!-- Kartu Statistik -->
+          <div class="grid-4">
+            <div class="kartu stat-card">
+              <div class="stat-info">
+                <span>Total Santri</span>
+                <h3 id="statTotalSantri">0</h3>
+                <small><i class="fa-solid fa-database"></i> Terdaftar di Sheet</small>
+              </div>
+              <div class="stat-icon" style="background:linear-gradient(135deg,#10b981,#047857);"><i class="fa-solid fa-users"></i></div>
+            </div>
+
+            <div class="kartu stat-card">
+              <div class="stat-info">
+                <span>Berangkat Hari Ini</span>
+                <h3 id="statBerangkat">0</h3>
+                <small><i class="fa-solid fa-circle-check"></i> Tepat waktu</small>
+              </div>
+              <div class="stat-icon" style="background:linear-gradient(135deg,#22c55e,#15803d);"><i class="fa-solid fa-person-walking-arrow-right"></i></div>
+            </div>
+
+            <div class="kartu stat-card">
+              <div class="stat-info">
+                <span>Terlambat Hari Ini</span>
+                <h3 id="statTerlambat">0</h3>
+                <small><i class="fa-solid fa-clock"></i> Perlu pembinaan</small>
+              </div>
+              <div class="stat-icon" style="background:linear-gradient(135deg,#f59e0b,#b45309);"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            </div>
+
+            <div class="kartu stat-card">
+              <div class="stat-info">
+                <span>Rata-rata Kedatangan</span>
+                <h3 id="statRataDatang">--:--</h3>
+                <small><i class="fa-solid fa-stopwatch"></i> WIB (Berangkat & Terlambat)</small>
+              </div>
+              <div class="stat-icon" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);"><i class="fa-solid fa-chart-line"></i></div>
+            </div>
+          </div>
+
+          <!-- Grafik -->
+          <div class="grid-2">
+            <div class="kartu">
+              <h3 style="margin-bottom:14px;"><i class="fa-solid fa-chart-column"></i> Grafik Kehadiran 7 Hari Terakhir</h3>
+              <div style="height:260px;"><canvas id="grafikTren"></canvas></div>
+            </div>
+            <div class="kartu">
+              <h3 style="margin-bottom:14px;"><i class="fa-solid fa-chart-pie"></i> Komposisi Status Keseluruhan</h3>
+              <div style="height:260px;"><canvas id="grafikDonat"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Riwayat Ringkas -->
+          <div class="kartu">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+              <h3><i class="fa-solid fa-clock-rotate-left"></i> Aktivitas Absensi Terbaru</h3>
+              <button class="btn btn-outline" style="padding:7px 14px; font-size:0.82rem;" onclick="bukaHalaman('rekap')">Lihat Semua Rekap</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Waktu</th><th>Tanggal</th><th>Nama Santri</th><th>Kelas</th><th>Status</th><th>Keterangan</th></tr>
+                </thead>
+                <tbody id="tabelRingkasBody">
+                  <tr><td colspan="6" style="text-align:center;">Memuat data...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             HALAMAN 2: PINDAI WAJAH
+        ================================================================ -->
+        <section id="hal-absen" class="halaman">
+          <div class="kartu" style="max-width:740px; margin:0 auto;">
+            <div style="text-align:center; margin-bottom:14px;">
+              <h2><i class="fa-solid fa-face-viewfinder"></i> Pemindai Wajah Santri</h2>
+              <p style="font-size:0.86rem; color:var(--teks-redup);" id="statusModelAI">Memuat model kecerdasan buatan...</p>
+            </div>
+
+            <div class="cam-box">
+              <video id="videoAbsen" autoplay muted playsinline></video>
+              <div class="cam-scanline"></div>
+            </div>
+
+            <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+              <button class="btn btn-hijau mode-pill terpilih" id="modeBerangkat" onclick="setModeAbsen('Berangkat')">
+                <i class="fa-solid fa-sun"></i> Berangkat
+              </button>
+              <button class="btn btn-kuning mode-pill" id="modeTerlambat" onclick="setModeAbsen('Terlambat')">
+                <i class="fa-solid fa-hourglass-half"></i> Terlambat
+              </button>
+              <button class="btn btn-biru mode-pill" id="modePulang" onclick="setModeAbsen('Pulang')">
+                <i class="fa-solid fa-moon"></i> Pulang
+              </button>
+            </div>
+
+            <div class="field" style="max-width:460px; margin:0 auto 14px;">
+              <label>Keterangan Opsional (misal: Izin telat macet / Tepat waktu)</label>
+              <input type="text" id="ketAbsenWajah" placeholder="Otomatis terisi jika dikosongkan" />
+            </div>
+
+            <div style="text-align:center;">
+              <button class="btn" style="padding:13px 28px; font-size:1rem;" id="btnPindaiSekarang" onclick="pindaiWajahAbsen()">
+                <i class="fa-solid fa-expand"></i> Pindai Wajah & Catat Absen (<span id="labelModeAktif">Berangkat</span>)
+              </button>
+            </div>
+
+            <div id="areaWaCepat" style="text-align:center; margin-top:16px;"></div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             HALAMAN 3: INPUT MANUAL
+        ================================================================ -->
+        <section id="hal-manual" class="halaman">
+          <div class="kartu" style="max-width:780px; margin:0 auto;">
+            <h2 style="margin-bottom:6px;"><i class="fa-solid fa-pen-to-square"></i> Input Absensi Manual</h2>
+            <p style="font-size:0.86rem; color:var(--teks-redup); margin-bottom:18px;">
+              Gunakan formulir ini jika kamera sedang bermasalah atau untuk mencatat santri yang <strong>Izin, Sakit, atau Alpha</strong>.
+            </p>
+
+            <form onsubmit="simpanAbsenManual(event)">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Pilih Santri</label>
+                  <select id="manualSantri" required></select>
+                </div>
+                <div class="field">
+                  <label>Status Kehadiran</label>
+                  <select id="manualStatus" required>
+                    <option value="Berangkat">Berangkat</option>
+                    <option value="Terlambat">Terlambat</option>
+                    <option value="Pulang">Pulang</option>
+                    <option value="Izin">Izin</option>
+                    <option value="Sakit">Sakit</option>
+                    <option value="Alpha">Alpha</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Tanggal</label>
+                  <input type="date" id="manualTanggal" required />
+                </div>
+                <div class="field">
+                  <label>Waktu (WIB)</label>
+                  <input type="time" step="1" id="manualWaktu" required />
+                </div>
+              </div>
+              <div class="field" style="margin-top:12px;">
+                <label>Keterangan / Alasan</label>
+                <textarea id="manualKeterangan" rows="3" placeholder="Contoh: Surat izin orang tua, ban bocor di jalan, atau sakit demam..."></textarea>
+              </div>
+              <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="submit" class="btn"><i class="fa-solid fa-floppy-disk"></i> Simpan Absensi Manual</button>
+                <button type="reset" class="btn btn-outline"><i class="fa-solid fa-eraser"></i> Reset Form</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             HALAMAN 4: DATA SANTRI & DAFTAR WAJAH
+        ================================================================ -->
+        <section id="hal-daftar" class="halaman">
+          <div class="grid-2">
+            <div class="kartu">
+              <h3 style="margin-bottom:12px;"><i class="fa-solid fa-user-plus"></i> Tambah / Rekam Wajah Santri</h3>
+              <div class="cam-box" style="max-width:100%;">
+                <video id="videoDaftar" autoplay muted playsinline></video>
+                <div class="cam-scanline"></div>
+              </div>
+
+              <div class="field" style="margin-bottom:10px;">
+                <label>Pilih dari Data Santri yang Ada (Opsional)</label>
+                <select id="selectSantriDaftar" onchange="isiFormDaftar()"></select>
+              </div>
+              <div class="form-grid">
+                <div class="field"><label>NIS</label><input type="text" id="regNis" placeholder="S-1006" /></div>
+                <div class="field"><label>Nama Lengkap</label><input type="text" id="regNama" placeholder="Nama santri" /></div>
+                <div class="field"><label>Kelas</label><input type="text" id="regKelas" placeholder="X-A" /></div>
+                <div class="field"><label>No. WA Ortu (awalan 62)</label><input type="text" id="regWa" placeholder="628123456789" /></div>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+                <button class="btn" onclick="simpanSantriDanWajah(true)"><i class="fa-solid fa-camera"></i> Rekam Wajah & Simpan</button>
+                <button class="btn btn-outline" onclick="simpanSantriDanWajah(false)"><i class="fa-solid fa-save"></i> Simpan Tanpa Wajah</button>
+              </div>
+            </div>
+
+            <div class="kartu">
+              <h3 style="margin-bottom:12px;"><i class="fa-solid fa-users-rectangle"></i> Daftar Santri Terdaftar</h3>
+              <div class="table-wrap" style="max-height:540px; overflow-y:auto;">
+                <table>
+                  <thead>
+                    <tr><th>NIS</th><th>Nama</th><th>Kelas</th><th>Status Wajah</th><th>Aksi</th></tr>
+                  </thead>
+                  <tbody id="tabelSantriBody">
+                    <tr><td colspan="5" style="text-align:center;">Memuat data santri...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             HALAMAN 5: REKAP, EKSPOR PDF / EXCEL / JSON
+        ================================================================ -->
+        <section id="hal-rekap" class="halaman">
+          <div class="kartu">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+              <div>
+                <h2><i class="fa-solid fa-file-export"></i> Rekap Kehadiran & Ekspor Data</h2>
+                <p style="font-size:0.84rem; color:var(--teks-redup);">Data tersimpan otomatis di Google Sheets & cache browser. Gunakan tombol di samping untuk unduh laporan.</p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-hijau" onclick="unduhExcel()"><i class="fa-solid fa-file-excel"></i> Excel (.xlsx)</button>
+                <button class="btn btn-merah" onclick="unduhPDF()"><i class="fa-solid fa-file-pdf"></i> PDF</button>
+                <button class="btn btn-ungu" onclick="unduhJSON()"><i class="fa-solid fa-code"></i> Backup JSON</button>
+                <button class="btn btn-outline" onclick="simpanLokalManual()"><i class="fa-solid fa-floppy-disk"></i> Save Manual</button>
+              </div>
+            </div>
+
+            <!-- Filter -->
+            <div class="form-grid" style="margin-bottom:14px;">
+              <div class="field">
+                <label>Cari Nama / NIS / Kelas</label>
+                <input type="text" id="filterCari" placeholder="Ketik kata kunci..." oninput="renderTabelRekap()" />
+              </div>
+              <div class="field">
+                <label>Filter Status</label>
+                <select id="filterStatus" onchange="renderTabelRekap()">
+                  <option value="">Semua Status</option>
+                  <option value="Berangkat">Berangkat</option>
+                  <option value="Terlambat">Terlambat</option>
+                  <option value="Pulang">Pulang</option>
+                  <option value="Izin">Izin</option>
+                  <option value="Sakit">Sakit</option>
+                  <option value="Alpha">Alpha</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Filter Tanggal</label>
+                <input type="date" id="filterTanggal" onchange="renderTabelRekap()" />
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Waktu</th><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Kelas</th>
+                    <th>Status</th><th>Metode</th><th>Keterangan</th><th>WA Ortu</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelRekapBody">
+                  <tr><td colspan="9" style="text-align:center;">Memuat data rekap...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             HALAMAN 6: TENTANG MA AL IKHLAS BERBAH
+        ================================================================ -->
+        <section id="hal-profil" class="halaman">
+          <div class="hero-banner">
+            <div>
+              <h1><i class="fa-solid fa-mosque"></i> MA Al Ikhlas Berbah</h1>
+              <p>Madrasah Aliyah berbasis pesantren yang berkomitmen mencetak generasi berakhlak mulia, unggul dalam ilmu agama dan pengetahuan umum, serta adaptif terhadap perkembangan teknologi digital.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="kartu">
+              <h3 style="margin-bottom:10px; color:var(--aksen-2);"><i class="fa-solid fa-bullseye"></i> Visi Madrasah</h3>
+              <p style="line-height:1.7; font-size:0.93rem;">
+                Terwujudnya peserta didik yang beriman, bertakwa, berakhlakul karimah, cerdas, terampil, dan berdaya saing global dengan tetap menjunjung tinggi nilai-nilai kepesantrenan di lingkungan Berbah, Sleman, Daerah Istimewa Yogyakarta.
+              </p>
+            </div>
+            <div class="kartu">
+              <h3 style="margin-bottom:10px; color:var(--aksen-2);"><i class="fa-solid fa-list-check"></i> Misi Madrasah</h3>
+              <ul style="padding-left:18px; line-height:1.8; font-size:0.92rem; color:var(--teks-redup);">
+                <li>Menyelenggarakan pembelajaran terpadu antara kurikulum nasional dan kepesantrenan.</li>
+                <li>Menanamkan kedisiplinan ibadah, adab, serta tanggung jawab santri dalam kehidupan sehari-hari.</li>
+                <li>Mengembangkan pemanfaatan teknologi informasi dalam tata kelola administrasi dan pembelajaran.</li>
+                <li>Membangun sinergi aktif antara madrasah, pesantren, dan orang tua/wali santri.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="kartu">
+            <h3 style="margin-bottom:12px;"><i class="fa-solid fa-location-dot"></i> Identitas & Lokasi</h3>
+            <div class="grid-4" style="margin-bottom:0;">
+              <div><small style="color:var(--teks-redup);">Nama Lembaga</small><div style="font-weight:700;">MA Al Ikhlas Berbah</div></div>
+              <div><small style="color:var(--teks-redup);">Wilayah</small><div style="font-weight:700;">Berbah, Sleman, DIY</div></div>
+              <div><small style="color:var(--teks-redup);">Jenjang</small><div style="font-weight:700;">Madrasah Aliyah (MA)</div></div>
+              <div><small style="color:var(--teks-redup);">Layanan</small><div style="font-weight:700;">Digitalisasi Absensi Santri</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             HALAMAN 7: TENTANG APLIKASI
+        ================================================================ -->
+        <section id="hal-aplikasi" class="halaman">
+          <div class="kartu">
+            <h2 style="margin-bottom:10px;"><i class="fa-solid fa-circle-info"></i> Tentang Aplikasi SiAbsen AI v2.0</h2>
+            <p style="line-height:1.7; color:var(--teks-redup); margin-bottom:16px;">
+              <strong>SiAbsen AI</strong> adalah aplikasi web absensi pengenalan wajah (*face recognition*) tanpa biaya server yang dirancang khusus untuk lingkungan madrasah dan pesantren. Seluruh proses pengenalan wajah berjalan langsung di browser perangkat (HP maupun laptop) menggunakan pustaka AI ringan, sementara seluruh data tersimpan aman di Google Sheets Anda.
+            </p>
+            <div class="grid-4">
+              <div class="kartu" style="margin:0;"><i class="fa-solid fa-brain" style="color:var(--aksen-2); font-size:1.4rem;"></i><h4 style="margin:8px 0 4px;">Face Recognition</h4><small style="color:var(--teks-redup);">Deteksi wajah otomatis di browser dengan face-api.js.</small></div>
+              <div class="kartu" style="margin:0;"><i class="fa-solid fa-table" style="color:var(--aksen-2); font-size:1.4rem;"></i><h4 style="margin:8px 0 4px;">Google Sheets</h4><small style="color:var(--teks-redup);">Database cloud gratis yang mudah dicek kapan saja.</small></div>
+              <div class="kartu" style="margin:0;"><i class="fa-brands fa-whatsapp" style="color:#22c55e; font-size:1.4rem;"></i><h4 style="margin:8px 0 4px;">Notifikasi WA</h4><small style="color:var(--teks-redup);">Siap kirim cepat ke WA wali santri & mendukung bot otomatis.</small></div>
+              <div class="kartu" style="margin:0;"><i class="fa-solid fa-file-arrow-down" style="color:var(--aksen-2); font-size:1.4rem;"></i><h4 style="margin:8px 0 4px;">Multi Ekspor</h4><small style="color:var(--teks-redup);">Ekspor laporan ke Excel (.xlsx), PDF, dan Backup JSON.</small></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT UTAMA
+  ===================================================================== -->
+  <script>
+    // URL Google Apps Script (Sudah terhubung langsung)
+    const API_URL = 'https://script.google.com/macros/s/AKfycby6uzunf4b5UDRtPfnAp8I6iYvnf037gxsW2oMPMvmLdCOg8MuXcNpRPwt6d9o2_zeD/exec';
+    const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+
+    // State Global
+    let dataSantri = [];
+    let dataRekap = [];
+    let dataStat = null;
+    let modeAbsen = 'Berangkat';
+    let modelSiap = false;
+    let streamKamera = null;
+    let chartTren = null;
+    let chartDonat = null;
+    let currentUser = null;
+
+    /* ---------------------------------------------------------------------
+       1. ANIMASI BACKGROUND METEOR & BINTANG
+    --------------------------------------------------------------------- */
+    const canvas = document.getElementById('meteorCanvas');
+    const ctx = canvas.getContext('2d');
+    let bintang = [];
+    let meteor = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      bintang = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.3,
+        a: Math.random()
+      }));
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function buatMeteor() {
+      meteor.push({
+        x: Math.random() * canvas.width * 1.2,
+        y: -20,
+        len: Math.random() * 110 + 60,
+        speed: Math.random() * 7 + 5,
+        opacity: 1
+      });
+    }
+    setInterval(() => { if (meteor.length < 4) buatMeteor(); }, 1800);
+
+    function animasiLangit() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isLight = document.documentElement.getAttribute('data-tema') === 'light';
+      const warnaBintang = isLight ? '15,118,110' : '167,243,208';
+
+      // Gambar bintang berkelap-kelip
+      bintang.forEach(b => {
+        b.a += (Math.random() - 0.5) * 0.04;
+        b.a = Math.max(0.15, Math.min(0.9, b.a));
+        ctx.fillStyle = `rgba(${warnaBintang}, ${isLight ? b.a * 0.25 : b.a})`;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Gambar meteor melintas
+      for (let i = meteor.length - 1; i >= 0; i--) {
+        const m = meteor[i];
+        const grad = ctx.createLinearGradient(m.x, m.y, m.x + m.len, m.y - m.len);
+        grad.addColorStop(0, `rgba(${warnaBintang}, ${isLight ? m.opacity * 0.35 : m.opacity})`);
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(m.x + m.len, m.y - m.len);
+        ctx.stroke();
+
+        m.x -= m.speed;
+        m.y += m.speed;
+        m.opacity -= 0.012;
+        if (m.opacity <= 0 || m.y > canvas.height + 100 || m.x < -150) meteor.splice(i, 1);
+      }
+      requestAnimationFrame(animasiLangit);
+    }
+    animasiLangit();
+
+    /* ---------------------------------------------------------------------
+       2. ANIMASI KURSOR
+    --------------------------------------------------------------------- */
+    const cDot = document.getElementById('cursorDot');
+    const cRing = document.getElementById('cursorRing');
+    let rx = 0, ry = 0, mx = 0, my = 0;
+    window.addEventListener('mousemove', e => {
+      mx = e.clientX;
+      my = e.clientY;
+      cDot.style.left = mx + 'px';
+      cDot.style.top = my + 'px';
+    });
+    (function loopCursor() {
+      rx += (mx - rx) * 0.16;
+      ry += (my - ry) * 0.16;
+      cRing.style.left = rx + 'px';
+      cRing.style.top = ry + 'px';
+      requestAnimationFrame(loopCursor);
+    })();
+    document.addEventListener('mouseover', e => {
+      if (e.target.closest('button, a, input, select, .nav-item')) cRing.classList.add('hover');
+      else cRing.classList.remove('hover');
+    });
+
+    /* ---------------------------------------------------------------------
+       3. TEMA, JAM & NAVIGASI
+    --------------------------------------------------------------------- */
+    function gantiTema(tema, el) {
+      document.documentElement.setAttribute('data-tema', tema);
+      localStorage.setItem('siabsen_tema', tema);
+      document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+      if (dataStat) renderGrafik(dataStat);
     }
 
-    async function daftarSantri() {
-      const deteksi = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
-        .withFaceLandmarks().withFaceDescriptor();
-      if (!deteksi) return alert("Wajah tidak terdeteksi! Pastikan cahaya terang.");
+    function updateJam() {
+      const now = new Date();
+      document.getElementById('jamLive').textContent = now.toLocaleTimeString('id-ID') + ' WIB';
+    }
+    setInterval(updateJam, 1000);
+    updateJam();
 
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('buka');
+      document.getElementById('overlayMobile').classList.toggle('buka');
+    }
+
+    const petaJudul = {
+      beranda: ['Beranda Utama', 'Ringkasan kehadiran & statistik santri MA Al Ikhlas Berbah'],
+      absen: ['Pindai Wajah', 'Absensi otomatis Berangkat, Terlambat, dan Pulang'],
+      manual: ['Input Absensi Manual', 'Catat kehadiran atau izin/sakit/alpha secara manual'],
+      daftar: ['Data & Daftar Wajah', 'Kelola data induk dan rekam pola wajah santri'],
+      rekap: ['Rekap & Ekspor Data', 'Filter riwayat, unduh Excel, PDF, atau Backup JSON'],
+      profil: ['Tentang MA Al Ikhlas Berbah', 'Profil, visi, misi, dan identitas madrasah'],
+      aplikasi: ['Tentang Aplikasi', 'Informasi sistem & teknologi SiAbsen AI v2.0']
+    };
+
+    function bukaHalaman(id, btnEl) {
+      document.querySelectorAll('.halaman').forEach(h => h.classList.remove('aktif'));
+      document.getElementById('hal-' + id).classList.add('aktif');
+
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('aktif'));
+      if (btnEl) btnEl.classList.add('aktif');
+
+      const [j, s] = petaJudul[id] || ['SiAbsen AI', ''];
+      document.getElementById('judulHalaman').textContent = j;
+      document.getElementById('subJudulHalaman').textContent = s;
+
+      document.getElementById('sidebar').classList.remove('buka');
+      document.getElementById('overlayMobile').classList.remove('buka');
+
+      if (id === 'absen' || id === 'daftar') nyalakanKamera();
+      if (id === 'rekap') renderTabelRekap();
+    }
+
+    /* ---------------------------------------------------------------------
+       4. LOGIN & LOGOUT
+    --------------------------------------------------------------------- */
+    async function prosesLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('loginUser').value.trim();
+      const password = document.getElementById('loginPass').value.trim();
+      const btn = document.getElementById('btnLoginSubmit');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memverifikasi...';
+
+      let userObj = null;
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ aksi: 'login', username, password })
+        });
+        const json = await res.json();
+        if (json.sukses) userObj = json.user;
+      } catch (err) {
+        // Fallback offline/default jika server belum siap
+        if (username === 'admin' && password === 'alikhlas2026') {
+          userObj = { username: 'admin', nama: 'Administrator MA Al Ikhlas', role: 'Admin' };
+        } else if (username === 'piket' && password === 'piket123') {
+          userObj = { username: 'piket', nama: 'Guru Piket Harian', role: 'Operator' };
+        }
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Masuk ke Aplikasi';
+
+      if (!userObj) {
+        return Swal.fire({ icon: 'error', title: 'Login Gagal', text: 'Username atau password salah!' });
+      }
+
+      currentUser = userObj;
+      localStorage.setItem('siabsen_user', JSON.stringify(userObj));
+      masukKeDashboard();
+    }
+
+    function masukKeDashboard() {
+      document.getElementById('userNamaLabel').textContent = currentUser.nama;
+      document.getElementById('userRoleLabel').textContent = currentUser.role;
+      document.getElementById('userAvatar').textContent = currentUser.nama.charAt(0).toUpperCase();
+      document.getElementById('loginScreen').classList.add('sembunyi');
+      document.getElementById('appContainer').classList.add('tampil');
+
+      // Set default tanggal/waktu form manual
+      const now = new Date();
+      document.getElementById('manualTanggal').value = now.toISOString().slice(0, 10);
+      document.getElementById('manualWaktu').value = now.toTimeString().slice(0, 8);
+
+      muatSemuaData(false);
+      muatModelAI();
+    }
+
+    function prosesLogout() {
+      Swal.fire({
+        title: 'Keluar dari Aplikasi?',
+        text: 'Sesi Anda akan ditutup.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Keluar',
+        cancelButtonText: 'Batal'
+      }).then(res => {
+        if (res.isConfirmed) {
+          localStorage.removeItem('siabsen_user');
+          if (streamKamera) streamKamera.getTracks().forEach(t => t.stop());
+          location.reload();
+        }
+      });
+    }
+
+    /* ---------------------------------------------------------------------
+       5. KAMERA & FACE-API
+    --------------------------------------------------------------------- */
+    async function nyalakanKamera() {
+      if (streamKamera) {
+        document.getElementById('videoAbsen').srcObject = streamKamera;
+        document.getElementById('videoDaftar').srcObject = streamKamera;
+        return;
+      }
+      try {
+        streamKamera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        document.getElementById('videoAbsen').srcObject = streamKamera;
+        document.getElementById('videoDaftar').srcObject = streamKamera;
+      } catch (err) {
+        Swal.fire({ icon: 'warning', title: 'Kamera Tidak Dapat Diakses', text: 'Pastikan web dibuka melalui HTTPS (GitHub Pages) dan izinkan akses kamera.' });
+      }
+    }
+
+    async function muatModelAI() {
+      try {
+        await Promise.all([
+          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+          faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+        ]);
+        modelSiap = true;
+        document.getElementById('statusModelAI').innerHTML = '<span style="color:#22c55e;">● Model AI siap digunakan</span>';
+      } catch (err) {
+        document.getElementById('statusModelAI').innerHTML = '<span style="color:#ef4444;">● Gagal memuat model AI</span>';
+      }
+    }
+
+    function setModeAbsen(mode) {
+      modeAbsen = mode;
+      document.getElementById('labelModeAktif').textContent = mode;
+      document.getElementById('modeBerangkat').classList.toggle('terpilih', mode === 'Berangkat');
+      document.getElementById('modeTerlambat').classList.toggle('terpilih', mode === 'Terlambat');
+      document.getElementById('modePulang').classList.toggle('terpilih', mode === 'Pulang');
+    }
+
+    async function deteksiDescriptor(videoEl) {
+      if (!modelSiap) return null;
+      const det = await faceapi.detectSingleFace(videoEl, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+      return det ? Array.from(det.descriptor) : null;
+    }
+
+    async function pindaiWajahAbsen() {
+      const terdaftar = dataSantri.filter(s => s.polaWajah && s.polaWajah.length > 0);
+      if (terdaftar.length === 0) {
+        return Swal.fire({ icon: 'info', title: 'Belum Ada Wajah Terdaftar', text: 'Silakan rekam wajah santri terlebih dahulu di menu Data & Daftar Wajah.' });
+      }
+      const btn = document.getElementById('btnPindaiSekarang');
+      btn.disabled = true;
+
+      const pola = await deteksiDescriptor(document.getElementById('videoAbsen'));
+      if (!pola) {
+        btn.disabled = false;
+        return Swal.fire({ icon: 'warning', title: 'Wajah Tidak Terdeteksi', text: 'Pastikan wajah berada di tengah kamera dan pencahayaan cukup terang.' });
+      }
+
+      const labeled = terdaftar.map(s => new faceapi.LabeledFaceDescriptors(s.nis, [new Float32Array(s.polaWajah)]));
+      const matcher = new faceapi.FaceMatcher(labeled, 0.52);
+      const hasil = matcher.findBestMatch(new Float32Array(pola));
+
+      if (hasil.label === 'unknown') {
+        btn.disabled = false;
+        return Swal.fire({ icon: 'error', title: 'Wajah Tidak Dikenali', text: 'Wajah belum cocok dengan data santri yang terdaftar.' });
+      }
+
+      const santri = dataSantri.find(s => s.nis === hasil.label);
+      const ket = document.getElementById('ketAbsenWajah').value.trim();
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            aksi: 'absen',
+            nis: santri.nis,
+            nama: santri.nama,
+            kelas: santri.kelas,
+            status: modeAbsen,
+            wa: santri.wa,
+            keterangan: ket,
+            metode: 'Wajah',
+            operator: currentUser ? currentUser.username : 'Sistem'
+          })
+        });
+        const json = await res.json();
+        if (!json.sukses) {
+          Swal.fire({ icon: 'warning', title: 'Sudah Absen', text: json.pesan });
+        } else {
+          Swal.fire({ icon: 'success', title: 'Absensi Berhasil!', html: `<b>${santri.nama}</b> (${santri.kelas})<br>Status: <b>${modeAbsen}</b> • ${json.waktu} WIB` });
+          const pesanWa = encodeURIComponent(`Assalamu'alaikum. Info absensi MA Al Ikhlas Berbah: ${santri.nama} (${santri.kelas}) tercatat *${modeAbsen}* pada ${json.tanggal} pukul ${json.waktu} WIB. Ket: ${json.keterangan}.`);
+          document.getElementById('areaWaCepat').innerHTML = `<a class="btn btn-hijau" target="_blank" href="https://wa.me/${santri.wa}?text=${pesanWa}" style="text-decoration:none;"><i class="fa-brands fa-whatsapp"></i> Kirim Pesan ke WA Ortu (${santri.nama})</a>`;
+          document.getElementById('ketAbsenWajah').value = '';
+          muatSemuaData(false);
+        }
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Gagal Menyimpan', text: 'Terjadi gangguan koneksi ke Google Sheets.' });
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       6. DATA, STATISTIK & GRAFIK
+    --------------------------------------------------------------------- */
+    async function muatSemuaData(tampilkanToast = false) {
+      try {
+        const [rSantri, rRekap, rStat] = await Promise.all([
+          fetch(`${API_URL}?aksi=ambilSantri`).then(r => r.json()),
+          fetch(`${API_URL}?aksi=ambilRekap&batas=300`).then(r => r.json()),
+          fetch(`${API_URL}?aksi=ambilStatistik`).then(r => r.json())
+        ]);
+        dataSantri = Array.isArray(rSantri) ? rSantri : [];
+        dataRekap = Array.isArray(rRekap) ? rRekap : [];
+        dataStat = rStat;
+
+        // Auto-save ke localStorage
+        localStorage.setItem('siabsen_cache', JSON.stringify({ waktu: new Date().toISOString(), dataSantri, dataRekap, dataStat }));
+      } catch (err) {
+        const cache = JSON.parse(localStorage.getItem('siabsen_cache') || 'null');
+        if (cache) {
+          dataSantri = cache.dataSantri || [];
+          dataRekap = cache.dataRekap || [];
+          dataStat = cache.dataStat || null;
+        }
+      }
+
+      updateDropdownSantri();
+      renderTabelSantri();
+      renderTabelRekap();
+      renderBeranda();
+
+      if (tampilkanToast) {
+        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Data berhasil disinkronkan!', showConfirmButton: false, timer: 2000 });
+      }
+    }
+
+    function updateDropdownSantri() {
+      const opsi = dataSantri.map((s, i) => `<option value="${i}">${s.nis} - ${s.nama} (${s.kelas})</option>`).join('');
+      document.getElementById('manualSantri').innerHTML = `<option value="">-- Pilih Santri --</option>` + opsi;
+      document.getElementById('selectSantriDaftar').innerHTML = `<option value="">-- Tambah Baru / Pilih Santri --</option>` + opsi;
+    }
+
+    function renderBeranda() {
+      if (dataStat) {
+        document.getElementById('statTotalSantri').textContent = dataStat.totalSantri ?? dataSantri.length;
+        document.getElementById('statBerangkat').textContent = dataStat.hariIni?.berangkat ?? 0;
+        document.getElementById('statTerlambat').textContent = dataStat.hariIni?.terlambat ?? 0;
+        document.getElementById('statRataDatang').textContent = dataStat.rataRataKedatangan ?? '--:--';
+        renderGrafik(dataStat);
+      }
+
+      const body = document.getElementById('tabelRingkasBody');
+      const terbaru = dataRekap.slice(0, 6);
+      if (terbaru.length === 0) {
+        body.innerHTML = '<tr><td colspan="6" style="text-align:center;">Belum ada riwayat absensi.</td></tr>';
+        return;
+      }
+      body.innerHTML = terbaru.map(r => `
+        <tr>
+          <td>${r.waktu}</td><td>${r.tanggal}</td><td><strong>${r.nama}</strong></td><td>${r.kelas}</td>
+          <td><span class="badge b-${r.status}">${r.status}</span></td><td>${r.keterangan || '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderGrafik(stat) {
+      const isLight = document.documentElement.getAttribute('data-tema') === 'light';
+      const warnaTeks = isLight ? '#334155' : '#cbd5e1';
+
+      if (chartTren) chartTren.destroy();
+      const tren = stat.trenHarian || [];
+      chartTren = new Chart(document.getElementById('grafikTren'), {
+        type: 'bar',
+        data: {
+          labels: tren.length ? tren.map(t => t.tanggal) : ['Belum ada data'],
+          datasets: [
+            { label: 'Berangkat', data: tren.map(t => t.berangkat), backgroundColor: '#16a34a', borderRadius: 6 },
+            { label: 'Terlambat', data: tren.map(t => t.terlambat), backgroundColor: '#f59e0b', borderRadius: 6 },
+            { label: 'Pulang', data: tren.map(t => t.pulang), backgroundColor: '#2563eb', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: warnaTeks } } },
+          scales: {
+            x: { ticks: { color: warnaTeks }, grid: { display: false } },
+            y: { ticks: { color: warnaTeks, stepSize: 1 }, beginAtZero: true }
+          }
+        }
+      });
+
+      if (chartDonat) chartDonat.destroy();
+      const s = stat.semua || {};
+      chartDonat = new Chart(document.getElementById('grafikDonat'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Berangkat', 'Terlambat', 'Pulang', 'Izin', 'Sakit', 'Alpha'],
+          datasets: [{
+            data: [s.berangkat || 0, s.terlambat || 0, s.pulang || 0, s.izin || 0, s.sakit || 0, s.alpha || 0],
+            backgroundColor: ['#16a34a', '#f59e0b', '#2563eb', '#8b5cf6', '#ec4899', '#dc2626'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: warnaTeks } } }
+        }
+      });
+    }
+
+    /* ---------------------------------------------------------------------
+       7. INPUT MANUAL & KELOLA SANTRI
+    --------------------------------------------------------------------- */
+    async function simpanAbsenManual(e) {
+      e.preventDefault();
+      const idx = document.getElementById('manualSantri').value;
+      if (idx === '') return Swal.fire('Pilih Santri', 'Silakan pilih santri terlebih dahulu.', 'warning');
+      const santri = dataSantri[idx];
       const payload = {
-        action: "daftar",
-        id: "S-" + Date.now(),
-        nama: document.getElementById('nama').value,
-        kelas: document.getElementById('kelas').value,
-        wa: document.getElementById('wa').value,
-        descriptor: Array.from(deteksi.descriptor)
+        aksi: 'absen',
+        nis: santri.nis,
+        nama: santri.nama,
+        kelas: santri.kelas,
+        wa: santri.wa,
+        status: document.getElementById('manualStatus').value,
+        tanggalManual: document.getElementById('manualTanggal').value,
+        waktuManual: document.getElementById('manualWaktu').value,
+        keterangan: document.getElementById('manualKeterangan').value.trim() || 'Input manual oleh admin',
+        metode: 'Manual',
+        operator: currentUser ? currentUser.username : 'Admin'
       };
 
-      await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
-      alert("Santri berhasil didaftarkan ke Google Sheets!");
+      try {
+        const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+        const json = await res.json();
+        if (!json.sukses) return Swal.fire('Peringatan', json.pesan, 'warning');
+        Swal.fire('Tersimpan!', json.pesan, 'success');
+        document.getElementById('manualKeterangan').value = '';
+        muatSemuaData(false);
+      } catch (err) {
+        Swal.fire('Gagal', 'Tidak dapat menyimpan ke Google Sheets.', 'error');
+      }
     }
 
-    window.addEventListener('load', mulai);
+    function isiFormDaftar() {
+      const idx = document.getElementById('selectSantriDaftar').value;
+      if (idx === '') return;
+      const s = dataSantri[idx];
+      document.getElementById('regNis').value = s.nis;
+      document.getElementById('regNama').value = s.nama;
+      document.getElementById('regKelas').value = s.kelas;
+      document.getElementById('regWa').value = s.wa;
+    }
+
+    async function simpanSantriDanWajah(pakaiWajah) {
+      const nis = document.getElementById('regNis').value.trim();
+      const nama = document.getElementById('regNama').value.trim();
+      const kelas = document.getElementById('regKelas').value.trim();
+      const wa = document.getElementById('regWa').value.trim();
+      if (!nis || !nama) return Swal.fire('Data Kurang', 'NIS dan Nama santri wajib diisi.', 'warning');
+
+      let polaWajah = null;
+      if (pakaiWajah) {
+        polaWajah = await deteksiDescriptor(document.getElementById('videoDaftar'));
+        if (!polaWajah) return Swal.fire('Wajah Tidak Terdeteksi', 'Hadapkan wajah ke kamera di tempat terang lalu coba lagi.', 'warning');
+      }
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ aksi: 'daftarWajah', nis, nama, kelas, wa, polaWajah, operator: currentUser?.username || 'Admin' })
+        });
+        const json = await res.json();
+        Swal.fire(json.sukses ? 'Berhasil' : 'Gagal', json.pesan, json.sukses ? 'success' : 'error');
+        muatSemuaData(false);
+      } catch (err) {
+        Swal.fire('Error', 'Gagal terhubung ke Google Sheets.', 'error');
+      }
+    }
+
+    function renderTabelSantri() {
+      const body = document.getElementById('tabelSantriBody');
+      if (dataSantri.length === 0) {
+        body.innerHTML = '<tr><td colspan="5" style="text-align:center;">Belum ada data santri.</td></tr>';
+        return;
+      }
+      body.innerHTML = dataSantri.map(s => `
+        <tr>
+          <td>${s.nis}</td>
+          <td><strong>${s.nama}</strong></td>
+          <td>${s.kelas}</td>
+          <td>${s.polaWajah ? '<span class="badge b-Berangkat">Sudah Ada</span>' : '<span class="badge b-Terlambat">Belum</span>'}</td>
+          <td><button class="btn btn-merah" style="padding:5px 10px; font-size:0.75rem;" onclick="hapusSantri('${s.nis}','${s.nama}')"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>
+      `).join('');
+    }
+
+    async function hapusSantri(nis, nama) {
+      const konf = await Swal.fire({ title: `Hapus ${nama}?`, text: 'Data santri akan dihapus dari Google Sheets.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Ya, Hapus' });
+      if (!konf.isConfirmed) return;
+      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ aksi: 'hapusSantri', nis, operator: currentUser?.username || 'Admin' }) });
+      const json = await res.json();
+      Swal.fire(json.sukses ? 'Terhapus' : 'Gagal', json.pesan, json.sukses ? 'success' : 'error');
+      muatSemuaData(false);
+    }
+
+    /* ---------------------------------------------------------------------
+       8. TABEL REKAP & EKSPOR (EXCEL, PDF, JSON, SAVE MANUAL)
+    --------------------------------------------------------------------- */
+    function ambilRekapTerfilter() {
+      const q = (document.getElementById('filterCari')?.value || '').toLowerCase();
+      const st = document.getElementById('filterStatus')?.value || '';
+      const tgl = document.getElementById('filterTanggal')?.value || '';
+      return dataRekap.filter(r => {
+        const cocokQ = !q || `${r.nis} ${r.nama} ${r.kelas} ${r.keterangan}`.toLowerCase().includes(q);
+        const cocokS = !st || r.status === st;
+        const cocokT = !tgl || r.tanggal === tgl;
+        return cocokQ && cocokS && cocokT;
+      });
+    }
+
+    function renderTabelRekap() {
+      const list = ambilRekapTerfilter();
+      const body = document.getElementById('tabelRekapBody');
+      if (list.length === 0) {
+        body.innerHTML = '<tr><td colspan="9" style="text-align:center;">Tidak ada data yang cocok.</td></tr>';
+        return;
+      }
+      body.innerHTML = list.map(r => `
+        <tr>
+          <td>${r.waktu}</td><td>${r.tanggal}</td><td>${r.nis}</td><td><strong>${r.nama}</strong></td>
+          <td>${r.kelas}</td><td><span class="badge b-${r.status}">${r.status}</span></td>
+          <td>${r.metode || 'Wajah'}</td><td>${r.keterangan || '-'}</td><td>${r.wa}</td>
+        </tr>
+      `).join('');
+    }
+
+    function unduhExcel() {
+      const list = ambilRekapTerfilter();
+      const ws = XLSX.utils.json_to_sheet(list);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Rekap_Absen');
+      XLSX.writeFile(wb, `Rekap_Absensi_MA_Al_Ikhlas_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
+    function unduhPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF('landscape');
+      doc.setFontSize(14);
+      doc.text('Laporan Rekap Absensi Santri - MA Al Ikhlas Berbah', 14, 16);
+      doc.setFontSize(10);
+      doc.text(`Dicetak: ${new Date().toLocaleString('id-ID')} | Rata-rata Kedatangan: ${dataStat?.rataRataKedatangan || '--:--'} WIB`, 14, 23);
+
+      const rows = ambilRekapTerfilter().map(r => [r.waktu, r.tanggal, r.nis, r.nama, r.kelas, r.status, r.metode || 'Wajah', r.keterangan || '-']);
+      doc.autoTable({
+        startY: 28,
+        head: [['Waktu', 'Tanggal', 'NIS', 'Nama', 'Kelas', 'Status', 'Metode', 'Keterangan']],
+        body: rows
+      });
+      doc.save(`Rekap_Absensi_MA_Al_Ikhlas_${new Date().toISOString().slice(0,10)}.pdf`);
+    }
+
+    function unduhJSON() {
+      const payload = {
+        sekolah: 'MA Al Ikhlas Berbah',
+        waktuBackup: new Date().toISOString(),
+        statistik: dataStat,
+        dataSantri,
+        rekapAbsen: dataRekap
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Backup_Absensi_MA_Al_Ikhlas_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function simpanLokalManual() {
+      localStorage.setItem('siabsen_cache', JSON.stringify({ waktu: new Date().toISOString(), dataSantri, dataRekap, dataStat }));
+      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Cadangan lokal berhasil disimpan!', showConfirmButton: false, timer: 2200 });
+    }
+
+    /* ---------------------------------------------------------------------
+       9. INISIALISASI SAAT HALAMAN DIBUKA
+    --------------------------------------------------------------------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      const temaSimpan = localStorage.getItem('siabsen_tema');
+      if (temaSimpan) {
+        document.documentElement.setAttribute('data-tema', temaSimpan);
+      }
+      const userSimpan = localStorage.getItem('siabsen_user');
+      if (userSimpan) {
+        currentUser = JSON.parse(userSimpan);
+        masukKeDashboard();
+      }
+    });
   </script>
 </body>
 </html>
