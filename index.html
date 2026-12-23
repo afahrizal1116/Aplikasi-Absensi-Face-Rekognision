@@ -2767,5 +2767,175 @@ api = async (aksi, data) => {
   gambar();
 })();
 </script>
+<style>
+/* ===== Sidebar bisa ditutup (laptop/PC) ===== */
+#bSisi{margin-top:8px;width:36px;height:32px;border:0;border-radius:8px;background:#ffffff26;cursor:pointer}
+@media(min-width:769px){
+.sidebar{transition:width .25s}.main-content{transition:margin-left .25s}
+body.sisi-ringkas{--sidebar-width:76px}
+body.sisi-ringkas .sidebar-header{padding:14px 6px}
+body.sisi-ringkas .sidebar-header h3,body.sisi-ringkas #siapa,body.sisi-ringkas .nav-link span{display:none}
+body.sisi-ringkas .nav-link{justify-content:center;padding:13px 0;border-radius:0}
+body.sisi-ringkas .nav-link i{margin:0;font-size:1.15rem}
+body.sisi-ringkas .btn-logout{font-size:0}body.sisi-ringkas .btn-logout i{font-size:1rem}
+}
+/* ===== Halaman Pindai lebih lebar ===== */
+#pindai .pindai-kotak,#pindai video,#pindai .hasil,#pindai .batang{max-width:680px!important}
+/* ===== Beranda agak diperbesar ===== */
+#beranda .dashboard-hero-banner{padding:20px 24px}
+#beranda .dashboard-hero-banner h2{font-size:1.75rem}
+#beranda .hero-banner-content p{font-size:.86rem}
+#beranda .hero-banner-graphic{font-size:3.6rem}
+#beranda .card{padding:18px;margin-bottom:14px}
+#beranda .grid-container{gap:14px;margin-bottom:14px}
+#beranda .grid-container .card{margin:0}
+#beranda h3{font-size:1.12rem}
+#beranda .angka{font-size:1.85rem}
+#beranda .cincin{width:162px;height:162px}
+#beranda .cincin div{width:142px;height:142px;font-size:1.55rem}
+#beranda .u-jam b{font-size:1.75rem}
+#beranda .u-tgl b{font-size:.93rem}
+#beranda .panel-waktu{max-width:420px}
+#beranda .pintas button{padding:12px 6px;font-size:.9rem}
+#beranda .pintas i{width:42px;height:42px;font-size:1.1rem}
+#beranda canvas{max-height:300px}
+/* ===== Statistik kehadiran ===== */
+.ringkas-stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.ringkas-stat div{border:1px solid #8884;border-radius:12px;padding:10px}
+.ringkas-stat b{display:block;font-size:1.35rem}
+.wadah-bulan{position:relative;height:320px}
+#beranda #gBulan{max-height:none}
+</style>
+<script>
+/* ===== Sidebar, grafik rinci, dan statistik bergerak ===== */
+(() => {
+  // Tombol tutup/buka sidebar
+  const sisi = document.createElement('button');
+  sisi.id = 'bSisi'; sisi.type = 'button';
+  $('menu').querySelector('.sidebar-header').appendChild(sisi);
+  document.querySelectorAll('#menu .nav-link').forEach(a => a.title = a.textContent.trim());
+  const aturSisi = tutup => {
+    document.body.classList.toggle('sisi-ringkas', tutup);
+    sisi.innerHTML = `<i class="fa-solid fa-angles-${tutup ? 'right' : 'left'}"></i>`;
+    sisi.setAttribute('aria-label', tutup ? 'Buka menu samping' : 'Tutup menu samping');
+    try { localStorage.setItem('sisiRingkas', tutup ? '1' : '0'); } catch {}
+  };
+  sisi.onclick = () => aturSisi(!document.body.classList.contains('sisi-ringkas'));
+  let awal = false; try { awal = localStorage.getItem('sisiRingkas') === '1'; } catch {}
+  aturSisi(awal);
+
+  // Kartu statistik baru, di bawah dua grafik lama
+  $('grafik').insertAdjacentHTML('afterend', `<div class="card" id="statistik">
+    <div class="baris" style="justify-content:space-between"><h3><i class="fa-solid fa-chart-line"></i> Statistik kehadiran</h3>
+      <div class="baris"><button type="button" class="btn btn-accent" data-mode="bulan">6 bulan</button><button type="button" class="btn pucat" data-mode="hari">Harian bulan ini</button></div></div>
+    <div class="ringkas-stat" id="rStat"></div>
+    <div class="wadah-bulan"><canvas id="gBulan"></canvas></div>
+    <div class="tabel" style="margin-top:12px"><table><thead><tr><th>Periode</th><th>Berangkat</th><th>Terlambat</th><th>Total hadir</th><th>Naik/turun</th><th>Izin</th><th>Sakit</th><th>Alpha</th></tr></thead><tbody id="tStat"></tbody></table></div>
+  </div>`);
+
+  let mode = 'bulan', chart, maju = 1, lalu = 0;
+  const diam = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function periode() {
+    const [th, bl, tg] = hariIni().split('-').map(Number), dua = n => String(n).padStart(2, '0');
+    if (mode === 'hari') return Array.from({ length: tg }, (_, i) => ({ kunci: `${th}-${dua(bl)}-${dua(i + 1)}`, nama: String(i + 1) }));
+    return Array.from({ length: 6 }, (_, i) => {
+      const d = new Date(th, bl - 6 + i, 1);
+      return { kunci: `${d.getFullYear()}-${dua(d.getMonth() + 1)}`, nama: d.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }) + (i === 5 ? ' (berjalan)' : '') };
+    });
+  }
+
+  // Garis digambar dari kiri ke kanan berulang, dengan titik yang mengikuti naik turunnya
+  const gerak = {
+    id: 'gerak',
+    beforeDatasetsDraw(c) {
+      const a = c.chartArea, x = c.ctx;
+      x.save(); x.beginPath(); x.rect(a.left - 6, a.top - 8, (a.width + 12) * maju, a.height + 16); x.clip();
+    },
+    afterDatasetsDraw(c) {
+      const x = c.ctx, a = c.chartArea;
+      x.restore();
+      if (diam || !c.isDatasetVisible(0)) return;
+      const titik = c.getDatasetMeta(0).data, px = a.left - 6 + (a.width + 12) * maju;
+      const i = titik.findIndex(p => p.x >= px);
+      if (i < 1) return;
+      const p = titik[i - 1], q = titik[i], y = p.y + (q.y - p.y) * (px - p.x) / (q.x - p.x);
+      x.save(); x.fillStyle = '#22c55e'; x.shadowColor = '#22c55e'; x.shadowBlur = 16;
+      x.beginPath(); x.arc(px, y, 6, 0, 7); x.fill(); x.restore();
+    }
+  };
+
+  const sumbu = (x, y) => ({
+    x: { title: { display: true, text: x }, grid: { color: '#8883' } },
+    y: { beginAtZero: true, title: { display: true, text: y }, ticks: { precision: 0 }, grid: { color: '#8883' } }
+  });
+
+  function statistik() {
+    const p = periode();
+    const data = p.map(({ kunci }) => {
+      const isi = rekap.filter(r => r.tanggal.startsWith(kunci));
+      const n = s => isi.filter(r => r.status === s).length;
+      const o = { b: n('Berangkat'), t: n('Terlambat'), i: n('Izin'), s: n('Sakit'), a: n('Alpha') };
+      o.h = o.b + o.t;
+      return o;
+    });
+    const total = k => data.reduce((j, d) => j + d[k], 0);
+    const hadir = total('h'), selisih = data.length > 1 ? data.at(-1).h - data.at(-2).h : 0;
+    const arah = v => v > 0 ? `▲ ${v}` : v < 0 ? `▼ ${-v}` : '0';
+    const puncak = data.reduce((m, d, i) => d.h > data[m].h ? i : m, 0);
+    $('rStat').innerHTML = [['Total hadir', hadir], ['Tepat waktu', hadir ? Math.round(total('b') / hadir * 100) + '%' : '-'],
+      ['Tertinggi', hadir ? `${data[puncak].h} · ${mode === 'hari' ? 'tgl ' : ''}${p[puncak].nama.replace(' (berjalan)', '')}` : '-'],
+      [mode === 'hari' ? 'Dibanding kemarin' : 'Dibanding bulan lalu', arah(selisih)]]
+      .map(([t, v]) => `<div><small class="redup">${t}</small><b>${v}</b></div>`).join('');
+    $('tStat').innerHTML = data.map((d, i) => `<tr><td>${mode === 'hari' ? 'Tgl ' : ''}${p[i].nama}</td><td>${d.b}</td><td>${d.t}</td><td><b>${d.h}</b></td><td>${i ? arah(d.h - data[i - 1].h) : '-'}</td><td>${d.i}</td><td>${d.s}</td><td>${d.a}</td></tr>`).join('');
+
+    chart?.destroy();
+    const garis = (label, k, warna, isi) => ({ label, data: data.map(d => d[k]), borderColor: warna, backgroundColor: warna + '33', fill: isi, borderWidth: isi ? 3 : 2, pointRadius: 4, pointHoverRadius: 7, tension: 0 });
+    chart = new Chart($('gBulan'), {
+      type: 'line', plugins: [gerak],
+      data: { labels: p.map(x => x.nama), datasets: [garis('Total hadir', 'h', '#22c55e', true), garis('Terlambat', 't', '#f59e0b'), { ...garis('Izin, sakit, alpha', 'i', '#ef4444'), data: data.map(d => d.i + d.s + d.a) }] },
+      options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: sumbu(mode === 'hari' ? 'Tanggal' : 'Bulan', 'Jumlah catatan') }
+    });
+  }
+
+  // Rincian untuk dua grafik lama
+  function rinci() {
+    const [tren, donat] = grafik;
+    if (!tren?.ctx || !donat?.ctx) return;
+    tren.options.scales = sumbu('Tanggal', 'Jumlah santri');
+    tren.options.interaction = { mode: 'index', intersect: false };
+    tren.update();
+    const angka = donat.data.datasets[0].data, jumlah = angka.reduce((a, b) => a + b, 0);
+    donat.data.labels = ['Berangkat', 'Terlambat', 'Pulang', 'Izin', 'Sakit', 'Alpha']
+      .map((s, i) => `${s}: ${angka[i]} (${jumlah ? Math.round(angka[i] / jumlah * 100) : 0}%)`);
+    donat.options.plugins.legend.position = 'bottom';
+    donat.update();
+  }
+
+  const gambarLama = gambarGrafik;
+  gambarGrafik = () => {
+    gambarLama();
+    if (!$('beranda').classList.contains('active')) return;
+    rinci(); statistik();
+  };
+
+  $('statistik').addEventListener('click', e => {
+    const b = e.target.closest('[data-mode]');
+    if (!b) return;
+    mode = b.dataset.mode;
+    $('statistik').querySelectorAll('[data-mode]').forEach(x => x.className = 'btn ' + (x === b ? 'btn-accent' : 'pucat'));
+    statistik();
+  });
+
+  if (!diam) (function jalan(t = 0) {
+    requestAnimationFrame(jalan);
+    if (t - lalu < 33 || !chart?.ctx || document.hidden || scanAktif || !$('beranda').classList.contains('active')) return;
+    lalu = t;
+    maju = Math.min(1, (t % 6000) / 4500);
+    chart.draw();
+  })();
+  gambarGrafik();
+})();
+</script>
 </body>
 </html>
