@@ -1787,7 +1787,7 @@ body #beranda .absen-sekarang{padding:15px;margin-bottom:14px;gap:14px}
     <div class="card">
       <div class="baris" style="justify-content:space-between"><button class="btn btn-accent" id="kMundur" aria-label="Bulan sebelumnya"><i class="fa-solid fa-chevron-left"></i></button><h3 id="kJudul"></h3><button class="btn btn-accent" id="kMaju" aria-label="Bulan berikutnya"><i class="fa-solid fa-chevron-right"></i></button></div>
       <div class="kal" id="kGrid"></div>
-      <p class="redup">Ketuk tanggal untuk menambah kegiatan. Kegiatan tersimpan di perangkat ini.</p>
+      <p class="redup">Ketuk tanggal untuk menambah kegiatan. Kegiatan tersimpan di spreadsheet.</p>
     </div>
     <div class="grid-container">
       <form class="card" id="fAgenda"><h3>Tambah kegiatan</h3><input type="date" id="aTgl" class="form-control" required><select id="aJenis" class="form-control"><option>Kegiatan</option><option>Libur</option><option>Ujian</option><option>Rapat</option></select><input id="aJudul" class="form-control" placeholder="Nama kegiatan" required><button class="btn btn-accent">Simpan kegiatan</button></form>
@@ -1865,6 +1865,7 @@ async function muat() {
     const j = await api('data');
     if (!j.sukses) return Swal.fire('Gagal', j.pesan, 'error');
     santri = j.santri; rekap = j.rekap.reverse();
+    window.dataTambahan = j; window.terapkanTambahan?.();
   } catch {
     rekap = JSON.parse(localStorage.getItem('cadangan') || '[]');
     galat();
@@ -2133,14 +2134,16 @@ if (token && user) masuk();
   $('kMundur').onclick = () => geser(-1);
   $('kMaju').onclick = () => geser(1);
   $('kGrid').onclick = e => { const b = e.target.closest('[data-tgl]'); if (b) { $('aTgl').value = b.dataset.tgl; $('aJudul').focus(); } };
-  $('aDaftar').onclick = e => { const b = e.target.closest('[data-hapus]'); if (b) { simpan(ambil().filter(a => String(a.id) !== b.dataset.hapus)); kalender(); } };
-  $('fAgenda').onsubmit = e => {
+  $('aDaftar').onclick = e => { const b = e.target.closest('[data-hapus]'); if (b) window.kirimTambahan('agenda_hapus', { id: b.dataset.hapus }); };
+  $('fAgenda').onsubmit = async e => {
     e.preventDefault();
-    simpan([...ambil(), { id: Date.now(), tgl: $('aTgl').value, jenis: $('aJenis').value, judul: $('aJudul').value.trim() }]);
-    [th, bl] = $('aTgl').value.split('-').map(Number); bl--;
-    $('aJudul').value = ''; kalender();
+    const item = { id: window.agendaDiedit || String(Date.now()), tgl: $('aTgl').value, jenis: $('aJenis').value, judul: $('aJudul').value.trim() };
+    [th, bl] = item.tgl.split('-').map(Number); bl--;
+    if (!await window.kirimTambahan('agenda_simpan', { item })) return;
+    window.agendaDiedit = null; $('aJudul').value = '';
     Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Kegiatan tersimpan', timer: 1800, showConfirmButton: false });
   };
+  window.gambarKalender = kalender;
   kalender();
 
   function peringkat() {
@@ -2610,7 +2613,6 @@ api = async (aksi, data) => {
   document.querySelectorAll('[data-h="akun"]').forEach(b => b.addEventListener('click', muatAkun));
 
   // Kalender: edit kegiatan
-  let diedit = null;
   const bacaAgenda = () => { try { return JSON.parse(localStorage.getItem('agenda')) || []; } catch { return []; } };
   const pasang = () => $('aDaftar').querySelectorAll('[data-hapus]').forEach(h => {
     if (h.previousElementSibling?.dataset.ubah) return;
@@ -2622,15 +2624,9 @@ api = async (aksi, data) => {
     const b = e.target.closest('[data-ubah]');
     if (!b) return;
     const a = bacaAgenda().find(x => String(x.id) === b.dataset.ubah);
-    diedit = b.dataset.ubah;
+    window.agendaDiedit = b.dataset.ubah;
     $('aTgl').value = a.tgl; $('aJenis').value = a.jenis; $('aJudul').value = a.judul; $('aJudul').focus();
   });
-  const simpanAgenda = $('fAgenda').onsubmit;
-  $('fAgenda').onsubmit = e => {
-    if (diedit) localStorage.setItem('agenda', JSON.stringify(bacaAgenda().filter(a => String(a.id) !== diedit)));
-    diedit = null;
-    simpanAgenda(e);
-  };
   if (santri.length) render();
 })();
 </script>
@@ -3185,15 +3181,58 @@ body.sisi-ringkas #bTema span{display:none}
   // Catatan mini
   document.querySelector('#beranda .pintas').insertAdjacentHTML('afterend', `<div class="card"><h3><i class="fa-solid fa-note-sticky"></i> Catatan mini</h3>
     <form id="fCatat"><input class="form-control" id="iCatat" placeholder="Tulis catatan…" maxlength="200" aria-label="Catatan baru" required><button class="btn btn-accent">Tambah</button></form>
-    <div id="dCatat"></div><small class="redup">Tersimpan di perangkat ini.</small></div>`);
+    <div id="dCatat"></div><small class="redup">Tersimpan di spreadsheet, terlihat oleh semua petugas.</small></div>`);
   let daftar = []; try { daftar = JSON.parse(ambil('catatanMini', '[]')) || []; } catch {}
   function gambar() {
     $('dCatat').innerHTML = daftar.map((c, i) => `<label><input type="checkbox" data-i="${i}" ${c.selesai ? 'checked' : ''}><span>${esc(c.teks)}</span><button type="button" class="btn pucat" data-buangcatat="${i}" aria-label="Hapus catatan"><i class="fa-solid fa-trash"></i></button></label>`).join('') || '<p class="redup">Belum ada catatan.</p>';
   }
-  const simpan = () => { taruh('catatanMini', JSON.stringify(daftar)); gambar(); };
-  $('fCatat').onsubmit = e => { e.preventDefault(); const t = $('iCatat').value.trim(); if (!t) return; daftar.unshift({ teks: t }); $('iCatat').value = ''; simpan(); };
-  $('dCatat').onchange = e => { daftar[e.target.dataset.i].selesai = e.target.checked; simpan(); };
-  $('dCatat').onclick = e => { const b = e.target.closest('[data-buangcatat]'); if (b) { e.preventDefault(); daftar.splice(b.dataset.buangcatat, 1); simpan(); } };
+  $('fCatat').onsubmit = async e => {
+    e.preventDefault();
+    const teks = $('iCatat').value.trim();
+    if (teks && await window.kirimTambahan('catatan_simpan', { item: { id: String(Date.now()), teks, selesai: false } })) $('iCatat').value = '';
+  };
+  $('dCatat').onchange = async e => {
+    const c = daftar[e.target.dataset.i];
+    if (!await window.kirimTambahan('catatan_simpan', { item: { ...c, selesai: e.target.checked } })) gambar();
+  };
+  $('dCatat').onclick = e => {
+    const b = e.target.closest('[data-buangcatat]');
+    if (b) { e.preventDefault(); window.kirimTambahan('catatan_hapus', { id: daftar[b.dataset.buangcatat].id }); }
+  };
+
+  const PENGATURAN = ['jamTelat', 'jamPulang', 'lKepala', 'lPetugas'];
+  function pasang(j) {
+    if (j.agenda) { taruh('agenda', JSON.stringify(j.agenda)); window.gambarKalender?.(); }
+    if (j.catatan) { daftar = j.catatan; taruh('catatanMini', JSON.stringify(daftar)); gambar(); }
+    if (j.pengaturan) for (const k of PENGATURAN) {
+      if (j.pengaturan[k] !== undefined) { $(k).value = j.pengaturan[k]; taruh(k, j.pengaturan[k]); }
+      $(k).disabled = user?.role !== 'Admin';
+    }
+  }
+  window.kirimTambahan = async (aksi, data) => {
+    try {
+      const j = await api(aksi, data);
+      if (!j.sukses) { Swal.fire('Gagal', j.pesan === 'Aksi tidak dikenal' ? 'Perbarui kode Apps Script lalu deploy versi baru.' : j.pesan, 'error'); return false; }
+      pasang(j); return true;
+    } catch { galat(); return false; }
+  };
+  for (const k of PENGATURAN) $(k).onchange = () => window.kirimTambahan('pengaturan_simpan', { kunci: k, nilai: $(k).value.trim() });
+  window.terapkanTambahan = async () => {
+    const j = window.dataTambahan;
+    if (!j?.agenda) return; // Apps Script belum diperbarui: data perangkat dibiarkan
+    if (!ambil('sudahPindah', '')) {
+      let agenda = []; try { agenda = JSON.parse(ambil('agenda', '[]')) || []; } catch {}
+      daftar.forEach((c, i) => c.id ||= String(Date.now() + i));
+      taruh('catatanMini', JSON.stringify(daftar));
+      if (agenda.length || daftar.length) {
+        if (await window.kirimTambahan('pindah_lokal', { agenda, catatan: daftar })) taruh('sudahPindah', '1');
+        return;
+      }
+      taruh('sudahPindah', '1');
+    }
+    pasang(j);
+  };
+  window.terapkanTambahan();
   gambar();
 })();
 </script>
