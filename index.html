@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SiAbsen AI — MA Al Ikhlas Berbah</title>
+<title>SiAbsen Ku — MA Al Ikhlas Berbah</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fredoka:wght@500;600;700&family=Comfortaa:wght@500;700&family=Pacifico&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
@@ -1456,9 +1456,38 @@ body .absen-sekarang{background:linear-gradient(120deg,#047857,#1d4ed8)!importan
 #login .btn i{color:#fff!important}
 #login .form-control{border-color:#d1d5db!important}
 body[data-theme="default"] #beranda .dashboard-hero-banner,body[data-theme="default"] .absen-sekarang{background:linear-gradient(120deg,#0f172a,#1b3b6f,#1d4ed8)!important}
+body[data-theme="laut"] #beranda .dashboard-hero-banner,body[data-theme="laut"] .absen-sekarang{background:linear-gradient(120deg,#023e8a,#005f8f,#0e7490)!important}
+/* ===== Tema Biru dan Hijau: latar berwarna, bukan putih ===== */
+body[data-theme="default"]{--bg-color:#bcd6f2;--card-bg:#d9e9fb;--text-color:#13233f;--text-muted:#34486b;--bg-gradient:linear-gradient(-45deg,#bcd6f2,#bcd6f2)}
+body[data-theme="emerald"]{--bg-color:#b9e0cb;--card-bg:#d8f1e3;--text-color:#0b3326;--text-muted:#2c5445;--bg-gradient:linear-gradient(-45deg,#b9e0cb,#b9e0cb)}
+
+/* ===== Beranda sedikit lebih kecil ===== */
+#beranda .dashboard-hero-banner{padding:16px 20px;margin-bottom:14px;border-radius:20px 80px 20px 20px}
+#beranda .dashboard-hero-banner h2{font-size:1.5rem}
+#beranda .hero-banner-content p{font-size:.78rem}
+#beranda .hero-banner-graphic{font-size:3rem}
+#beranda .card{padding:14px;margin-bottom:12px}
+#beranda .grid-container{gap:12px;margin-bottom:12px}
+#beranda .grid-container .card{margin:0}
+#beranda h3{font-size:1rem}
+#beranda .angka{font-size:1.6rem}
+#beranda .cincin{width:140px;height:140px}
+#beranda .cincin div{width:122px;height:122px;font-size:1.35rem}
+#beranda #salam{font-size:1.2rem;margin-bottom:6px}
+#beranda .ubin{margin-bottom:8px}
+#beranda .u-jam b{font-size:1.5rem}
+#beranda .u-tgl b{font-size:.85rem}
+#beranda .panel-waktu{max-width:380px}
+body #beranda .absen-sekarang{padding:15px;margin-bottom:14px;gap:14px}
+#beranda .absen-sekarang i{font-size:1.8rem}
+#beranda .absen-sekarang b{font-size:1.2rem}
+#beranda .pintas{gap:10px;margin-bottom:12px}
+#beranda .pintas button{padding:9px 6px;font-size:.82rem}
+#beranda .pintas i{width:36px;height:36px;font-size:1rem;margin-bottom:4px}
+#beranda canvas{max-height:220px}
 </style>
 </head>
-<body data-theme="default">
+<body data-theme="laut">
 <div class="custom-cursor-dot" id="cursor-dot"></div><div class="custom-cursor-ring" id="cursor-ring"></div>
 <ul class="app-bg-bubbles"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul>
 <canvas id="langit"></canvas>
@@ -1474,7 +1503,7 @@ body[data-theme="default"] #beranda .dashboard-hero-banner,body[data-theme="defa
     <div class="login-isi">
     <div class="login-header">
       <i class="fa-solid fa-mosque login-logo animated-bell-icon"></i>
-      <h2>SiAbsen AI</h2>
+      <h2>SiAbsen Ku</h2>
       <p>Masuk untuk mencatat kehadiran santri</p>
       <div class="login-quote-box"><span id="kutipLogin"></span></div>
     </div>
@@ -1498,11 +1527,11 @@ body[data-theme="default"] #beranda .dashboard-hero-banner,body[data-theme="defa
 <nav class="mobile-nav"><a class="mobile-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a><a class="mobile-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a><a class="mobile-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Manual</span></a><a class="mobile-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Santri</span></a><a class="mobile-link" data-h="daftarkelas"><i class="fa-solid fa-chalkboard-user"></i><span>Kelas</span></a><a class="mobile-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap</span></a><a class="mobile-link" data-h="kalender"><i class="fa-solid fa-calendar-days"></i><span>Kalender</span></a><a class="mobile-link" data-h="laporan"><i class="fa-solid fa-file-signature"></i><span>Laporan</span></a><a class="mobile-link" data-h="akun"><i class="fa-solid fa-users-gear"></i><span>Akun</span></a><a class="mobile-link" data-h="sekolah"><i class="fa-solid fa-mosque"></i><span>Tentang MA</span></a><a class="mobile-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></nav>
 <main class="main-content">
   <header class="top-header">
-    <div class="header-title"><h1 class="animated-dashboard-title" id="judul">Beranda</h1><p>SiAbsen AI MA Al Ikhlas Berbah</p></div>
+    <div class="header-title"><h1 class="animated-dashboard-title" id="judul">Beranda</h1><p>SiAbsen Ku MA Al Ikhlas Berbah</p></div>
     <div class="header-controls baris">
       <div class="alat-hp"><b id="jam"></b>
       <div class="baris" aria-label="Ukuran tampilan"><button class="btn pucat" id="zKecil" aria-label="Perkecil">A-</button><button class="btn pucat" id="zNormal">100%</button><button class="btn pucat" id="zBesar" aria-label="Perbesar">A+</button></div>
-      <select id="tema" class="form-control" aria-label="Tema" style="width:auto;margin:0"><option value="default">Biru</option><option value="dark">Gelap</option><option value="emerald">Hijau</option><option value="cyberpunk">Cyberpunk</option><option value="senja">Senja</option><option value="laut">Laut</option><option value="sakura">Sakura</option><option value="hutan">Hutan</option><option value="nila">Nila</option></select></div>
+      <select id="tema" class="form-control" aria-label="Tema" style="width:auto;margin:0"><option value="laut">Laut</option><option value="default">Biru</option><option value="dark">Gelap</option><option value="emerald">Hijau</option><option value="cyberpunk">Cyberpunk</option><option value="senja">Senja</option><option value="sakura">Sakura</option><option value="hutan">Hutan</option><option value="nila">Nila</option></select></div>
       <div class="turun" id="lonceng"><button class="btn pucat" id="bLonceng" aria-label="Notifikasi"><i class="fa-solid fa-bell"></i> <span class="lencana" id="jmlNotif" hidden></span></button><ul id="dNotif"><li class="redup" style="padding:10px">Belum ada notifikasi.</li></ul></div>
       <div class="turun" id="turun"><button class="btn btn-accent" id="bTurun" aria-expanded="false"><i class="fa-solid fa-user"></i> Menu <i class="fa-solid fa-chevron-down"></i></button>
         <ul><li><button id="sinkron"><i class="fa-solid fa-rotate"></i> Sinkronkan data</button></li><li><button onclick="document.querySelector('.nav-link[data-h=rekap]').click()"><i class="fa-solid fa-table"></i> Buka rekap</button></li><li><button onclick="$('keluar').click()"><i class="fa-solid fa-power-off"></i> Keluar</button></li></ul></div>
@@ -1513,7 +1542,7 @@ body[data-theme="default"] #beranda .dashboard-hero-banner,body[data-theme="defa
     <div class="dashboard-hero-banner">
       <div class="hero-banner-content">
         <h2><i class="fa-solid fa-mosque"></i> Pusat Absensi Santri</h2>
-        <p>Selamat datang di SiAbsen AI. Pantau kedatangan, keterlambatan, dan kepulangan santri MA Al Ikhlas Berbah, lalu kabarkan kepada orang tua.</p>
+        <p>Selamat datang di SiAbsen Ku. Pantau kedatangan, keterlambatan, dan kepulangan santri MA Al Ikhlas Berbah, lalu kabarkan kepada orang tua.</p>
       </div>
       <i class="fa-solid fa-graduation-cap hero-banner-graphic"></i>
     </div>
@@ -1694,10 +1723,10 @@ body[data-theme="default"] #beranda .dashboard-hero-banner,body[data-theme="defa
     <div class="card profil-card">
       <div class="profil-header">
         <i class="fa-solid fa-face-smile profil-icon"></i>
-        <h2>SiAbsen AI 3.0</h2>
+        <h2>SiAbsen Ku 3.0</h2>
         <p class="tagline">Panduan penggunaan aplikasi</p>
       </div>
-      <p class="profil-text">SiAbsen AI mengenali wajah langsung di browser, menyimpan data ke Google Sheets, dan membantu madrasah mengabari orang tua.</p>
+      <p class="profil-text">SiAbsen Ku mengenali wajah langsung di browser, menyimpan data ke Google Sheets, dan membantu madrasah mengabari orang tua.</p>
       <div class="vimi-box">
         <h4><i class="fa-solid fa-right-to-bracket"></i> Masuk</h4>
         <ul>
@@ -1959,9 +1988,9 @@ document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => {
 
 $('sinkron').onclick = muat;
 $('keluar').onclick = () => { sessionStorage.clear(); localStorage.removeItem('cadangan'); location.reload(); };
-function pasangTema(t) { document.body.dataset.theme = t; $('tema').value = t; localStorage.setItem('tema3', t); }
+function pasangTema(t) { document.body.dataset.theme = t; $('tema').value = t; localStorage.setItem('tema5', t); }
 $('tema').onchange = e => { pasangTema(e.target.value); gambarGrafik(); };
-pasangTema(localStorage.getItem('tema3') || 'default');
+pasangTema(localStorage.getItem('tema5') || 'laut');
 setInterval(() => $('jam').textContent = jamKini() + ' WIB', 1000);
 
 const c = $('langit'), g = c.getContext('2d');
