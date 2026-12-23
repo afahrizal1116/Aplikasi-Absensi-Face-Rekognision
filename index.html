@@ -1321,10 +1321,10 @@ body,[data-latar="aurora"],[data-latar="kotak"],#beranda .dashboard-hero-banner{
 <div id="app" class="app-wrapper" style="display:none">
 <aside class="sidebar" id="menu">
   <div class="sidebar-header"><i class="fa-solid fa-mosque animated-bell-icon"></i><h3>MA Al Ikhlas</h3><p id="siapa"></p></div>
-  <ul class="nav-menu"><li class="nav-item"><a class="nav-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a></li><li class="nav-item"><a class="nav-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a></li><li class="nav-item"><a class="nav-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Manual</span></a></li><li class="nav-item"><a class="nav-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Santri</span></a></li><li class="nav-item"><a class="nav-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap</span></a></li><li class="nav-item"><a class="nav-link" data-h="kalender"><i class="fa-solid fa-calendar-days"></i><span>Kalender</span></a></li><li class="nav-item"><a class="nav-link" data-h="laporan"><i class="fa-solid fa-file-signature"></i><span>Laporan &amp; Kartu</span></a></li><li class="nav-item"><a class="nav-link" data-h="sekolah"><i class="fa-solid fa-mosque"></i><span>Tentang MA</span></a></li><li class="nav-item"><a class="nav-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></li></ul>
+  <ul class="nav-menu"><li class="nav-item"><a class="nav-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a></li><li class="nav-item"><a class="nav-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a></li><li class="nav-item"><a class="nav-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Manual</span></a></li><li class="nav-item"><a class="nav-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Santri</span></a></li><li class="nav-item"><a class="nav-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap</span></a></li><li class="nav-item"><a class="nav-link" data-h="kalender"><i class="fa-solid fa-calendar-days"></i><span>Kalender</span></a></li><li class="nav-item"><a class="nav-link" data-h="laporan"><i class="fa-solid fa-file-signature"></i><span>Laporan &amp; Kartu</span></a></li><li class="nav-item"><a class="nav-link" data-h="akun"><i class="fa-solid fa-users-gear"></i><span>Akun petugas</span></a></li><li class="nav-item"><a class="nav-link" data-h="sekolah"><i class="fa-solid fa-mosque"></i><span>Tentang MA</span></a></li><li class="nav-item"><a class="nav-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></li></ul>
   <div class="sidebar-footer"><button class="btn-logout" id="keluar"><i class="fa-solid fa-power-off"></i> Keluar</button></div>
 </aside>
-<nav class="mobile-nav"><a class="mobile-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a><a class="mobile-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a><a class="mobile-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Manual</span></a><a class="mobile-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Santri</span></a><a class="mobile-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap</span></a><a class="mobile-link" data-h="kalender"><i class="fa-solid fa-calendar-days"></i><span>Kalender</span></a><a class="mobile-link" data-h="laporan"><i class="fa-solid fa-file-signature"></i><span>Laporan</span></a><a class="mobile-link" data-h="sekolah"><i class="fa-solid fa-mosque"></i><span>Tentang MA</span></a><a class="mobile-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></nav>
+<nav class="mobile-nav"><a class="mobile-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a><a class="mobile-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a><a class="mobile-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Manual</span></a><a class="mobile-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Santri</span></a><a class="mobile-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap</span></a><a class="mobile-link" data-h="kalender"><i class="fa-solid fa-calendar-days"></i><span>Kalender</span></a><a class="mobile-link" data-h="laporan"><i class="fa-solid fa-file-signature"></i><span>Laporan</span></a><a class="mobile-link" data-h="akun"><i class="fa-solid fa-users-gear"></i><span>Akun</span></a><a class="mobile-link" data-h="sekolah"><i class="fa-solid fa-mosque"></i><span>Tentang MA</span></a><a class="mobile-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></nav>
 <main class="main-content">
   <header class="top-header">
     <div class="header-title"><h1 class="animated-dashboard-title" id="judul">Beranda</h1><p>SiAbsen AI MA Al Ikhlas Berbah</p></div>
@@ -1422,6 +1422,7 @@ body,[data-latar="aurora"],[data-latar="kotak"],#beranda .dashboard-hero-banner{
   <section id="santri" class="page-section">
     <div class="card">
       <h3>Tambah santri atau rekam wajah</h3>
+      <button type="button" class="btn btn-accent" id="tambahSantri" style="margin-bottom:10px"><i class="fa-solid fa-plus"></i> Tambah santri baru</button>
       <video id="vDaftar" autoplay muted playsinline></video>
       <div class="grid-container"><input class="form-control" id="nis" placeholder="NIS"><input class="form-control" id="nama" placeholder="Nama lengkap"><input class="form-control" id="kelas" placeholder="Kelas"><input class="form-control" id="wa" placeholder="WA orang tua (62…)"></div>
       <div class="baris"><button class="btn btn-accent" id="bRekam">Rekam wajah dan simpan</button><button class="pucat btn" id="bSimpan">Simpan tanpa wajah</button></div>
@@ -1437,11 +1438,12 @@ body,[data-latar="aurora"],[data-latar="kotak"],#beranda .dashboard-hero-banner{
         <button class="btn btn-accent" id="pdf"><i class="fa-solid fa-file-pdf"></i> PDF</button>
         <button class="btn btn-accent" id="json"><i class="fa-solid fa-code"></i> JSON</button>
         <button class="pucat btn" id="simpanLokal">Simpan cadangan</button>
+        <button type="button" class="btn btn-accent" id="tambahAbsen"><i class="fa-solid fa-plus"></i> Tambah absensi</button>
         <button class="btn btn-accent" id="kirimSemua"><i class="fa-solid fa-paper-plane"></i> Kirim semua hari ini</button>
         <button class="btn btn-accent" id="waLanjut"><i class="fa-brands fa-whatsapp"></i> Kirim WA berikutnya</button>
       </div>
     </div>
-    <div class="card tabel"><table><thead><tr><th>Tanggal</th><th>Waktu</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Keterangan</th><th>WA</th></tr></thead><tbody id="tRekap"></tbody></table></div>
+    <div class="card tabel"><table><thead><tr><th>Tanggal</th><th>Waktu</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Keterangan</th><th>WA</th><th id="thAksiRekap">Aksi</th></tr></thead><tbody id="tRekap"></tbody></table></div>
   </section>
 
   <section id="sekolah" class="page-section">
@@ -1511,7 +1513,7 @@ body,[data-latar="aurora"],[data-latar="kotak"],#beranda .dashboard-hero-banner{
         <ul>
           <li>Buka menu Santri, isi NIS, nama, kelas, dan nomor WhatsApp orang tua.</li>
           <li>Izinkan kamera, hadapkan wajah santri, lalu klik Rekam wajah dan simpan.</li>
-          <li>Untuk mengubah data, klik ikon pensil di daftar.</li>
+          <li>Di daftar, klik ikon pensil untuk mengubah data, atau ikon kamera lalu Rekam wajah dan simpan untuk merekam ulang wajah.</li>
         </ul>
       </div>
       <div class="vimi-box">
@@ -1584,6 +1586,12 @@ body,[data-latar="aurora"],[data-latar="kotak"],#beranda .dashboard-hero-banner{
       <div class="kartu-santri" id="kDaftar"></div>
     </div>
   </section>
+  <section id="akun" class="page-section">
+    <div class="card tabel">
+      <div class="baris" style="justify-content:space-between;margin-bottom:10px"><h3>Akun petugas</h3><button type="button" class="btn btn-accent" id="tambahAkun"><i class="fa-solid fa-plus"></i> Tambah akun</button></div>
+      <table><thead><tr><th>Username</th><th>Nama</th><th>Peran</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tAkun"></tbody></table>
+    </div>
+  </section>
 </main>
 </div>
 <button id="keAtas" aria-label="Kembali ke atas"><i class="fa-solid fa-arrow-up"></i></button>
@@ -1641,7 +1649,7 @@ async function muat() {
 function render() {
   const opsi = santri.map(s => `<option value="${esc(s.nis)}">${esc(s.nis)} - ${esc(s.nama)}</option>`).join('');
   $('mSantri').innerHTML = '<option value="">Pilih santri</option>' + opsi;
-  $('tSantri').innerHTML = santri.map((s, i) => `<tr><td>${esc(s.nis)}</td><td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td><td>${s.polaWajah ? 'Ada' : 'Belum'}</td><td><button onclick="ubah(${i})" aria-label="Ubah"><i class="fa-solid fa-pen"></i></button> <button onclick="hapus(${i})" aria-label="Hapus"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('') || '<tr><td colspan="5">Belum ada santri.</td></tr>';
+  $('tSantri').innerHTML = santri.map((s, i) => `<tr><td>${esc(s.nis)}</td><td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td><td>${s.polaWajah ? 'Ada' : 'Belum'}</td><td><button onclick="rekamUlang(${i})" aria-label="Rekam wajah" title="Rekam wajah"><i class="fa-solid fa-camera"></i></button> <button onclick="ubah(${i})" aria-label="Ubah"><i class="fa-solid fa-pen"></i></button> <button onclick="hapus(${i})" aria-label="Hapus"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('') || '<tr><td colspan="5">Belum ada santri.</td></tr>';
   tabelRekap();
   const jumlah = (list, s) => list.filter(r => r.status === s).length;
   const kini = rekap.filter(r => r.tanggal === hariIni());
@@ -1717,6 +1725,7 @@ async function simpanSantri(pakaiWajah) {
 $('bRekam').onclick = () => simpanSantri(true);
 $('bSimpan').onclick = () => simpanSantri(false);
 window.ubah = i => { for (const k of ['nis', 'nama', 'kelas', 'wa']) $(k).value = santri[i][k]; scrollTo(0, 0); };
+window.rekamUlang = i => { for (const k of ['nis', 'nama', 'kelas', 'wa']) $(k).value = santri[i][k]; nyalakan(); $('vDaftar').scrollIntoView({ behavior: 'smooth' }); };
 window.hapus = async i => {
   const k = await Swal.fire({ title: 'Hapus ' + santri[i].nama + '?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Hapus', cancelButtonText: 'Batal' });
   if (!k.isConfirmed) return;
@@ -1730,7 +1739,7 @@ $('waLanjut').onclick = async () => {
   const k = await Swal.fire({ title: 'Kirim ke orang tua ' + r.nama + '?', showCancelButton: true, confirmButtonText: 'Buka WhatsApp', cancelButtonText: 'Batal', preConfirm: () => { window.open(`https://wa.me/${r.wa}?text=${encodeURIComponent(pesan)}`, '_blank'); } });
   if (!k.isConfirmed) return;
   const s = await Swal.fire({ title: 'Pesan sudah dikirim?', showCancelButton: true, confirmButtonText: 'Sudah', cancelButtonText: 'Belum' });
-  if (s.isConfirmed) { try { await api('tandaiWa', { baris: r.baris }); r.statusWa = 'TERKIRIM'; tabelRekap(); } catch { galat(); } }
+  if (s.isConfirmed) { try { const t = await api('tandaiWa', { lama: { nis: r.nis, tanggal: r.tanggal, status: r.status, waktu: r.waktu } }); if (!t.sukses) return Swal.fire('Gagal', t.pesan, 'error'); r.statusWa = 'TERKIRIM'; tabelRekap(); } catch { galat(); } }
 };
 
 const nama = e => `Absensi_Al_Ikhlas_${hariIni()}.${e}`;
@@ -2270,6 +2279,126 @@ api = async (aksi, data) => {
   gambarGrafik = () => { if ($('beranda').classList.contains('active')) gambar(); };
   document.querySelectorAll('[data-h="beranda"]').forEach(b => b.addEventListener('click', () => gambarGrafik()));
   Chart.defaults.animation = false;
+})();
+</script>
+<script>
+/* ===== Tambah, edit, hapus ===== */
+(() => {
+  MOTIVASI.akun = 'Amanah akses dijaga bersama.';
+  const STATUS = ['Berangkat', 'Terlambat', 'Pulang', 'Izin', 'Sakit', 'Alpha'];
+  const tombol = (aksi, i) => `<button type="button" class="btn pucat" data-edit="${i}" aria-label="Edit"><i class="fa-solid fa-pen"></i></button> <button type="button" class="btn pucat" data-${aksi}="${i}" aria-label="Hapus"><i class="fa-solid fa-trash"></i></button>`;
+  const isian = (id, label, nilai = '', tipe = 'text', tambahan = '') => `<label>${label}<input id="${id}" type="${tipe}" class="form-control" value="${esc(nilai)}" ${tambahan}></label>`;
+  const pilih = (id, label, daftar, nilai) => `<label>${label}<select id="${id}" class="form-control">${daftar.map(([v, t]) => `<option value="${esc(v)}" ${v === nilai ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  const formulir = (judul, html, ambil) => Swal.fire({ title: judul, html: `<div style="text-align:left">${html}</div>`, showCancelButton: true, confirmButtonText: 'Simpan', cancelButtonText: 'Batal', preConfirm: ambil });
+  const yakin = async teks => (await Swal.fire({ title: teks, text: 'Tindakan ini tidak bisa dibatalkan.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Hapus', cancelButtonText: 'Batal' })).isConfirmed;
+  async function kirimData(aksi, data) {
+    try {
+      const j = await api(aksi, data);
+      await Swal.fire(j.sukses ? 'Berhasil' : 'Gagal', j.pesan, j.sukses ? 'success' : 'error');
+      return j;
+    } catch { galat(); return {}; }
+  }
+
+  // Santri
+  async function ubahSantri(s) {
+    const r = await formulir(s ? 'Edit santri' : 'Tambah santri',
+      isian('eNis', 'NIS', s?.nis, 'text', s ? 'readonly' : '') + isian('eNama', 'Nama lengkap', s?.nama) + isian('eKelas', 'Kelas', s?.kelas) + isian('eWa', 'WA orang tua (62…)', s?.wa, 'tel'),
+      () => {
+        const d = { nis: $('eNis').value.trim(), nama: $('eNama').value.trim(), kelas: $('eKelas').value.trim(), wa: $('eWa').value.trim() };
+        if (!d.nis || !d.nama) return Swal.showValidationMessage('NIS dan nama wajib diisi');
+        if (!s && santri.some(x => x.nis === d.nis)) return Swal.showValidationMessage('NIS sudah terdaftar');
+        return d;
+      });
+    if (r.isConfirmed && (await kirimData('simpanSantri', r.value)).sukses) muat();
+  }
+  $('tambahSantri').onclick = () => ubahSantri();
+  window.ubah = i => ubahSantri(santri[i]);
+
+  // Absensi
+  const kunci = r => ({ nis: r.nis, tanggal: r.tanggal, status: r.status, waktu: r.waktu });
+  async function formAbsen(r) {
+    const h = await formulir(r ? 'Edit absensi ' + esc(r.nama) : 'Tambah absensi',
+      (r ? '' : pilih('eSantri', 'Santri', santri.map(s => [s.nis, s.nis + ' - ' + s.nama]))) +
+      pilih('eStatus', 'Status', STATUS.map(x => [x, x]), r?.status) +
+      isian('eTgl', 'Tanggal', r?.tanggal || hariIni(), 'date') + isian('eJam', 'Jam', r?.waktu || jamKini(), 'time', 'step="1"') + isian('eKet', 'Keterangan', r?.keterangan),
+      () => ({ nis: r?.nis || $('eSantri').value, status: $('eStatus').value, tanggal: $('eTgl').value, waktu: $('eJam').value, keterangan: $('eKet').value }));
+    if (!h.isConfirmed) return;
+    const j = await kirimData(r ? 'ubahRekap' : 'absen', r ? { ...h.value, lama: kunci(r) } : { ...h.value, metode: 'Manual' });
+    if (j.sukses) muat();
+  }
+  $('tambahAbsen').onclick = () => formAbsen();
+  const tabelDasar = tabelRekap;
+  tabelRekap = () => {
+    tabelDasar();
+    $('thAksiRekap').hidden = user?.role !== 'Admin';
+    if (user?.role !== 'Admin') return;
+    const data = terfilter();
+    [...$('tRekap').rows].forEach((baris, i) => { if (data[i]) baris.insertCell().innerHTML = tombol('buang', i); });
+  };
+  $('cari').oninput = $('fTgl').onchange = () => tabelRekap();
+  $('tRekap').onclick = async e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const r = terfilter()[b.dataset.edit ?? b.dataset.buang];
+    if (b.dataset.edit !== undefined) return formAbsen(r);
+    if (await yakin(`Hapus absensi ${esc(r.nama)} (${esc(r.status)})?`) && (await kirimData('hapusRekap', { lama: kunci(r) })).sukses) muat();
+  };
+
+  // Akun petugas
+  let akun = [];
+  const gambarAkun = () => { $('tAkun').innerHTML = akun.map((a, i) => `<tr><td>${esc(a.username)}</td><td>${esc(a.nama)}</td><td>${esc(a.role)}</td><td>${esc(a.status)}</td><td>${tombol('buang', i)}</td></tr>`).join(''); };
+  async function muatAkun() {
+    try {
+      const j = await api('daftarAkun');
+      if (j.sukses) { akun = j.akun; gambarAkun(); }
+      else $('tAkun').innerHTML = `<tr><td colspan="5">${esc(j.pesan)}</td></tr>`;
+    } catch { galat(); }
+  }
+  async function formAkun(a) {
+    const h = await formulir(a ? 'Edit akun' : 'Tambah akun',
+      isian('eUser', 'Username', a?.username, 'text', a ? 'readonly' : '') + isian('eNamaAkun', 'Nama', a?.nama) +
+      isian('ePass', a ? 'Password baru (kosongkan jika tetap)' : 'Password', '', 'password', 'autocomplete="new-password"') +
+      pilih('eRole', 'Peran', [['Operator', 'Operator'], ['Admin', 'Admin']], a?.role) + pilih('eAktif', 'Status', [['Aktif', 'Aktif'], ['Nonaktif', 'Nonaktif']], a?.status),
+      () => ({ baru: !a, username: $('eUser').value.trim(), nama: $('eNamaAkun').value.trim(), password: $('ePass').value, role: $('eRole').value, status: $('eAktif').value }));
+    if (!h.isConfirmed) return;
+    const j = await kirimData('simpanAkun', h.value);
+    if (j.akun) { akun = j.akun; gambarAkun(); }
+  }
+  $('tambahAkun').onclick = () => formAkun();
+  $('tAkun').onclick = async e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const a = akun[b.dataset.edit ?? b.dataset.buang];
+    if (b.dataset.edit !== undefined) return formAkun(a);
+    if (!await yakin(`Hapus akun ${esc(a.username)}?`)) return;
+    const j = await kirimData('hapusAkun', { username: a.username });
+    if (j.akun) { akun = j.akun; gambarAkun(); }
+  };
+  document.querySelectorAll('[data-h="akun"]').forEach(b => b.addEventListener('click', muatAkun));
+
+  // Kalender: edit kegiatan
+  let diedit = null;
+  const bacaAgenda = () => { try { return JSON.parse(localStorage.getItem('agenda')) || []; } catch { return []; } };
+  const pasang = () => $('aDaftar').querySelectorAll('[data-hapus]').forEach(h => {
+    if (h.previousElementSibling?.dataset.ubah) return;
+    h.insertAdjacentHTML('beforebegin', `<button type="button" class="btn pucat" data-ubah="${h.dataset.hapus}" aria-label="Edit"><i class="fa-solid fa-pen"></i></button>`);
+  });
+  new MutationObserver(pasang).observe($('aDaftar'), { childList: true });
+  pasang();
+  $('aDaftar').addEventListener('click', e => {
+    const b = e.target.closest('[data-ubah]');
+    if (!b) return;
+    const a = bacaAgenda().find(x => String(x.id) === b.dataset.ubah);
+    diedit = b.dataset.ubah;
+    $('aTgl').value = a.tgl; $('aJenis').value = a.jenis; $('aJudul').value = a.judul; $('aJudul').focus();
+  });
+  const simpanAgenda = $('fAgenda').onsubmit;
+  $('fAgenda').onsubmit = e => {
+    if (diedit) localStorage.setItem('agenda', JSON.stringify(bacaAgenda().filter(a => String(a.id) !== diedit)));
+    diedit = null;
+    simpanAgenda(e);
+  };
+  if (santri.length) render();
 })();
 </script>
 </body>
