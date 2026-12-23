@@ -1226,6 +1226,10 @@ video{width:100%;max-width:480px;display:block;margin:0 auto 12px;border-radius:
 .profil:hover{translate:0 -4px;border-color:var(--secondary-color)}
 .inisial{width:62px;height:62px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--secondary-color),var(--primary-color))}
 .batang{height:8px;border-radius:99px;background:#8883;overflow:hidden;margin-top:8px}.batang i{display:block;height:100%;background:var(--success-color)}
+.swal2-popup{background:var(--bg-color)!important;color:var(--text-color)!important;border-radius:20px!important;border-top:5px solid var(--accent-color);box-shadow:0 20px 60px #0006}
+.swal2-title,.swal2-html-container{color:var(--text-color)!important}.swal2-styled{border-radius:10px!important;font-weight:600!important}.swal2-confirm{background:var(--secondary-color)!important}
+#toast-container{position:fixed;top:18px;right:18px;z-index:100000;display:flex;flex-direction:column;gap:10px;max-width:calc(100% - 36px)}
+.pemberitahuan{background:var(--success-color);color:#fff;padding:12px 20px;border-radius:10px;box-shadow:0 4px 15px #0004;font-weight:600;font-size:.9rem;animation:masukToast .3s}@keyframes masukToast{from{opacity:0;translate:40px 0}}
 </style>
 </head>
 <body data-theme="default">
@@ -1271,16 +1275,39 @@ video{width:100%;max-width:480px;display:block;margin:0 auto 12px;border-radius:
   </header>
   <div class="card spanduk" id="motivasi"></div>
   <section id="beranda" class="page-section active">
+    <div class="dashboard-hero-banner">
+      <div class="hero-banner-content">
+        <h2><i class="fa-solid fa-mosque"></i> Pusat Absensi Santri</h2>
+        <p>Selamat datang di SiAbsen AI. Pantau kedatangan, keterlambatan, dan kepulangan santri MA Al Ikhlas Berbah, lalu kabarkan kepada orang tua.</p>
+      </div>
+      <i class="fa-solid fa-graduation-cap hero-banner-graphic"></i>
+    </div>
     <div class="baris" style="margin-bottom:14px"><a class="btn btn-accent" href="#grafik">Lihat grafik</a><a class="btn btn-accent" href="#rekapBulan">Lihat rekap bulanan</a></div>
     <div class="card jamBesar">
       <div class="cincin" id="cincin"><div id="jamBesar">--:--:--</div></div>
       <div><p class="redup" id="salam"></p><div id="tanggalBesar"></div><p class="redup">Waktu Indonesia Barat</p></div>
     </div>
     <div class="grid-container">
-      <div class="card">Total santri<div class="angka" id="sTotal">0</div></div>
-      <div class="card">Berangkat hari ini<div class="angka" id="sHadir">0</div></div>
-      <div class="card">Terlambat hari ini<div class="angka" id="sTelat">0</div></div>
-      <div class="card">Rata-rata kedatangan<div class="angka" id="sRata">--:--</div></div>
+      <div class="card card-compact">
+        <div class="card-header"><h3>Total santri</h3><i class="fa-solid fa-users icon-sec"></i></div>
+        <div class="angka" id="sTotal">0</div>
+        <p class="redup" style="font-size:.75rem">Terdaftar di spreadsheet</p>
+      </div>
+      <div class="card card-compact">
+        <div class="card-header"><h3>Berangkat hari ini</h3><i class="fa-solid fa-circle-check icon-success"></i></div>
+        <div class="angka" id="sHadir">0</div>
+        <p class="redup" style="font-size:.75rem">Datang tepat waktu</p>
+      </div>
+      <div class="card card-compact">
+        <div class="card-header"><h3>Terlambat hari ini</h3><i class="fa-solid fa-clock icon-acc"></i></div>
+        <div class="angka" id="sTelat">0</div>
+        <p class="redup" style="font-size:.75rem">Perlu pembinaan</p>
+      </div>
+      <div class="card card-compact">
+        <div class="card-header"><h3>Rata-rata kedatangan</h3><i class="fa-solid fa-chart-line icon-sec"></i></div>
+        <div class="angka" id="sRata">--:--</div>
+        <p class="redup" style="font-size:.75rem">Waktu Indonesia Barat</p>
+      </div>
     </div>
     <div class="grid-container" id="grafik">
       <div class="card"><h3>7 hari tercatat terakhir</h3><canvas id="gTren"></canvas></div>
@@ -1340,15 +1367,114 @@ video{width:100%;max-width:480px;display:block;margin:0 auto 12px;border-radius:
   </section>
 
   <section id="sekolah" class="page-section">
-    <div class="card"><h2>MA Al Ikhlas Berbah</h2><p>Madrasah Aliyah berbasis pesantren di Berbah, Sleman, Daerah Istimewa Yogyakarta. Pendidikan agama dan pengetahuan umum berjalan bersama, dengan pemanfaatan teknologi digital.</p></div>
-    <div class="grid-container">
-<div class="card"><h3>Visi</h3><p>Terwujudnya peserta didik yang beriman, bertakwa, berakhlakul karimah, cerdas, terampil, dan berdaya saing.</p></div>
-      <div class="card"><h3>Misi</h3><p>Memadukan kurikulum nasional dan kepesantrenan, menanamkan disiplin ibadah dan adab, mengembangkan teknologi informasi, serta bersinergi dengan orang tua.</p></div>
+    <div class="card profil-card">
+      <div class="profil-header">
+        <i class="fa-solid fa-mosque profil-icon"></i>
+        <h2>MA Al Ikhlas Berbah</h2>
+        <p class="tagline">Berilmu, beradab, dan disiplin</p>
+      </div>
+      <p class="profil-text"><strong>MA Al Ikhlas Berbah</strong> adalah madrasah aliyah berbasis pesantren di Berbah, Sleman, Daerah Istimewa Yogyakarta. Pendidikan agama dan pengetahuan umum berjalan berdampingan, dengan pembiasaan adab dan kedisiplinan dalam keseharian santri.</p>
+      <div class="vimi-box">
+        <h4><i class="fa-solid fa-eye"></i> Visi</h4>
+        <ul>
+          <li>Terwujudnya peserta didik yang beriman, bertakwa, berakhlakul karimah, cerdas, terampil, dan berdaya saing.</li>
+        </ul>
+      </div>
+      <div class="vimi-box">
+        <h4><i class="fa-solid fa-bullseye"></i> Misi</h4>
+        <ul>
+          <li>Memadukan pembelajaran kurikulum nasional dan kepesantrenan.</li>
+          <li>Menanamkan kedisiplinan ibadah, adab, dan tanggung jawab santri.</li>
+          <li>Mengembangkan pemanfaatan teknologi informasi dalam pembelajaran dan administrasi.</li>
+          <li>Membangun kerja sama antara madrasah, pesantren, dan orang tua.</li>
+        </ul>
+      </div>
+      <div class="vimi-box">
+        <h4><i class="fa-solid fa-seedling"></i> Nilai yang dibiasakan</h4>
+        <ul>
+          <li><strong>Disiplin:</strong> hadir tepat waktu dan tertib mengikuti kegiatan.</li>
+          <li><strong>Jujur:</strong> absensi dicatat sesuai keadaan sebenarnya.</li>
+          <li><strong>Hormat:</strong> menjaga adab kepada guru, orang tua, dan sesama.</li>
+          <li><strong>Peduli:</strong> saling mengingatkan dalam kebaikan.</li>
+        </ul>
+      </div>
+      <div class="vimi-box">
+        <h4><i class="fa-solid fa-people-roof"></i> Peran orang tua</h4>
+        <ul>
+          <li>Memastikan nomor WhatsApp yang terdaftar masih aktif.</li>
+          <li>Membaca pemberitahuan kehadiran dan menindaklanjutinya bersama santri.</li>
+          <li>Mengirim kabar izin atau sakit kepada guru piket.</li>
+        </ul>
+      </div>
+      <div class="grid-container">
+        <div class="info-box"><i class="fa-solid fa-map-location-dot"></i><h4>Lokasi</h4><p class="redup">Berbah, Sleman, DI Yogyakarta</p></div>
+        <div class="info-box"><i class="fa-solid fa-school"></i><h4>Jenjang</h4><p class="redup">Madrasah Aliyah</p></div>
+      </div>
     </div>
   </section>
 
   <section id="tentang" class="page-section">
-    <div class="card"><h2>SiAbsen AI 3.0</h2><p>Pengenalan wajah berjalan di browser dengan face-api. Data tersimpan di Google Sheets, bisa diekspor ke Excel, PDF, atau JSON. Pesan WhatsApp dibuka otomatis, lalu Anda menekan tombol kirim.</p></div>
+    <div class="card profil-card">
+      <div class="profil-header">
+        <i class="fa-solid fa-face-smile profil-icon"></i>
+        <h2>SiAbsen AI 3.0</h2>
+        <p class="tagline">Panduan penggunaan aplikasi</p>
+      </div>
+      <p class="profil-text">SiAbsen AI mengenali wajah langsung di browser, menyimpan data ke Google Sheets, dan membantu madrasah mengabari orang tua.</p>
+      <div class="vimi-box">
+        <h4><i class="fa-solid fa-right-to-bracket"></i> Masuk</h4>
+        <ul>
+          <li>Gunakan username dan password dari tab Akun_Admin.</li>
+          <li>Sesi berlaku 6 jam. Setelah itu login ulang.</li>
+        </ul>
+      </div>
+      <div class="vimi-box">
+        <h4><i class="fa-solid fa-id-card"></i> Mendaftarkan santri</h4>
+        <ul>
+          <li>Buka menu Santri, isi NIS, nama, kelas, dan nomor WhatsApp orang tua.</li>
+          <li>Izinkan kamera, hadapkan wajah santri, lalu klik Rekam wajah dan simpan.</li>
+          <li>Untuk mengubah data, klik ikon pensil di daftar.</li>
+        </ul>
+      </div>
+      <div class="vimi-box">
+        <h4><i class="fa-solid fa-camera"></i> Absen dengan wajah</h4>
+        <ul>
+          <li>Buka menu Pindai dan tunggu tulisan Model siap.</li>
+          <li>Pilih Berangkat, Terlambat, atau Pulang.</li>
+          <li>Klik Pindai dan catat, lalu pastikan nama yang muncul benar.</li>
+        </ul>
+      </div>
+      <div class="vimi-box">
+        <h4><i class="fa-solid fa-pen"></i> Input manual</h4>
+        <ul>
+          <li>Pakai untuk izin, sakit, alpha, atau saat kamera bermasalah.</li>
+          <li>Isi tanggal, jam, dan keterangan sebelum menyimpan.</li>
+        </ul>
+      </div>
+      <div class="vimi-box">
+        <h4><i class="fa-solid fa-paper-plane"></i> Mengabari orang tua</h4>
+        <ul>
+          <li>Buka menu Rekap, lalu klik Kirim semua hari ini.</li>
+          <li>Tombol ini memerlukan FONNTE_TOKEN di Apps Script.</li>
+          <li>Tanpa token, pakai Kirim WA berikutnya dan kirim satu per satu.</li>
+        </ul>
+      </div>
+      <div class="vimi-box">
+        <h4><i class="fa-solid fa-file-export"></i> Laporan dan cadangan</h4>
+        <ul>
+          <li>Unduh Excel, PDF, atau JSON dari menu Rekap.</li>
+          <li>Cetak laporan bertanda tangan dari menu Laporan.</li>
+        </ul>
+      </div>
+      <div class="vimi-box">
+        <h4><i class="fa-solid fa-life-ring"></i> Jika ada masalah</h4>
+        <ul>
+          <li>Kamera tidak muncul: buka lewat alamat HTTPS dan izinkan kamera.</li>
+          <li>Data tidak muncul: cek internet, lalu pilih Sinkronkan data di Menu.</li>
+          <li>Wajah tidak dikenali: tambah cahaya atau rekam ulang wajah.</li>
+        </ul>
+      </div>
+    </div>
   </section>
 
   <section id="kalender" class="page-section">
@@ -1783,6 +1909,24 @@ if (token && user) masuk();
   const renderLama = render;
   render = () => { renderLama(); segarkan(); };
   segarkan();
+})();
+</script>
+<div id="toast-container" role="status"></div>
+<script>
+/* Pemberitahuan sukses tampil sebagai toast, sisanya tetap dialog */
+(() => {
+  const dialog = Swal.fire.bind(Swal);
+  Swal.fire = (...a) => {
+    const o = typeof a[0] === 'object' ? a[0] : { title: a[0], text: a[1], icon: a[2] };
+    if (o.icon !== 'success' || o.showCancelButton || o.toast) return dialog(...a);
+    const t = document.createElement('div');
+    t.className = 'pemberitahuan';
+    t.textContent = '✓ ' + [o.title, o.text].filter(Boolean).join(': ');
+    document.getElementById('toast-container').appendChild(t);
+    setTimeout(() => t.remove(), 3500);
+    Swal.close();
+    return Promise.resolve({ isConfirmed: true });
+  };
 })();
 </script>
 </body>
