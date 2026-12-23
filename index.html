@@ -2937,5 +2937,126 @@ body.sisi-ringkas .btn-logout{font-size:0}body.sisi-ringkas .btn-logout i{font-s
   gambarGrafik();
 })();
 </script>
+<style>
+/* ===== Sidebar lebih ramping, tetap di samping (juga di HP) ===== */
+body{--sidebar-width:208px}
+#menu .sidebar-header{padding:12px 8px}#menu .sidebar-header i{font-size:1.6rem}#menu .sidebar-header h3{font-size:1.15rem}#menu #siapa{font-size:.72rem}
+#menu .nav-link{padding:9px 14px;font-size:.8rem}#menu .nav-menu{padding:8px 0;scrollbar-width:none}
+@media(min-width:769px){body.sisi-ringkas{--sidebar-width:62px}}
+@media(max-width:768px){
+body{--sidebar-width:54px}
+#menu.sidebar{display:flex;height:100dvh;transition:width .25s}
+.mobile-nav{display:none!important}
+#app .main-content{margin-left:54px;padding:8px 8px 40px}
+#menu .sidebar-header{padding:8px 2px}
+#menu .sidebar-header h3,#menu #siapa,#menu .nav-link span{display:none}
+#menu .nav-link{justify-content:center;padding:11px 0;border-radius:0}#menu .nav-link i{margin:0;font-size:1.05rem}
+#menu .btn-logout{font-size:0}#menu .btn-logout i{font-size:1rem}
+body.sisi-hp #menu{width:200px;box-shadow:12px 0 40px #0008}
+body.sisi-hp #menu .sidebar-header h3,body.sisi-hp #menu .nav-link span{display:inline}
+body.sisi-hp #menu .nav-link{justify-content:flex-start;padding-left:16px}body.sisi-hp #menu .nav-link i{margin-right:10px}
+#keAtas{bottom:16px}#bGaya{bottom:64px}
+}
+/* ===== Siluet latar ===== */
+#siluet{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;color:var(--judul)}
+#siluet svg{position:absolute;bottom:0;left:0;width:100%;height:36vh;opacity:.17;fill:currentColor}
+#siluet i{position:absolute;font-style:normal;opacity:.35;animation:terbang 28s linear infinite}
+#siluet b{position:absolute;bottom:-10px;width:7px;height:7px;border-radius:50%;background:currentColor;opacity:0;animation:naik 12s linear infinite}
+@keyframes terbang{from{left:-8%;translate:0 0}50%{translate:0 -30px}to{left:108%;translate:0 0}}
+@keyframes naik{20%{opacity:.6}to{translate:30px -90vh;opacity:0}}
+/* ===== Gaya sentuh dan transisi ===== */
+#app .btn,#app .pintas button,#app .tabel button,#app .absen-sekarang,#app .kal button,#app .profil,#keAtas,#bGaya{transition:scale .2s cubic-bezier(.34,1.8,.64,1),translate .25s,box-shadow .25s,filter .2s,opacity .2s,visibility .2s}
+#app .btn:hover,#app .pintas button:hover,#app .tabel button:hover,#app .profil:hover,#keAtas:hover,#bGaya:hover{translate:0 -4px;box-shadow:0 8px 20px color-mix(in srgb,var(--secondary-color) 45%,transparent)!important}
+#app .btn:active,#app .pintas button:active,#app .tabel button:active,#app .absen-sekarang:active,#app .kal button:active,#bGaya:active{scale:.9}
+#app .btn::after{transition:left .6s}
+#app .absen-sekarang{position:relative;overflow:hidden;animation:denyut 2.2s infinite}
+#app .absen-sekarang::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-30%;background:#ffffff40;transform:skewX(-20deg);animation:kilau 3.5s infinite}
+@keyframes denyut{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--secondary-color) 20%,transparent)}}
+@keyframes kilau{60%,100%{left:130%}}
+#app .card{transition:translate .3s,box-shadow .3s,transform .12s,opacity .6s}
+#app .card:hover{translate:0 -4px;box-shadow:0 14px 30px #0004,0 0 0 2px color-mix(in srgb,var(--secondary-color) 55%,transparent)}
+#app .page-section.active>*{animation:masuk .6s cubic-bezier(.34,1.5,.64,1) backwards}
+#app .page-section.active>:nth-child(2){animation-delay:.07s}#app .page-section.active>:nth-child(3){animation-delay:.14s}#app .page-section.active>:nth-child(n+4){animation-delay:.21s}
+@keyframes masuk{from{opacity:0;scale:.93}}
+#app .pintas i{animation:ayun 3s ease-in-out infinite}#app .pintas button:nth-child(even) i{animation-delay:-1.5s}
+@keyframes ayun{50%{translate:0 -5px;rotate:6deg}}
+#app .angka{animation:detakAngka 2.8s infinite}@keyframes detakAngka{8%{scale:1.12}16%{scale:1}}
+#app tbody tr{animation:geser .4s backwards;transition:background-color .2s}#app tbody tr:hover{background:#8882}@keyframes geser{from{opacity:0;translate:-20px 0}}
+#app .form-control{transition:box-shadow .25s,scale .25s}#app .form-control:focus{scale:1.015}
+.cincin-sentuh,.percik{position:fixed;pointer-events:none;z-index:100001;border-radius:50%;translate:-50% -50%}
+.cincin-sentuh{width:16px;height:16px;border:2px solid var(--judul);animation:sebar .6s forwards}@keyframes sebar{to{scale:4.5;opacity:0}}
+.percik{width:7px;height:7px;background:var(--accent-color)}
+/* ===== Jam analog ===== */
+#analog{width:170px;height:170px;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--secondary-color) 55%,transparent));transition:scale .3s}
+#analog:hover{scale:1.08}
+#analog line{stroke:var(--text-color);stroke-linecap:round}
+@media(prefers-reduced-motion:reduce){#siluet i,#siluet b{display:none}}
+</style>
+<script>
+/* ===== Siluet, jam analog, efek sentuh, grafik berputar ===== */
+(() => {
+  const diam = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Siluet masjid, burung, dan cahaya (hanya di dalam aplikasi)
+  $('app').insertAdjacentHTML('afterbegin', `<div id="siluet" aria-hidden="true">
+    <svg viewBox="0 0 800 220" preserveAspectRatio="xMidYMax slice">
+      <path d="M0 220V180Q40 150 80 180V220zM110 220V70l10-35 10 35v150zM180 220V140h60Q225 95 275 80V60h6v20Q332 95 318 140h60v80zM240 220V140h80v80zM430 220V70l10-35 10 35v150zM480 220V160q35-55 70 0v60zM570 220V120l8-28 8 28v100zM610 220V170q50-40 100 0t90 5v45z"/>
+    </svg>
+    ${[12, 20, 8].map((t, i) => `<i style="top:${t}%;animation-delay:-${i * 9}s">︿ ︿</i>`).join('')}
+    ${Array.from({ length: 8 }, (_, i) => `<b style="left:${i * 13 + 5}%;animation-delay:-${i * 1.7}s"></b>`).join('')}
+  </div>`);
+
+  // Jam analog
+  const tanda = Array.from({ length: 12 }, (_, i) => `<line x1="50" y1="7" x2="50" y2="${i % 3 ? 11 : 15}" stroke-width="${i % 3 ? 1 : 2.5}" transform="rotate(${i * 30} 50 50)"/>`).join('');
+  $('cincin').insertAdjacentHTML('beforebegin', `<svg id="analog" viewBox="0 0 100 100" role="img" aria-label="Jam analog">
+    <circle cx="50" cy="50" r="47" fill="var(--card-bg)" stroke="var(--secondary-color)" stroke-width="3"/>${tanda}
+    <line id="jJam" x1="50" y1="54" x2="50" y2="28" stroke-width="4"/><line id="jMenit" x1="50" y1="56" x2="50" y2="17" stroke-width="2.6"/>
+    <line id="jDetik" x1="50" y1="60" x2="50" y2="12" stroke-width="1" style="stroke:var(--accent-color)"/><circle cx="50" cy="50" r="3.5" fill="var(--accent-color)"/></svg>`);
+
+  // Menu samping di HP: tombol panah melebarkan menu
+  const sisi = $('bSisi'), hp = matchMedia('(max-width: 768px)'), asli = sisi.onclick, ikon = sisi.innerHTML;
+  const ikonHp = () => sisi.innerHTML = `<i class="fa-solid fa-angles-${document.body.classList.contains('sisi-hp') ? 'left' : 'right'}"></i>`;
+  sisi.onclick = () => { if (!hp.matches) return asli(); document.body.classList.toggle('sisi-hp'); ikonHp(); };
+  if (hp.matches) ikonHp();
+  hp.onchange = () => { document.body.classList.remove('sisi-hp'); if (hp.matches) ikonHp(); else sisi.innerHTML = ikon; };
+  document.querySelectorAll('#menu .nav-link').forEach(a => a.addEventListener('click', () => { document.body.classList.remove('sisi-hp'); if (hp.matches) ikonHp(); }));
+
+  // Efek sentuh: cincin di mana saja, percikan pada tombol (tidak di halaman login)
+  document.addEventListener('pointerdown', e => {
+    if (diam || e.target.closest('#login')) return;
+    const buat = kelas => {
+      const el = document.createElement('i');
+      el.className = kelas; el.style.left = e.clientX + 'px'; el.style.top = e.clientY + 'px';
+      document.body.appendChild(el); setTimeout(() => el.remove(), 700);
+      return el;
+    };
+    buat('cincin-sentuh');
+    if (!e.target.closest('button,a,.profil')) return;
+    for (let i = 0; i < 8; i++) {
+      const s = i * Math.PI / 4;
+      buat('percik').animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(s) * 44}px,${Math.sin(s) * 44}px) scale(.2)`, opacity: 0 }], { duration: 600, easing: 'ease-out', fill: 'forwards' });
+    }
+  });
+
+  // Jarum jam dan putaran grafik bulat
+  let lalu = 0, sudut = 0, tahan = false;
+  $('gDonat').onpointerenter = $('gDonat').onpointerdown = () => tahan = true;
+  $('gDonat').onpointerleave = $('gDonat').onpointercancel = () => tahan = false;
+  (function jalan(t = 0) {
+    requestAnimationFrame(jalan);
+    if (t - lalu < 40 || document.hidden || !$('beranda').classList.contains('active')) return;
+    lalu = t;
+    const w = new Date(Date.now() + 7 * 3600e3);
+    const d = w.getUTCSeconds() + (diam ? 0 : w.getUTCMilliseconds() / 1000), m = w.getUTCMinutes() + d / 60, j = w.getUTCHours() % 12 + m / 60;
+    for (const [id, a] of [['jJam', j * 30], ['jMenit', m * 6], ['jDetik', d * 6]]) $(id).setAttribute('transform', `rotate(${a} 50 50)`);
+    const donat = grafik[1];
+    if (diam || tahan || scanAktif || !donat?.ctx) return;
+    sudut = (sudut + 1.2) % 360;
+    donat.options.rotation = sudut;
+    donat.options.hoverOffset = 18;
+    donat.update('none');
+  })();
+})();
+</script>
 </body>
 </html>
