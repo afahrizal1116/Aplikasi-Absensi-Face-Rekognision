@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SiAbsen AI — MA Al Ikhlas Berbah</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
@@ -349,7 +349,7 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Nunito', sans-serif;
             transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
         }
 
@@ -1326,6 +1326,50 @@ html{scroll-padding-top:70px}
 @media(max-width:560px){#rekap .card>.baris{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#rekap .card>.baris .btn{width:100%;margin:0;padding-left:8px;padding-right:8px;font-size:.8rem}}
 @media(max-width:360px){.alat-hp #zNormal{display:none}.header-controls #bTurun{font-size:0}#bTurun i{font-size:.9rem}}
 @media(min-width:769px){.alat-hp{display:contents}}
+/* ===== Font ===== */
+body,input,select,textarea,.swal2-popup{font-family:'Nunito',system-ui,sans-serif!important}
+h1,h2,h3,h4,button,.btn,.angka,#jamBesar,.ubin b,#salam,.mobile-link,.nav-link{font-family:'Fredoka','Nunito',system-ui,sans-serif!important;letter-spacing:.2px}
+
+/* ===== Tombol 3D ===== */
+body .btn,body .swal2-styled,body .btn-logout,.pilihan button,.tabel button,.pintas button,.absen-sekarang,#keAtas,#bGaya,.kal button{
+  --warna:var(--secondary-color);--tebal:5px;border-radius:14px;font-weight:600;
+  box-shadow:0 var(--tebal) 0 color-mix(in srgb,var(--warna) 60%,#000),0 calc(var(--tebal) + 5px) 12px #0003,inset 0 2px 0 #fff6!important;
+  translate:0 0;margin-bottom:var(--tebal);transition:translate .1s,box-shadow .1s,filter .2s,transform .2s,opacity .2s,visibility .2s}
+body .btn:not(.pucat),body .swal2-styled,.tabel button{background:linear-gradient(180deg,color-mix(in srgb,var(--warna) 78%,#fff),var(--warna))!important;color:#fff!important;border:0;text-shadow:0 1px 2px #0005;text-decoration:none}
+body .btn-accent,body .swal2-confirm{--warna:var(--accent-color)}
+body .swal2-cancel,body .swal2-deny{--warna:#64748b}
+body .btn.pucat,.pilihan button,.pintas button,.kal button{background:linear-gradient(180deg,var(--card-bg),color-mix(in srgb,var(--secondary-color) 14%,var(--card-bg)))!important;color:var(--text-color);border:1px solid color-mix(in srgb,var(--secondary-color) 45%,transparent)}
+.tabel button{min-width:38px;height:36px;padding:0 10px;cursor:pointer}
+.tabel button[data-edit],.tabel button[aria-label="Ubah"]{--warna:#f59e0b!important;background:linear-gradient(180deg,#fbbf24,#d97706)!important;color:#fff!important}
+.tabel button[data-buang],button[data-hapus].btn,.tabel button[aria-label="Hapus"]{--warna:#ef4444!important;background:linear-gradient(180deg,#f87171,#dc2626)!important;color:#fff!important}
+body .btn:hover,.tabel button:hover,.pintas button:hover,.absen-sekarang:hover,.kal button:hover{filter:brightness(1.08)}
+body .btn:active,body .swal2-styled:active,body .btn-logout:active,.pilihan button:active,.tabel button:active,.pintas button:active,.absen-sekarang:active,#keAtas:active,#bGaya:active,.kal button:active,.pilihan button.dipilih{
+  translate:0 var(--tebal);box-shadow:0 0 0 #0000,0 2px 5px #0003,inset 0 2px 6px #0003!important}
+.pilihan button.dipilih{border:2px solid var(--accent-color)}
+.absen-sekarang{--warna:#2563eb;--tebal:8px;border-radius:24px}
+.pintas button{--tebal:6px;border-radius:20px}
+.pintas button i{box-shadow:0 4px 0 #0003,inset 0 2px 0 #fff6}
+.kal button{--tebal:3px;border-radius:10px}
+.tabel button,body .btn-logout{--tebal:4px}
+.mobile-link{border-radius:12px;padding:3px 0}
+.mobile-link.active{color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--secondary-color) 75%,#fff),var(--secondary-color));box-shadow:0 3px 0 color-mix(in srgb,var(--secondary-color) 60%,#000)}
+
+/* ===== Panel waktu ===== */
+.jamBesar{gap:30px}
+.panel-waktu{flex:1 1 260px;max-width:440px;min-width:0}
+#salam{font-size:1.5rem;font-weight:700;color:var(--secondary-color);margin-bottom:8px}
+.ubin{display:flex;gap:6px;justify-content:center;align-items:stretch;margin-bottom:14px;perspective:500px}
+.ubin>div{flex:1;min-width:0;padding:8px 2px 6px;border-radius:14px;color:#fff;overflow:hidden;background:linear-gradient(180deg,var(--secondary-color),var(--primary-color));box-shadow:0 5px 0 color-mix(in srgb,var(--primary-color) 55%,#000),inset 0 2px 0 #fff5}
+.ubin b{display:block;line-height:1.25;white-space:nowrap}
+.ubin small{display:block;font-size:.65rem;text-transform:uppercase;letter-spacing:1px;opacity:.85}
+.u-jam b{font-size:2rem}.u-jam>i{align-self:center;font-style:normal;font-weight:800;font-size:1.6rem;color:var(--secondary-color);animation:kedip 1s steps(2,start) infinite}
+.u-tgl b{font-size:1rem}
+.u-tgl>div{background:linear-gradient(180deg,color-mix(in srgb,var(--accent-color) 85%,#fff),color-mix(in srgb,var(--accent-color) 85%,#000));box-shadow:0 5px 0 color-mix(in srgb,var(--accent-color) 55%,#000),inset 0 2px 0 #fff5;text-shadow:0 1px 2px #0006}
+.u-tgl>div:nth-child(3){flex:1.5}
+@keyframes kedip{to{opacity:.25}}
+.top-header{background:var(--bg-color)!important}
+body .absen-sekarang{margin-bottom:22px}
+@media(max-width:400px){.u-tgl{flex-wrap:wrap}.u-tgl>div,.u-tgl>div:nth-child(3){flex:1 1 40%}.header-title h1{font-size:1rem}}
 </style>
 </head>
 <body data-theme="default">
@@ -1382,7 +1426,16 @@ html{scroll-padding-top:70px}
     <div class="baris" style="margin-bottom:14px"><a class="btn btn-accent" href="#grafik">Lihat grafik</a><a class="btn btn-accent" href="#rekapBulan">Lihat rekap bulanan</a></div>
     <div class="card jamBesar">
       <div class="cincin" id="cincin"><div id="jamBesar">--:--:--</div></div>
-      <div><p class="redup" id="salam"></p><div id="tanggalBesar"></div><p class="redup">Waktu Indonesia Barat</p></div>
+      <div class="panel-waktu">
+        <p id="salam"></p>
+        <div class="ubin u-jam" aria-hidden="true">
+          <div><b id="wJam">--</b><small>Jam</small></div><i>:</i><div><b id="wMenit">--</b><small>Menit</small></div><i>:</i><div><b id="wDetik">--</b><small>Detik</small></div>
+        </div>
+        <div class="ubin u-tgl">
+          <div><b id="wHari">-</b><small>Hari</small></div><div><b id="wTgl">-</b><small>Tanggal</small></div><div><b id="wBulan">-</b><small>Bulan</small></div><div><b id="wTahun">-</b><small>Tahun</small></div>
+        </div>
+        <p class="redup">Waktu Indonesia Barat</p>
+      </div>
     </div>
     <button type="button" class="absen-sekarang" id="absenSekarang"><i class="fa-solid fa-camera"></i><span><b>Absen Sekarang</b><small>Sekali tekan, santri tinggal bergantian di depan kamera</small></span></button>
     <div class="pintas"><button type="button" data-ke="pindai" style="--w:linear-gradient(135deg,#06b6d4,#2563eb)"><i class="fa-solid fa-camera"></i>Scan wajah</button><button type="button" data-ke="manual" style="--w:linear-gradient(135deg,#f59e0b,#ef4444)"><i class="fa-solid fa-pen-to-square"></i>Input manual</button><button type="button" data-ke="rekap" style="--w:linear-gradient(135deg,#10b981,#047857)"><i class="fa-solid fa-table-list"></i>Rekap</button><button type="button" data-ke="kalender" style="--w:linear-gradient(135deg,#a855f7,#ec4899)"><i class="fa-solid fa-calendar-days"></i>Kalender</button></div>
@@ -1838,7 +1891,14 @@ function detak() {
   const now = new Date(), jam = jamKini();
   $('jamBesar').textContent = jam;
   $('cincin').style.setProperty('--detik', now.getSeconds() * 6 + 'deg');
-  $('tanggalBesar').textContent = now.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const bagian = o => now.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', ...o });
+  const [jj, mm, dd] = jam.split(':');
+  for (const [id, nilai] of [['wJam', jj], ['wMenit', mm], ['wDetik', dd], ['wHari', bagian({ weekday: 'long' })], ['wTgl', bagian({ day: '2-digit' })], ['wBulan', bagian({ month: 'long' })], ['wTahun', bagian({ year: 'numeric' })]]) {
+    const el = $(id);
+    if (el.textContent === nilai) continue;
+    el.textContent = nilai;
+    el.animate([{ opacity: 0, transform: 'translateY(-70%) rotateX(90deg)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+  }
   const h = +jam.slice(0, 2);
   $('salam').textContent = 'Selamat ' + (h < 11 ? 'pagi' : h < 15 ? 'siang' : h < 18 ? 'sore' : 'malam');
 }
