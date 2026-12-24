@@ -2944,15 +2944,28 @@ body.sisi-ringkas .btn-logout{font-size:0}body.sisi-ringkas .btn-logout i{font-s
     $('rStat').innerHTML = [['Total hadir', hadir], ['Tepat waktu', hadir ? Math.round(total('b') / hadir * 100) + '%' : '-'],
       ['Tertinggi', hadir ? `${data[puncak].h} · ${mode === 'hari' ? 'tgl ' : ''}${p[puncak].nama.replace(' (berjalan)', '')}` : '-'],
       [mode === 'hari' ? 'Dibanding kemarin' : 'Dibanding bulan lalu', arah(selisih)]]
-      .map(([t, v]) => `<div><small class="redup">${t}</small><b>${v}</b></div>`).join('');
+      .map(([t, v], n) => `<div class="s${n}"><i class="fa-solid fa-${['users', 'clock', 'trophy', 'arrow-trend-up'][n]}"></i><small>${t}</small><b>${v}</b></div>`).join('');
     $('tStat').innerHTML = data.map((d, i) => `<tr><td>${mode === 'hari' ? 'Tgl ' : ''}${p[i].nama}</td><td>${d.b}</td><td>${d.t}</td><td><b>${d.h}</b></td><td>${i ? arah(d.h - data[i - 1].h) : '-'}</td><td>${d.i}</td><td>${d.s}</td><td>${d.a}</td></tr>`).join('');
 
     chart?.destroy();
-    const garis = (label, k, warna, isi) => ({ label, data: data.map(d => d[k]), borderColor: warna, backgroundColor: warna + '33', fill: isi, borderWidth: isi ? 3 : 2, pointRadius: 4, pointHoverRadius: 7, tension: 0 });
+    const gradasi = (atas, bawah) => c => {
+      const a = c.chart.chartArea;
+      if (!a) return atas;
+      const g = c.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
+      g.addColorStop(0, atas); g.addColorStop(1, bawah);
+      return g;
+    };
+    const biru = gradasi('#38bdf8', '#1d4ed8'), emas = gradasi('#fde047', '#16a34a');
+    const garis = (label, isi, warna) => ({ type: 'line', label, data: isi, borderColor: warna, backgroundColor: warna, borderWidth: 3,
+      tension: .4, cubicInterpolationMode: 'monotone', pointRadius: 5, pointHoverRadius: 8, pointBackgroundColor: '#fff', pointBorderWidth: 3, order: 0 });
     chart = new Chart($('gBulan'), {
-      type: 'line', plugins: [gerak],
-      data: { labels: p.map(x => x.nama), datasets: [garis('Total hadir', 'h', '#2563eb', true), garis('Terlambat', 't', '#f59e0b'), { ...garis('Izin, sakit, alpha', 'i', '#ef4444'), data: data.map(d => d.i + d.s + d.a) }] },
-      options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: sumbu(mode === 'hari' ? 'Tanggal' : 'Bulan', 'Jumlah catatan') }
+      type: 'bar',
+      data: { labels: p.map(x => x.nama), datasets: [
+        { label: 'Total hadir (hijau = tertinggi)', data: data.map(d => d.h), backgroundColor: c => (hadir && c.dataIndex === puncak ? emas : biru)(c), borderRadius: 10, maxBarThickness: 46, order: 1 },
+        garis('Terlambat', data.map(d => d.t), '#f59e0b'),
+        garis('Izin, sakit, alpha', data.map(d => d.i + d.s + d.a), '#ef4444')] },
+      options: { maintainAspectRatio: false, animation: diam ? false : { duration: 900, easing: 'easeOutQuart' }, interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { labels: { usePointStyle: true, padding: 16 } } }, scales: sumbu(mode === 'hari' ? 'Tanggal' : 'Bulan', 'Jumlah catatan') }
     });
   }
 
@@ -4293,5 +4306,27 @@ body.menu-hilang #app .main-content{margin-left:0!important}
   muatProfil();
 })();
 </script>
+<style>
+/* ===== Statistik berwarna dan tombol 3D ===== */
+#rStat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+#app #rStat>div{position:relative;overflow:hidden;padding:12px 14px;border:0;border-radius:16px;color:#fff;background:linear-gradient(135deg,#2563eb,#1e3a8a);box-shadow:0 6px 14px #0003}
+#app #rStat>div.s1{background:linear-gradient(135deg,#059669,#065f46)}
+#app #rStat>div.s2{background:linear-gradient(135deg,#d97706,#92400e)}
+#app #rStat>div.s3{background:linear-gradient(135deg,#7c3aed,#4c1d95)}
+#rStat small,#rStat b{display:block;color:#fff}#rStat b{font-size:1.35rem}
+#rStat i{position:absolute;right:10px;top:50%;translate:0 -50%;font-size:2rem;opacity:.28;color:#fff}
+#statistik table{border-collapse:separate;border-spacing:0 4px}
+#statistik th{background:var(--tombol);color:var(--teks-tombol)}
+#statistik tbody td{background:#8881}
+#statistik tbody tr:hover td{background:#3b82f633}
+body .btn,body .swal2-styled,.tabel button,#sekolah .aksi button{position:relative;overflow:hidden;border-radius:999px!important;font-weight:700;
+box-shadow:inset 0 2px 0 #ffffff55,inset 0 -3px 0 #0000002e,0 5px 12px #0004!important}
+body .btn::after,body .swal2-styled::after,#sekolah .aksi button::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#ffffff66,transparent);transform:skewX(-20deg);transition:left .5s;pointer-events:none}
+body .btn:hover::after,body .swal2-styled:hover::after,#sekolah .aksi button:hover::after{left:130%}
+body .btn:hover,body .swal2-styled:hover,.tabel button:hover,#sekolah .aksi button:hover{translate:0 -2px;filter:brightness(1.12)}
+body .btn:active,body .swal2-styled:active,.tabel button:active,#sekolah .aksi button:active{translate:0 2px;box-shadow:inset 0 3px 6px #0005!important}
+body .btn:focus-visible,.tabel button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){body .btn::after,body .swal2-styled::after{display:none}}
+</style>
 </body>
 </html>
