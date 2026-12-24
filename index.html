@@ -4654,9 +4654,9 @@ html body table:has(#tStat) th,html body table:has(#tStat) td{padding:6px 1px!im
   const kartu = `<div class="card" id="cCepat"><h3>Absensi cepat</h3>
     <div class="isian">
       <label>Kelas<select id="cpKelas" class="form-control"></select></label>
-      <label>Status<select id="cpStatus" class="form-control"><option value="Berangkat">Hadir</option><option>Izin</option><option>Sakit</option><option>Alpha</option><option>Libur</option></select></label>
+      <label>Status<select id="cpStatus" class="form-control"><option value="Berangkat">Kehadiran</option><option>Terlambat</option><option value="Pulang">Kepulangan</option><option>Izin</option><option>Sakit</option><option>Alpha</option><option>Libur</option></select></label>
       <label>Tanggal<input type="date" id="cpTgl" class="form-control"></label>
-      <label id="cpBoksJam">Jam datang<input type="time" id="cpJam" class="form-control" value="07:00"></label>
+      <label id="cpBoksJam"><span id="cpJamLabel">Jam datang</span><input type="time" id="cpJam" class="form-control" value="07:00"></label>
     </div>
     <label>Keterangan<input id="cpKet" class="form-control" placeholder="Contoh: kegiatan madrasah"></label>
     <p id="cpInfo" class="redup"></p>
@@ -4667,9 +4667,13 @@ html body table:has(#tStat) th,html body table:has(#tStat) td{padding:6px 1px!im
 
   // Siswa yang belum punya catatan pada tanggal terpilih
   const sasaran = () => {
-    const sudah = new Set(rekap.filter(r => r.tanggal === el('cpTgl').value).map(r => String(r.nis)));
+    const hari = rekap.filter(r => r.tanggal === el('cpTgl').value);
+    const nis = daftar => new Set(daftar.map(r => String(r.nis)));
+    const sudah = nis(hari), datang = nis(hari.filter(r => r.status === 'Berangkat' || r.status === 'Terlambat')), pulang = nis(hari.filter(r => r.status === 'Pulang'));
     const k = el('cpKelas').value;
-    return santri.filter(s => (!k || String(s.kelas) === k) && !sudah.has(String(s.nis)));
+    // Kepulangan: hanya untuk siswa yang sudah hadir dan belum tercatat pulang
+    const cocok = id => el('cpStatus').value === 'Pulang' ? datang.has(id) && !pulang.has(id) : !sudah.has(id);
+    return santri.filter(s => (!k || String(s.kelas) === k) && cocok(String(s.nis)));
   };
   const segarkan = () => {
     const k = el('cpKelas').value;
@@ -4677,20 +4681,26 @@ html body table:has(#tStat) th,html body table:has(#tStat) td{padding:6px 1px!im
     el('cpKelas').innerHTML = '<option value="">Semua kelas</option>' + daftar.map(x => `<option value="${esc(x)}">Kelas ${esc(x)}</option>`).join('');
     el('cpKelas').value = daftar.includes(k) ? k : '';
     const status = el('cpStatus').value, libur = status === 'Libur';
-    el('cpBoksJam').hidden = status !== 'Berangkat';
+    el('cpBoksJam').hidden = !['Berangkat', 'Terlambat', 'Pulang'].includes(status);
+    el('cpJamLabel').textContent = status === 'Pulang' ? 'Jam pulang' : 'Jam datang';
     if (libur) el('cpTgl').value = hariIni();
     el('cpTgl').disabled = libur;
-    el('cpInfo').textContent = libur ? 'Libur hanya bisa diatur untuk hari ini.' : `${sasaran().length} siswa belum tercatat. Yang sudah tercatat tidak diubah.`;
+    el('cpInfo').textContent = libur ? 'Libur hanya bisa diatur untuk hari ini.' : status === 'Pulang' ? `${sasaran().length} siswa sudah hadir dan belum tercatat pulang.` : `${sasaran().length} siswa belum tercatat. Yang sudah tercatat tidak diubah.`;
   };
-  ['cpKelas', 'cpStatus', 'cpTgl'].forEach(id => el(id).onchange = segarkan);
+  ['cpKelas', 'cpTgl'].forEach(id => el(id).onchange = segarkan);
+  el('cpStatus').onchange = () => {
+    const s = el('cpStatus').value;
+    el('cpJam').value = s === 'Pulang' ? el('jamPulang')?.value || '12:00' : s === 'Terlambat' ? '07:15' : '07:00';
+    segarkan();
+  };
 
   el('cpKirim').onclick = async () => {
     const kelas = el('cpKelas').value, status = el('cpStatus').value, tanggal = el('cpTgl').value;
     const ket = el('cpKet').value.trim(), jam = el('cpJam').value;
     const nama = kelas ? 'Kelas ' + kelas : 'Semua kelas', label = el('cpStatus').selectedOptions[0].text;
     const libur = status === 'Libur', daftar = libur ? [] : sasaran();
-    if (!libur && (!tanggal || (status === 'Berangkat' && !jam))) return Swal.fire('Lengkapi tanggal dan jam');
-    if (!libur && !daftar.length) return Swal.fire('Semua sudah tercatat', 'Tidak ada siswa yang perlu diisi.', 'info');
+    if (!libur && (!tanggal || (['Berangkat', 'Terlambat', 'Pulang'].includes(status) && !jam))) return Swal.fire('Lengkapi tanggal dan jam');
+    if (!libur && !daftar.length) return Swal.fire('Tidak ada siswa yang perlu diisi', status === 'Pulang' ? 'Catat kehadiran dulu, atau semua sudah tercatat pulang.' : 'Semua sudah tercatat.', 'info');
     const y = await Swal.fire({ title: `${label}: ${nama}?`, text: libur ? (ket || 'Tanpa keterangan') : `${daftar.length} siswa, tanggal ${tanggal}`, showCancelButton: true, confirmButtonText: 'Simpan', cancelButtonText: 'Batal' });
     if (!y.isConfirmed) return;
     el('cpKirim').disabled = true;
@@ -4728,5 +4738,14 @@ html body table:has(#tStat) th,html body table:has(#tStat) td{padding:6px 1px!im
   segarkan();
 })();
 </script>
+<style>
+/* ===== Tabel absensi siswa tetap di dalam kartunya ===== */
+html body #rekap .card.tabel{max-height:none!important;height:auto!important}
+html body #rekap .card.tabel:has(#tRekap){max-height:70vh!important;overflow-y:auto!important}
+@media(max-width:900px){
+html body #rekap .card.tabel:has(#tRekap){overflow-x:hidden!important;padding:8px 12px}
+html body #rekap #tRekap td .redup{font-size:.75rem}
+}
+</style>
 </body>
 </html>
