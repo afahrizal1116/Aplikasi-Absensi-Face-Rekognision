@@ -3969,18 +3969,32 @@ body.menu-hilang #app .main-content{margin-left:0!important}
   jam.before(atas);
   catat.id = 'catatMini';
   atas.append(jam, kal, catat);
+  const agenda = () => { try { return JSON.parse(localStorage.getItem('agenda')) || []; } catch { return []; } };
   const gambar = () => {
-    const [th, bl, hr] = hariIni().split('-').map(Number);
-    const awal = new Date(th, bl - 1, 1).getDay(), jumlah = new Date(th, bl, 0).getDate();
-    const libur = (window.dataTambahan?.agenda || []).filter(a => a.jenis === 'Libur').map(a => a.tgl);
+    const [th, bl, hr] = hariIni().split('-').map(Number), bulan = hariIni().slice(0, 7);
+    const awal = new Date(th, bl - 1, 1).getDay(), jumlah = new Date(th, bl, 0).getDate(), isiBulan = agenda().filter(a => a.tgl.startsWith(bulan));
     let sel = ['Mg', 'Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb'].map(h => `<b>${h}</b>`).join('') + '<span></span>'.repeat(awal);
     for (let t = 1; t <= jumlah; t++) {
-      const tgl = `${hariIni().slice(0, 7)}-${String(t).padStart(2, '0')}`;
-      const merah = new Date(th, bl - 1, t).getDay() === 5 || libur.includes(tgl);
-      sel += `<span class="${t === hr ? 'kini' : ''} ${merah ? 'merah' : ''}">${t}</span>`;
+      const tgl = `${bulan}-${String(t).padStart(2, '0')}`, isi = isiBulan.filter(a => a.tgl === tgl);
+      const merah = new Date(th, bl - 1, t).getDay() === 5 || isi.some(a => a.jenis === 'Libur');
+      sel += `<button type="button" data-kal="${tgl}" class="${t === hr ? 'kini' : ''} ${merah ? 'merah' : ''} ${isi.length ? 'ada' : ''}" title="${esc(isi.map(a => a.judul).join(', '))}">${t}</button>`;
     }
-    kal.innerHTML = `<h3>${new Date(th, bl - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</h3><div class="kisi">${sel}</div>`;
+    const nanti = isiBulan.filter(a => a.tgl >= hariIni()).sort((a, b) => a.tgl.localeCompare(b.tgl)).slice(0, 3);
+    kal.innerHTML = `<h3>${new Date(th, bl - 1, hr).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h3><div class="kisi">${sel}</div>`
+      + (nanti.map(a => `<p class="acara"><b>${+a.tgl.slice(8)}</b> ${esc(a.judul)}</p>`).join('') || '<p class="acara">Belum ada kegiatan.</p>');
   };
+  kal.onclick = async e => {
+    const tgl = e.target.closest('[data-kal]')?.dataset.kal;
+    if (!tgl) return;
+    const isi = agenda().filter(a => a.tgl === tgl);
+    const h = await Swal.fire({ title: new Date(tgl + 'T00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }),
+      html: isi.map(a => `<p>${esc(a.jenis)}: ${esc(a.judul)}</p>`).join('') || '<p>Belum ada kegiatan.</p>', showCancelButton: true, confirmButtonText: 'Buka kalender', cancelButtonText: 'Tutup' });
+    if (!h.isConfirmed) return;
+    document.querySelector('.nav-link[data-h="kalender"]').click();
+    el('aTgl').value = tgl;
+  };
+  const kalenderAsli = window.gambarKalender;
+  window.gambarKalender = () => { kalenderAsli?.(); gambar(); };
   gambar();
   const kedua = tabelRekap;
   tabelRekap = () => { kedua(); gambar(); };
@@ -4026,36 +4040,115 @@ body.menu-hilang #app .main-content{margin-left:0!important}
 @keyframes alertMasuk{from{opacity:0;transform:translateY(60px) scale(.7) rotate(-3deg)}}
 @keyframes alertKeluar{to{opacity:0;transform:scale(.85)}}
 @keyframes garisJalan{to{background-position:200% 0}}
-#bKamera{position:absolute;top:10px;left:10px;z-index:5;display:flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #fff6;border-radius:99px;background:#000a;color:#fff;font-size:.72rem;font-weight:700;cursor:pointer}
-#bKamera::before{content:"";width:8px;height:8px;border-radius:50%;background:#f43f5e}
-#bKamera[aria-pressed="true"]::before{background:#22c55e;box-shadow:0 0 8px #22c55e}
+.bKamera{position:absolute;top:10px;left:10px;z-index:5;display:flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #fff6;border-radius:99px;background:#000a;color:#fff;font-size:.72rem;font-weight:700;cursor:pointer}
+.bKamera::before{content:"";width:8px;height:8px;border-radius:50%;background:#f43f5e}
+.bKamera[aria-pressed="true"]::before{background:#22c55e;box-shadow:0 0 8px #22c55e}
 @media(prefers-reduced-motion:reduce){.pemberitahuan,.pemberitahuan::before,.swal2-popup,.swal2-icon{animation:none!important}}
 </style>
 <script>
-/* ===== Tombol on/off kamera di halaman Pindai ===== */
+/* ===== Tombol on/off kamera di halaman Pindai dan Santri ===== */
 (() => {
-  const video = $('vPindai'), tombol = document.createElement('button');
-  tombol.type = 'button'; tombol.id = 'bKamera';
-  const segarkanTombol = () => {
-    const hidup = !!video.srcObject;
-    tombol.textContent = hidup ? 'Kamera on' : 'Kamera off';
-    tombol.setAttribute('aria-pressed', hidup);
-    tombol.title = hidup ? 'Matikan kamera' : 'Nyalakan kamera';
-  };
-  $('kotakPindai').appendChild(tombol);
-  video.addEventListener('loadedmetadata', segarkanTombol);
-  video.addEventListener('emptied', segarkanTombol);
-  tombol.onclick = async () => {
+  const videos = [$('vPindai'), $('vDaftar')];
+  const segarkanTombol = () => videos.forEach(v => {
+    const t = v.parentElement.querySelector('.bKamera'), hidup = !!v.srcObject;
+    if (!t) return;
+    t.textContent = hidup ? 'Kamera on' : 'Kamera off';
+    t.setAttribute('aria-pressed', hidup);
+  });
+  const klik = async () => {
     if (!kamera) { await nyalakan(); segarkanTombol(); if (kamera) notif('Kamera dinyalakan'); return; }
     if ($('bOtomatis').textContent.includes('Hentikan')) $('bOtomatis').click();
     kamera.getTracks().forEach(t => t.stop());
     kamera = null;
-    video.srcObject = $('vDaftar').srcObject = null;
+    videos.forEach(v => v.srcObject = null);
     segarkanTombol();
     notif('Kamera dimatikan', 'ingat');
   };
+  for (const v of videos) {
+    const t = Object.assign(document.createElement('button'), { type: 'button', className: 'bKamera', onclick: klik });
+    v.parentElement.appendChild(t);
+    v.addEventListener('loadedmetadata', segarkanTombol);
+    v.addEventListener('emptied', segarkanTombol);
+  }
   segarkanTombol();
 })();
+
+/* ===== Guru piket ringkas di beranda ===== */
+(() => {
+  const kartu = Object.assign(document.createElement('details'), { className: 'card', id: 'piketMini' });
+  kartu.innerHTML = '<summary><i class="fa-solid fa-user-check"></i> Guru piket <span id="pmJml"></span></summary><div id="pmDaftar"></div><form id="pmForm"><input class="form-control" id="pmNama" placeholder="Nama guru dan gelar" maxlength="80" required aria-label="Nama guru baru"><button class="btn btn-accent">Tambah</button></form>';
+  ($('barisJam') || $('beranda').firstElementChild).after(kartu);
+  let guru = [];
+  const muatDaftar = async () => {
+    try {
+      const j = await api('piket_data');
+      if (!j.sukses) return;
+      guru = j.guru;
+      $('pmJml').textContent = '(' + guru.length + ')';
+      $('pmDaftar').innerHTML = guru.map((n, i) => `<div><span>${esc(n)}</span><button type="button" data-ubah="${i}" aria-label="Edit ${esc(n)}">✎</button><button type="button" data-buang="${i}" aria-label="Hapus ${esc(n)}">✕</button></div>`).join('');
+    } catch { $('pmDaftar').textContent = 'Daftar belum bisa dimuat.'; }
+  };
+  const simpan = async (lama, baru) => {
+    try {
+      const j = await api('pengaturan_simpan', { kunci: 'guru', nilai: JSON.stringify({ lama, baru }) });
+      if (j.sukses) await muatDaftar();
+      return j.sukses;
+    } catch { galat(); return false; }
+  };
+  kartu.addEventListener('toggle', () => { if (kartu.open) muatDaftar(); });
+  $('pmForm').onsubmit = async e => { e.preventDefault(); if (await simpan('', $('pmNama').value.trim())) $('pmNama').value = ''; };
+  $('pmDaftar').onclick = async e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const lama = guru[b.dataset.ubah ?? b.dataset.buang];
+    if (b.dataset.ubah !== undefined) {
+      const h = await Swal.fire({ title: 'Edit nama guru', input: 'text', inputValue: lama, showCancelButton: true, confirmButtonText: 'Simpan', cancelButtonText: 'Batal' });
+      if (h.isConfirmed && h.value.trim()) simpan(lama, h.value.trim());
+    } else if ((await Swal.fire({ title: `Hapus ${esc(lama)}?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Hapus', cancelButtonText: 'Batal' })).isConfirmed) simpan(lama, '');
+  };
+})();
 </script>
+<style>
+/* ===== Kalender tertaut, guru piket mini, rapikan HP ===== */
+#kalMini .kisi button{border:0;background:none;color:inherit;font:inherit;padding:2px 0;border-radius:6px;cursor:pointer;position:relative}
+#kalMini .kisi button.merah{color:#f87171}
+#kalMini .kisi button.kini{background:var(--tombol);color:var(--teks-tombol)}
+#kalMini .kisi button.ada::after{content:"";position:absolute;bottom:0;left:calc(50% - 2.5px);width:5px;height:5px;border-radius:50%;background:#f59e0b}
+#kalMini .acara{font-size:.7rem;margin-top:4px}
+#piketMini{padding:8px 12px;font-size:.78rem;margin-bottom:12px}
+#piketMini summary{cursor:pointer;font-weight:700}
+#piketMini #pmDaftar{max-height:150px;overflow:auto;margin:6px 0}
+#piketMini #pmDaftar div{display:flex;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid #8883}
+#piketMini #pmDaftar span{flex:1;min-width:0;overflow-wrap:anywhere}
+#piketMini #pmDaftar button{border:1px solid #8886;background:none;color:inherit;border-radius:6px;width:28px;height:26px;cursor:pointer}
+#piketMini form{display:flex;gap:6px}
+#piketMini form input{flex:1;min-width:0;margin:0;padding:5px 8px;font-size:.78rem}
+#app #piketMini form .btn{flex:none;width:auto;margin:0;padding:5px 10px;font-size:.75rem}
+@media(max-width:600px){
+#app .card{padding:12px}
+#app h2{font-size:1.15rem}#app h3{font-size:.95rem}#app p{font-size:.8rem}
+#app .btn{font-size:.76rem;padding:7px 10px}
+#app .top-header{padding:10px}
+#app .header-controls,#app .alat-hp{flex-wrap:wrap;gap:6px;max-width:100%}
+#app #tema{max-width:96px;font-size:.75rem;padding:5px}
+#app #jam{width:100%;font-size:.75rem}
+#app .dashboard-hero-banner{padding:14px}.hero-banner-graphic{display:none}
+#beranda .grid-container:not(#grafik){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#beranda .card-compact .angka{font-size:1.3rem}
+#beranda .jamBesar{gap:10px}
+#beranda #analog{width:104px;height:104px}
+#beranda .cincin{width:104px;height:104px}
+#beranda .cincin div{width:90px;height:90px;font-size:1rem}
+#beranda .panel-waktu{flex-basis:100%}
+#beranda .ubin b{font-size:1rem}#beranda .ubin>div{padding:5px 2px}#beranda .ubin small{font-size:.55rem;letter-spacing:0}
+#toast-container{top:8px;right:8px;max-width:calc(100% - 16px)}
+#toast-container .pemberitahuan{min-width:0;font-size:.78rem;padding:9px 12px 12px 9px}
+.swal2-popup:not(.swal2-toast){font-size:.85rem!important;width:min(92vw,360px)!important}
+#app .dashboard-hero-banner h2{font-size:1.15rem!important;line-height:1.3}
+#motivasi{font-size:.8rem!important}#motivasi *{font-size:inherit!important}
+#beranda .ubin.u-tgl{flex-wrap:nowrap;gap:4px}#beranda .ubin.u-tgl>div{flex:1 1 0;min-width:0}#beranda .ubin.u-tgl b{font-size:.72rem}
+#app #bGaya,#app #keAtas,#bGaya,#keAtas{width:36px;height:36px;min-width:0;padding:0;font-size:.85rem}
+}
+</style>
 </body>
 </html>
