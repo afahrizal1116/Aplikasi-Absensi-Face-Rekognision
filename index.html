@@ -2277,9 +2277,9 @@ if (token && user) masuk();
     if (o.icon !== 'success' || o.showCancelButton || o.toast) return dialog(...a);
     const t = document.createElement('div');
     t.className = 'pemberitahuan';
-    t.textContent = '✓ ' + [o.title, o.text].filter(Boolean).join(': ');
+    t.textContent = [o.title, o.text].filter(Boolean).join(': ');
     document.getElementById('toast-container').appendChild(t);
-    setTimeout(() => t.remove(), 3500);
+    setTimeout(() => t.remove(), 4000);
     Swal.close();
     return Promise.resolve({ isConfirmed: true });
   };
@@ -2299,7 +2299,7 @@ function notif(pesan, jenis = 'sukses') {
   if (/santri tidak hadir/i.test(pesan)) return;
   const t = document.createElement('div');
   t.className = 'pemberitahuan';
-  if (jenis !== 'sukses') t.style.background = jenis === 'gagal' ? 'var(--danger-color)' : '#d97706';
+  t.dataset.jenis = jenis;
   t.textContent = pesan;
   $('toast-container').appendChild(t);
   setTimeout(() => t.remove(), 4000);
@@ -4005,5 +4005,57 @@ body.menu-hilang #app .main-content{margin-left:0!important}
 #rekap .card>h3{margin-bottom:10px}
 #app:has(#rekap.active) #bGaya,body:has(#rekap.active) #bGaya{display:none}
 </style>
+<style>
+/* ===== Gaya notifikasi, alert, dan tombol kamera ===== */
+#toast-container .pemberitahuan{--c1:#059669;--c2:#10b981;position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;min-width:min(260px,100%);padding:13px 18px 16px 12px;border-radius:16px;border:1px solid #fff4;background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;box-shadow:0 12px 30px #0006;animation:toastMasuk .55s cubic-bezier(.2,1.5,.4,1),toastKeluar .4s ease-in 3.6s forwards}
+#toast-container .pemberitahuan[data-jenis="gagal"]{--c1:#be123c;--c2:#f43f5e}
+#toast-container .pemberitahuan[data-jenis="ingat"]{--c1:#b45309;--c2:#d97706}
+.pemberitahuan::before{content:"✓";flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--c1);font-weight:800;font-size:1.05rem;animation:ikonPop .6s .2s both}
+.pemberitahuan[data-jenis="gagal"]::before{content:"✕"}.pemberitahuan[data-jenis="ingat"]::before{content:"!"}
+.pemberitahuan::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:#fffc;transform-origin:left;animation:waktuHabis 4s linear forwards}
+@keyframes toastMasuk{from{opacity:0;transform:translateX(120%) scale(.8)}}
+@keyframes toastKeluar{to{opacity:0;transform:translateX(120%)}}
+@keyframes ikonPop{from{transform:scale(0) rotate(-180deg)}}
+@keyframes waktuHabis{to{transform:scaleX(0)}}
+.swal2-container.swal2-backdrop-show{backdrop-filter:blur(5px)}
+.swal2-popup:not(.swal2-toast){border-top:0!important;border-radius:26px!important;background-image:linear-gradient(90deg,#10b981,#06b6d4,#8b5cf6,#f59e0b,#10b981)!important;background-size:200% 6px!important;background-repeat:repeat-x!important;animation:garisJalan 3s linear infinite}
+.swal2-popup.swal2-show:not(.swal2-toast){animation:alertMasuk .55s cubic-bezier(.2,1.5,.4,1),garisJalan 3s linear infinite}
+.swal2-popup.swal2-hide:not(.swal2-toast){animation:alertKeluar .2s ease-in forwards}
+.swal2-popup:not(.swal2-toast) .swal2-icon.swal2-icon-show{animation:ikonPop .7s .15s both}
+.swal2-popup.swal2-toast{border-radius:16px!important;box-shadow:0 12px 30px #0006!important}
+@keyframes alertMasuk{from{opacity:0;transform:translateY(60px) scale(.7) rotate(-3deg)}}
+@keyframes alertKeluar{to{opacity:0;transform:scale(.85)}}
+@keyframes garisJalan{to{background-position:200% 0}}
+#bKamera{position:absolute;top:10px;left:10px;z-index:5;display:flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #fff6;border-radius:99px;background:#000a;color:#fff;font-size:.72rem;font-weight:700;cursor:pointer}
+#bKamera::before{content:"";width:8px;height:8px;border-radius:50%;background:#f43f5e}
+#bKamera[aria-pressed="true"]::before{background:#22c55e;box-shadow:0 0 8px #22c55e}
+@media(prefers-reduced-motion:reduce){.pemberitahuan,.pemberitahuan::before,.swal2-popup,.swal2-icon{animation:none!important}}
+</style>
+<script>
+/* ===== Tombol on/off kamera di halaman Pindai ===== */
+(() => {
+  const video = $('vPindai'), tombol = document.createElement('button');
+  tombol.type = 'button'; tombol.id = 'bKamera';
+  const segarkanTombol = () => {
+    const hidup = !!video.srcObject;
+    tombol.textContent = hidup ? 'Kamera on' : 'Kamera off';
+    tombol.setAttribute('aria-pressed', hidup);
+    tombol.title = hidup ? 'Matikan kamera' : 'Nyalakan kamera';
+  };
+  $('kotakPindai').appendChild(tombol);
+  video.addEventListener('loadedmetadata', segarkanTombol);
+  video.addEventListener('emptied', segarkanTombol);
+  tombol.onclick = async () => {
+    if (!kamera) { await nyalakan(); segarkanTombol(); if (kamera) notif('Kamera dinyalakan'); return; }
+    if ($('bOtomatis').textContent.includes('Hentikan')) $('bOtomatis').click();
+    kamera.getTracks().forEach(t => t.stop());
+    kamera = null;
+    video.srcObject = $('vDaftar').srcObject = null;
+    segarkanTombol();
+    notif('Kamera dimatikan', 'ingat');
+  };
+  segarkanTombol();
+})();
+</script>
 </body>
 </html>
