@@ -2483,6 +2483,11 @@ api = async (aksi, data) => {
       catch { Swal.fire('Gagal memuat', 'Cek internet lalu coba lagi.', 'error'); }
     };
   };
+  const PUSTAKA = {
+    excel: ['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'],
+    pdf: ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js']
+  };
+  window.muatPustaka = async jenis => { for (const u of PUSTAKA[jenis]) await skrip(u); };
   tunda('xls', ['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js']);
   tunda('pdf', ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js']);
   const gambar = gambarGrafik;
@@ -3438,7 +3443,8 @@ body.piket [onclick^="ubah("],body.piket [onclick^="hapus("],body.piket [onclick
   const ST = ['Berangkat', 'Terlambat', 'Pulang', 'Izin', 'Sakit', 'Alpha'];
   const admin = () => user?.role === 'Admin';
 
-  el('pdf').onclick = () => {
+  el('pdf').onclick = async () => {
+    try { await muatPustaka('pdf'); } catch { return Swal.fire('Gagal memuat', 'Cek internet lalu coba lagi.', 'error'); }
     const d = new jspdf.jsPDF('landscape'), data = terfilter();
     d.text('Rekap Absensi MA Al Ikhlas Berbah', 8, 11);
     const tinggi = Math.min(10, Math.max(5.4, 178 / (data.length + 1)));
@@ -3449,8 +3455,8 @@ body.piket [onclick^="ubah("],body.piket [onclick^="hapus("],body.piket [onclick
     d.save('Rekap_' + (el('fTgl').value || 'semua') + '.pdf');
   };
 
-  const unduh = (nama, lembar) => {
-    if (!window.XLSX) return galat();
+  const unduh = async (nama, lembar) => {
+    try { await muatPustaka('excel'); } catch { return galat(); }
     const wb = XLSX.utils.book_new();
     for (const [judul, baris] of lembar) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(baris), judul);
     XLSX.writeFile(wb, nama + '_' + hariIni() + '.xlsx');
@@ -3471,6 +3477,7 @@ body.piket [onclick^="ubah("],body.piket [onclick^="hapus("],body.piket [onclick
     const input = Object.assign(document.createElement('input'), { type: 'file', accept: '.xlsx,.xls,.csv' });
     input.onchange = async () => {
       try {
+        await muatPustaka('excel');
         const wb = XLSX.read(await input.files[0].arrayBuffer(), { type: 'array', raw: true });
         const baris = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', raw: false })
           .map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k.toLowerCase().replace(/[^a-z]/g, ''), String(v).trim()])))
@@ -3574,8 +3581,8 @@ body.piket [onclick^="ubah("],body.piket [onclick^="hapus("],body.piket [onclick
   };
   document.addEventListener('fullscreenchange', () => ikon(document.fullscreenElement === kotak));
 
-  const template = (nama, judul, petunjuk) => {
-    if (!window.XLSX) return galat();
+  const template = async (nama, judul, petunjuk) => {
+    try { await muatPustaka('excel'); } catch { return galat(); }
     const data = XLSX.utils.aoa_to_sheet([judul]);
     // 200 baris berformat teks agar angka nol di depan NISN dan WA tidak hilang
     for (let r = 1; r <= 200; r++) judul.forEach((_, c) => data[XLSX.utils.encode_cell({ r, c })] = { t: 's', v: '', z: '@' });
@@ -3630,6 +3637,77 @@ body.menu-hilang #app .main-content{margin-left:0!important}
     tampil();
   };
   tampil();
+})();
+</script>
+<script>
+/* ===== Guru piket: pilih nama dan rekap ===== */
+(() => {
+  const el = id => document.getElementById(id);
+  const tersimpan = () => { try { const x = JSON.parse(sessionStorage.getItem('piket')); return x.tgl === hariIni() ? x.nama : []; } catch { return []; } };
+  const apiAsli = api;
+  api = (aksi, data = {}) => apiAsli(aksi, { petugas: tersimpan().join(' & '), ...data });
+
+  let terbuka = false;
+  const pilihPetugas = async () => {
+    if (terbuka) return;
+    terbuka = true;
+    try {
+      const d = await api('piket_data');
+      if (!d.sukses) return Swal.fire('Daftar guru belum bisa dimuat', esc(d.pesan), 'error');
+      const opsi = awal => `<option value="">${awal}</option>` + d.guru.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+      const h = await Swal.fire({
+        title: 'Siapa yang piket?',
+        html: `<select id="piket1" class="form-control" aria-label="Petugas 1">${opsi('Petugas piket 1')}</select><select id="piket2" class="form-control" aria-label="Petugas 2">${opsi('Petugas piket 2')}</select><p>Kosongkan petugas 2 jika hanya satu orang.</p>`,
+        confirmButtonText: 'Masuk ke beranda', allowOutsideClick: false, allowEscapeKey: false,
+        preConfirm: () => {
+          const a = el('piket1').value, b = el('piket2').value;
+          if (!a) return Swal.showValidationMessage('Pilih nama petugas 1');
+          if (a === b) return Swal.showValidationMessage('Nama petugas tidak boleh sama');
+          return [a, b].filter(Boolean);
+        }
+      });
+      // tertutup oleh notifikasi lain: tampilkan lagi
+      if (!h.isConfirmed) return void setTimeout(cek, 2000);
+      const j = await api('piket_simpan', { nama: h.value });
+      if (!j.sukses) return Swal.fire('Gagal menyimpan', esc(j.pesan), 'error');
+      sessionStorage.setItem('piket', JSON.stringify({ tgl: hariIni(), nama: h.value }));
+      el('lPetugas').value = h.value.join(' & ');
+      muatPiket();
+    } catch { galat(); }
+    finally { terbuka = false; }
+  };
+  const cek = () => { if (token && user && user.role !== 'Admin' && !tersimpan().length) pilihPetugas(); };
+  const masukAsli = masuk;
+  masuk = () => { masukAsli(); cek(); };
+
+  el('rekap').insertAdjacentHTML('beforeend', `<div class="card tabel"><h3>Rekap guru piket</h3>
+    <div class="baris"><input type="month" id="pBulan" class="form-control" style="width:auto;margin:0" aria-label="Bulan piket">
+    <button type="button" class="btn" id="pExcel">Excel piket</button><button type="button" class="btn" id="pGanti">Ganti petugas</button></div>
+    <div id="pIsi"></div></div>`);
+  el('pBulan').value = hariIni().slice(0, 7);
+  let data;
+  const tabel = (judul, baris) => `<table><thead><tr>${judul.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${baris.map(b => `<tr>${b.map(x => `<td>${esc(String(x))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const muatPiket = async () => {
+    try {
+      data = await api('piket_data', { bulan: el('pBulan').value });
+      if (!data.sukses) return el('pIsi').textContent = data.pesan;
+      el('pIsi').innerHTML = tabel(['Nama guru', 'Piket', 'Tidak piket'], data.baris.map(b => [b.nama, b.piket, b.tidak]))
+        + tabel(['Tanggal', 'Petugas'], data.harian.map(h => [h.tanggal, h.petugas.join(' & ') || 'Belum ada petugas']));
+    } catch { el('pIsi').textContent = 'Rekap piket belum bisa dimuat.'; }
+  };
+  el('pBulan').onchange = muatPiket;
+  el('pGanti').onclick = pilihPetugas;
+  el('pExcel').onclick = async () => {
+    if (!data?.sukses) return;
+    try { await muatPustaka('excel'); } catch { return galat(); }
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data.baris.map(b => ({ Nama: b.nama, Piket: b.piket, 'Tidak piket': b.tidak }))), 'Rekap Guru');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data.harian.map(h => ({ Tanggal: h.tanggal, Petugas: h.petugas.join(' & ') }))), 'Harian');
+    XLSX.writeFile(wb, `Rekap_Piket_${data.bulan}.xlsx`);
+  };
+  document.addEventListener('click', e => { if (e.target.closest('[data-h="rekap"]') && token) muatPiket(); });
+  if (tersimpan().length) el('lPetugas').value = tersimpan().join(' & ');
+  cek();
 })();
 </script>
 </body>
