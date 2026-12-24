@@ -3728,31 +3728,41 @@ body.menu-hilang #app .main-content{margin-left:0!important}
   };
 
   el('rekap').insertAdjacentHTML('afterbegin', '<div class="card tabel"><h3>Kehadiran semua kelas hari ini</h3><p id="kStatus"></p><div id="kTabel"></div><div class="baris" id="kAksi"></div></div>');
-  const libur = () => (window.dataTambahan?.agenda || []).find(a => a.tgl === hariIni() && a.jenis === 'Libur');
+  const agendaHari = () => (window.dataTambahan?.agenda || []).filter(a => a.tgl === hariIni());
+  const libur = kelas => agendaHari().find(a => kelas ? a.id === `libur|${a.tgl}|${kelas}` : a.jenis === 'Libur');
+  const daftarKelas = () => [...new Set(santri.map(s => s.kelas))].filter(Boolean).sort();
   const ringkas = () => {
-    const jumat = new Date(hariIni() + 'T00:00:00Z').getUTCDay() === 5, l = libur();
-    el('kStatus').textContent = jumat ? 'Hari Jumat libur, absensi dikosongkan.' : l ? `Libur: ${l.judul}` : '';
+    const jumat = new Date(hariIni() + 'T00:00:00Z').getUTCDay() === 5, semua = libur();
+    el('kStatus').textContent = jumat ? 'Hari Jumat libur, absensi dikosongkan.' : semua ? `Libur semua kelas: ${semua.judul}` : '';
     const kini = rekap.filter(r => r.tanggal === hariIni());
-    const baris = [...new Set(santri.map(s => s.kelas))].sort().map(k => {
+    const baris = daftarKelas().map(k => {
       const siswa = santri.filter(s => s.kelas === k), n = [0, 0, 0, 0, 0];
+      if (libur(k)) return [k, siswa.length, 'Libur', '-', '-', '-', '-'];
       for (const s of siswa) {
         const st = kini.filter(r => r.nis === s.nis).map(r => r.status);
         n[st.some(x => ['Berangkat', 'Terlambat', 'Pulang'].includes(x)) ? 0 : st.includes('Izin') ? 1 : st.includes('Sakit') ? 2 : st.includes('Alpha') ? 3 : 4]++;
       }
       return [k, siswa.length, ...n];
     });
-    el('kTabel').innerHTML = jumat || l ? '' : `<table><thead><tr>${['Kelas', 'Santri', 'Hadir', 'Izin', 'Sakit', 'Alpha', 'Belum'].map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${baris.map(b => `<tr>${b.map(x => `<td>${esc(String(x))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-    el('bLibur').textContent = l ? 'Batalkan libur hari ini' : 'Liburkan hari ini';
+    el('kTabel').innerHTML = jumat || semua ? '' : `<table><thead><tr>${['Kelas', 'Santri', 'Hadir', 'Izin', 'Sakit', 'Alpha', 'Belum'].map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${baris.map(b => `<tr>${b.map(x => `<td>${esc(String(x))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     el('bLibur').hidden = jumat;
   };
-  el('kAksi').append(Object.assign(tombol('Liburkan hari ini', async () => {
-    const batal = !!libur();
-    const k = await Swal.fire(batal ? { title: 'Batalkan libur hari ini?', showCancelButton: true } : { title: 'Liburkan hari ini?', input: 'text', inputPlaceholder: 'Alasan libur', showCancelButton: true });
-    if (!k.isConfirmed) return;
+  el('kAksi').append(Object.assign(tombol('Atur libur hari ini', async () => {
+    const opsi = [['', 'Semua kelas'], ...daftarKelas().map(k => [k, 'Kelas ' + k])]
+      .map(([v, t]) => `<option value="${esc(v)}">${esc(t)}${libur(v) ? ' (sedang libur)' : ''}</option>`).join('');
+    const h = await Swal.fire({
+      title: 'Libur hari ini',
+      html: `<select id="lSasaran" class="form-control" aria-label="Kelas yang libur">${opsi}</select><input id="lAlasan" class="form-control" placeholder="Alasan libur">`,
+      showCancelButton: true, cancelButtonText: 'Tutup', confirmButtonText: 'Liburkan', showDenyButton: true, denyButtonText: 'Batalkan libur',
+      preConfirm: () => ({ kelas: el('lSasaran').value, alasan: el('lAlasan').value.trim() }),
+      preDeny: () => ({ kelas: el('lSasaran').value })
+    });
+    if (h.isDismissed) return;
     try {
-      const j = await api('libur', { batal, alasan: batal ? '' : k.value });
+      const j = await api('libur', { batal: h.isDenied, ...h.value });
       if (!j.sukses) return Swal.fire('Gagal', esc(j.pesan), 'error');
       await muat(); ringkas();
+      Swal.fire('Tersimpan', esc(j.pesan), 'success');
     } catch { galat(); }
   }), { id: 'bLibur' }));
   const dasar = tabelRekap;
@@ -3821,6 +3831,72 @@ body.menu-hilang #app .main-content{margin-left:0!important}
     w.document.close(); w.focus(); w.print();
   };
   el('pdf').after(tombol('Cetak / Simpan PDF', cetak));
+})();
+</script>
+<script>
+/* ===== Beranda: kartu bisa diklik, detail nama santri ===== */
+(() => {
+  const grid = document.querySelector('#beranda .grid-container');
+  if (!grid) return;
+  const kartu = [...grid.querySelectorAll('.card-compact')];
+  const bulan = () => rekap.filter(r => r.tanggal.startsWith(hariIni().slice(0, 7)));
+  const datang = d => d.filter(r => ['Berangkat', 'Terlambat'].includes(r.status));
+  const menit = w => { const [j, m] = String(w).split(':').map(Number); return j * 60 + m; };
+  const jam = n => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(Math.round(n % 60) % 60).padStart(2, '0')}`;
+  const rata = d => { const x = d.map(r => menit(r.waktu)).filter(Number.isFinite); return x.length ? jam(Math.floor(x.reduce((a, b) => a + b, 0) / x.length)) : '-'; };
+  const tabel = (judul, baris) => baris.length
+    ? `<div style="overflow-x:auto;text-align:left"><table style="width:100%"><thead><tr>${judul.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${baris.map(b => `<tr>${b.map(x => `<td>${esc(String(x))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+    : '<p>Belum ada data.</p>';
+  const per = () => santri.map(s => {
+    const d = bulan().filter(r => r.nis === s.nis), n = st => d.filter(r => r.status === st).length;
+    return { nama: s.nama, kelas: s.kelas, pagi: n('Berangkat'), telat: n('Terlambat'), alpha: n('Alpha'), rata: rata(datang(d)) };
+  });
+  const sering = kunci => per().filter(x => x[kunci]).sort((a, b) => b[kunci] - a[kunci]);
+  const bina = () => per().filter(x => x.telat + x.alpha).sort((a, b) => (b.telat + b.alpha) - (a.telat + a.alpha));
+  const hariStatus = st => rekap.filter(r => r.tanggal === hariIni() && r.status === st).map(r => [r.nama, r.kelas, r.waktu]);
+  const buka = (title, html) => Swal.fire({ title, html, width: 700, confirmButtonText: 'Tutup' });
+
+  const detail = [
+    () => buka('Semua santri', tabel(['Nama', 'Kelas'], santri.map(s => [s.nama, s.kelas]))),
+    () => buka('Datang tepat waktu hari ini', tabel(['Nama', 'Kelas', 'Jam'], hariStatus('Berangkat'))
+      + '<h4>Paling sering datang tepat waktu bulan ini</h4>' + tabel(['Nama', 'Kelas', 'Kali'], sering('pagi').slice(0, 10).map(x => [x.nama, x.kelas, x.pagi]))),
+    () => buka('Terlambat dan perlu pembinaan', '<h4>Terlambat hari ini</h4>' + tabel(['Nama', 'Kelas', 'Jam'], hariStatus('Terlambat'))
+      + '<h4>Sering terlambat atau alpha bulan ini</h4>' + tabel(['Nama', 'Kelas', 'Terlambat', 'Alpha'], bina().map(x => [x.nama, x.kelas, x.telat, x.alpha]))),
+    () => {
+      const d = datang(rekap.filter(r => r.tanggal === hariIni())).filter(r => Number.isFinite(menit(r.waktu))).sort((a, b) => menit(a.waktu) - menit(b.waktu));
+      buka('Rata-rata kedatangan', `<p>Hari ini: <b>${rata(d)}</b> · Bulan ini: <b>${rata(datang(bulan()))}</b></p><h4>Urutan kedatangan hari ini</h4>`
+        + tabel(['Nama', 'Kelas', 'Jam'], d.map(r => [r.nama, r.kelas, r.waktu]))
+        + '<h4>Rata-rata per santri bulan ini</h4>' + tabel(['Nama', 'Kelas', 'Rata-rata'], per().filter(x => x.rata !== '-').sort((a, b) => a.rata.localeCompare(b.rata)).map(x => [x.nama, x.kelas, x.rata])));
+    }
+  ];
+  kartu.forEach((k, i) => {
+    if (!detail[i]) return;
+    k.style.cursor = 'pointer'; k.tabIndex = 0; k.setAttribute('role', 'button');
+    k.onclick = detail[i];
+    k.onkeydown = e => { if (e.key === 'Enter') detail[i](); };
+    k.insertAdjacentHTML('beforeend', '<small style="display:block;margin-top:6px">Ketuk untuk detail ›</small>');
+  });
+
+  const nama = document.createElement('div');
+  nama.style.cssText = 'font-size:.8rem;margin-top:6px';
+  kartu[2]?.append(nama);
+  grid.insertAdjacentHTML('afterend', '<div class="card tabel"><h3>Sering datang tepat waktu bulan ini</h3><div id="sPagi"></div></div><div class="card tabel"><h3>Perlu pembinaan bulan ini</h3><div id="sTelat"></div></div>');
+  const isi = () => {
+    nama.textContent = bina().slice(0, 3).map(x => `${x.nama} (${x.telat}× telat, ${x.alpha}× alpha)`).join(', ');
+    document.getElementById('sPagi').innerHTML = tabel(['Nama', 'Kelas', 'Tepat waktu'], sering('pagi').slice(0, 5).map(x => [x.nama, x.kelas, x.pagi]));
+    document.getElementById('sTelat').innerHTML = tabel(['Nama', 'Kelas', 'Terlambat', 'Alpha'], bina().slice(0, 5).map(x => [x.nama, x.kelas, x.telat, x.alpha]));
+  };
+  const dasar = tabelRekap;
+  tabelRekap = () => { dasar(); isi(); };
+  isi();
+})();
+</script>
+<script>
+/* ===== Kehadiran hari ini dan empat kartu di bawah Absen Sekarang ===== */
+(() => {
+  const kartu = document.getElementById('isiHari')?.closest('.card');
+  const grid = document.querySelector('#beranda .grid-container');
+  if (kartu && grid) document.getElementById('absenSekarang').after(kartu, grid);
 })();
 </script>
 </body>
