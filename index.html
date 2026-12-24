@@ -4328,5 +4328,28 @@ body .btn:active,body .swal2-styled:active,.tabel button:active,#sekolah .aksi b
 body .btn:focus-visible,.tabel button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){body .btn::after,body .swal2-styled::after{display:none}}
 </style>
+<script>
+/* ===== Tetap di halaman yang sama setelah simpan, ubah, atau hapus ===== */
+(() => {
+  const baca = k => { try { return sessionStorage.getItem(k); } catch { return null; } };
+  const tulis = (k, v) => { try { sessionStorage.setItem(k, v); } catch {} };
+  const halaman = baca('halaman'), posisi = +baca('posisi') || 0;
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-h]');
+    if (b) tulis('halaman', b.dataset.h);
+  }, true);
+  addEventListener('pagehide', () => { if (sessionStorage.getItem('token')) tulis('posisi', scrollY); });
+  if (!token || !user || !halaman) return;
+  document.querySelector(`[data-h="${halaman}"]`)?.click();
+  // Posisi gulir dikembalikan setelah data selesai dimuat
+  const asli = window.terapkanTambahan;
+  let sudah = false;
+  window.terapkanTambahan = (...a) => {
+    const hasil = asli?.(...a);
+    if (!sudah) { sudah = true; setTimeout(() => scrollTo(0, posisi), 200); }
+    return hasil;
+  };
+})();
+</script>
 </body>
 </html>
