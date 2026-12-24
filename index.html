@@ -1534,7 +1534,7 @@ body #beranda .absen-sekarang{padding:15px;margin-bottom:14px;gap:14px}
       <select id="tema" class="form-control" aria-label="Tema" style="width:auto;margin:0"><option value="laut">Laut</option><option value="default">Biru</option><option value="dark">Gelap</option><option value="emerald">Hijau</option><option value="cyberpunk">Cyberpunk</option><option value="senja">Senja</option><option value="sakura">Sakura</option><option value="hutan">Hutan</option><option value="nila">Nila</option></select></div>
       <div class="turun" id="lonceng"><button class="btn pucat" id="bLonceng" aria-label="Notifikasi"><i class="fa-solid fa-bell"></i> <span class="lencana" id="jmlNotif" hidden></span></button><ul id="dNotif"><li class="redup" style="padding:10px">Belum ada notifikasi.</li></ul></div>
       <div class="turun" id="turun"><button class="btn btn-accent" id="bTurun" aria-expanded="false"><i class="fa-solid fa-user"></i> Menu <i class="fa-solid fa-chevron-down"></i></button>
-        <ul><li><button id="sinkron"><i class="fa-solid fa-rotate"></i> Sinkronkan data</button></li><li><button onclick="document.querySelector('.nav-link[data-h=rekap]').click()"><i class="fa-solid fa-table"></i> Buka rekap</button></li><li><button onclick="$('keluar').click()"><i class="fa-solid fa-power-off"></i> Keluar</button></li></ul></div>
+        <ul><li><button type="button" onclick="location.reload()"><i class="fa-solid fa-arrows-rotate"></i> Refresh halaman</button></li><li><button id="sinkron"><i class="fa-solid fa-rotate"></i> Sinkronkan data</button></li><li><button onclick="document.querySelector('.nav-link[data-h=rekap]').click()"><i class="fa-solid fa-table"></i> Buka rekap</button></li><li><button onclick="$('keluar').click()"><i class="fa-solid fa-power-off"></i> Keluar</button></li></ul></div>
     </div>
   </header>
   <div class="card spanduk" id="motivasi"></div>
@@ -2248,7 +2248,7 @@ if (token && user) masuk();
       <div class="ttd">${ttd('Mengetahui,<br>Kepala Madrasah', $('lKepala').value)}${ttd('Berbah, ' + new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + '<br>Guru Piket', $('lPetugas').value)}</div>`);
     w.document.close();
     w.focus();
-    setTimeout(() => w.print(), 300);
+    setTimeout(() => { muatSatuLembar(w); w.print(); }, 300);
   };
 
   function kartu() {
@@ -2410,15 +2410,27 @@ api = async (aksi, data) => {
   const video = $('vPindai');
   const aktif = n => jalan && n === putaran && $('pindai').classList.contains('active');
 
+  let ucapan, tundaUcap;
   function ucap(teks) {
     $('perintah').textContent = teks;
-    if ($('suara').checked && 'speechSynthesis' in window) {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(teks.replace(/[←→]/g, ''));
-      u.lang = 'id-ID';
-      speechSynthesis.speak(u);
-    }
+    if (!$('suara').checked || !('speechSynthesis' in window)) return;
+    const s = speechSynthesis;
+    clearTimeout(tundaUcap);
+    const u = ucapan = new SpeechSynthesisUtterance(teks.replace(/[←→]/g, ''));
+    u.lang = 'id-ID';
+    const v = s.getVoices().find(x => /^(id|in)([-_]|$)/i.test(x.lang));
+    if (v) u.voice = v;
+    const kata = () => { s.resume(); s.speak(u); };
+    // Beri jeda setelah cancel, kalau langsung bicara suaranya sering hilang di HP
+    if (s.speaking || s.pending) { s.cancel(); tundaUcap = setTimeout(kata, 150); } else kata();
   }
+  // HP hanya mengizinkan suara setelah ada sentuhan: buka kuncinya saat tombol ditekan
+  ['bOtomatis', 'absenSekarang', 'suara'].forEach(id => $(id)?.addEventListener('click', () => {
+    if (!('speechSynthesis' in window) || speechSynthesis.speaking) return;
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0;
+    speechSynthesis.resume(); speechSynthesis.speak(u);
+  }));
   const maju = p => { $('maju').style.width = p + '%'; };
 
   // Posisi hidung di antara kedua sisi rahang: tengah = 0,5
@@ -3528,13 +3540,21 @@ body.piket [onclick^="ubah("],body.piket [onclick^="hapus("],body.piket [onclick
 
   el('pdf').onclick = async () => {
     try { await muatPustaka('pdf'); } catch { return Swal.fire('Gagal memuat', 'Cek internet lalu coba lagi.', 'error'); }
-    const d = new jspdf.jsPDF('landscape'), data = terfilter();
-    d.text('Rekap Absensi MA Al Ikhlas Berbah', 8, 11);
-    const tinggi = Math.min(10, Math.max(5.4, 178 / (data.length + 1)));
-    d.autoTable({ startY: 15, margin: 8, rowPageBreak: 'avoid',
-      styles: { fontSize: 8, cellPadding: 1, minCellHeight: tinggi, valign: 'middle' },
+    const data = terfilter();
+    let d, k = 1;
+    // Diulang dengan huruf lebih kecil sampai seluruh data muat di satu lembar
+    do {
+      d = new jspdf.jsPDF('portrait', 'mm', 'a4');
+      d.setFontSize(12);
+      d.text('Rekap Absensi MA Al Ikhlas Berbah', 105, 10, { align: 'center' });
+      const baris = 275 * k / (data.length + 1), huruf = Math.min(9, baris * 2.1);
+      d.autoTable({ startY: 14, margin: { top: 8, bottom: 6, left: 6, right: 6 }, theme: 'grid', rowPageBreak: 'avoid',
+      styles: { fontSize: huruf, cellPadding: { top: .15, bottom: .15, left: .8, right: .8 }, minCellHeight: Math.min(8, baris), valign: 'middle', overflow: 'ellipsize', lineWidth: .1 },
+      columnStyles: { 0: { cellWidth: 21 }, 1: { cellWidth: 16 }, 2: { cellWidth: 23 }, 3: { cellWidth: 58 }, 4: { cellWidth: 23 }, 5: { cellWidth: 21 }, 6: { cellWidth: 36 } },
       head: [['Tanggal', 'Waktu', 'NISN', 'Nama', 'Kelas', 'Status', 'Keterangan']],
-      body: data.map(r => [r.tanggal, r.waktu, r.nis, r.nama, r.kelas, r.status, r.keterangan]) });
+      body: data.map(r => [r.tanggal, r.waktu, r.nis, r.nama, r.kelas, r.status, r.keterangan].map(x => String(x ?? ''))) });
+      k *= .93;
+    } while (d.getNumberOfPages() > 1 && k > .1);
     d.save('Rekap_' + (el('fTgl').value || 'semua') + '.pdf');
   };
 
@@ -3910,8 +3930,8 @@ body.menu-hilang #app .main-content{margin-left:0!important}
   const cetak = () => {
     const w = open('', '_blank');
     if (!w) return Swal.fire('Izinkan pop-up untuk mencetak');
-    w.document.write(`<title>Rekap Absensi</title><style>@page{size:A4 landscape;margin:8mm}body{font:11px sans-serif}table{width:100%;border-collapse:collapse}td,th{border:1px solid #000;padding:2px 4px}tr{break-inside:avoid}</style><h3>Rekap Absensi MA Al Ikhlas Berbah</h3><table><thead><tr>${['Tanggal', 'Waktu', 'NISN', 'Nama', 'Kelas', 'Status', 'Keterangan'].map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${terfilter().map(r => `<tr>${[r.tanggal, r.waktu, r.nis, r.nama, r.kelas, r.status, r.keterangan].map(x => `<td>${esc(String(x ?? ''))}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
-    w.document.close(); w.focus(); w.print();
+    w.document.write(`<title>Rekap Absensi</title><style>@page{size:A4 portrait;margin:8mm}body{margin:0;font:11px sans-serif}table{width:100%;border-collapse:collapse}td,th{border:1px solid #000;padding:2px 4px}tr{break-inside:avoid}</style><h3>Rekap Absensi MA Al Ikhlas Berbah</h3><table><thead><tr>${['Tanggal', 'Waktu', 'NISN', 'Nama', 'Kelas', 'Status', 'Keterangan'].map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${terfilter().map(r => `<tr>${[r.tanggal, r.waktu, r.nis, r.nama, r.kelas, r.status, r.keterangan].map(x => `<td>${esc(String(x ?? ''))}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+    w.document.close(); w.focus(); setTimeout(() => { muatSatuLembar(w); w.print(); }, 300);
   };
   el('pdf').after(tombol('Cetak / Simpan PDF', cetak));
 })();
@@ -4038,6 +4058,7 @@ body.menu-hilang #app .main-content{margin-left:0!important}
       const wa = sel.querySelector('a[data-rekap], span.redup');
       if (wa) sel.prepend(wa);
       sel.style.whiteSpace = 'nowrap';
+      sel.classList.add('c-aksi'); baris.cells[3].classList.add('c-nama');
       baris.prepend(sel);
     }
   };
@@ -4351,5 +4372,75 @@ body .btn:focus-visible,.tabel button:focus-visible{outline:3px solid #f59e0b;ou
   };
 })();
 </script>
+<style>
+/* ===== Refresh tarik ke bawah dan rekap ringkas di HP ===== */
+html,body{overscroll-behavior-y:contain}
+#tarik{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);translate:-50% -90px;z-index:2000;padding:9px 16px;border-radius:99px;background:#1d4ed8;color:#fff;font-size:.8rem;font-weight:700;white-space:nowrap;box-shadow:0 6px 16px #0005;visibility:hidden}
+#menu .segarkan{width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+@media(max-width:768px){
+body.piket #rekap .tabel{overflow:visible}
+body.piket #rekap table{width:100%!important;min-width:0!important}
+body.piket #kTabel table{table-layout:fixed;font-size:.62rem}
+body.piket #kTabel th,body.piket #kTabel td{padding:4px 1px!important;text-align:center;white-space:normal;overflow-wrap:anywhere}
+body.piket #rekap table:has(#tRekap) thead{display:none}
+body.piket #tRekap,body.piket #tRekap tr{display:block}
+body.piket #tRekap tr{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #8884;padding:6px 0}
+body.piket #tRekap td{display:none;border:0!important;padding:0!important;white-space:normal}
+body.piket #tRekap td:only-child,body.piket #tRekap td.c-nama{display:block!important;flex:1;min-width:0;order:1;font-weight:700;overflow-wrap:anywhere;text-align:left}
+body.piket #tRekap td.c-aksi{display:block!important;flex:none;order:2}
+body.piket #tRekap td.c-aksi>:not([data-rekap],.redup){display:none!important}
+body.piket #json,body.piket #simpanLokal{display:none!important}
+}
+</style>
+<script>
+/* ===== Menu refresh, tarik untuk refresh, cetak satu lembar ===== */
+// Mengecilkan halaman cetak agar muat satu lembar A4 (batas 45% supaya tetap terbaca)
+function muatSatuLembar(w) {
+  const b = w.document.body, lebar = 733, tinggi = 1050;
+  let skala = 1;
+  for (let i = 0; i < 6; i++) {
+    b.style.width = lebar / skala + 'px';
+    skala = Math.max(.08, Math.min(1, tinggi / b.scrollHeight));
+  }
+  b.style.width = lebar / skala + 'px';
+  b.style.zoom = skala;
+}
+(() => {
+  document.querySelector('#menu .nav-menu')?.insertAdjacentHTML('afterbegin', '<li class="nav-item"><button type="button" class="nav-link segarkan"><i class="fa-solid fa-arrows-rotate"></i><span>Refresh halaman</span></button></li>');
+  const muatUlang = () => { sessionStorage.setItem('hal', document.querySelector('section.active')?.id || ''); location.reload(); };
+  document.querySelector('#menu .segarkan')?.addEventListener('click', muatUlang);
+  const hal = sessionStorage.getItem('hal');
+  if (hal && token) { sessionStorage.removeItem('hal'); setTimeout(() => document.querySelector(`[data-h="${hal}"]`)?.click(), 300); }
+  const tanda = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'tarik' }));
+  let awal = null, jarak = 0;
+  const bolehTarik = el => {
+    if (scanAktifKini() || scrollY > 0 || document.querySelector('.swal2-container, #menu.buka, #panelGaya.buka')) return false;
+    for (; el && el !== document.body; el = el.parentElement) if (el.scrollTop > 0) return false;
+    return true;
+  };
+  const scanAktifKini = () => $('bOtomatis')?.textContent.includes('Hentikan');
+  const batal = () => { awal = null; jarak = 0; tanda.style.visibility = 'hidden'; tanda.style.translate = '-50% -90px'; };
+  addEventListener('touchstart', e => { batal(); if (e.touches.length === 1 && bolehTarik(e.target)) awal = e.touches[0]; }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (!awal) return;
+    const t = e.touches[0];
+    jarak = t.clientY - awal.clientY;
+    if (e.touches.length > 1 || jarak < 20 || Math.abs(t.clientX - awal.clientX) > jarak) { tanda.style.visibility = 'hidden'; jarak = 0; return; }
+    tanda.style.visibility = 'visible';
+    tanda.style.translate = `-50% ${Math.min(0, jarak - 90)}px`;
+    tanda.textContent = jarak > 90 ? '↻ Lepas untuk refresh' : '↓ Tarik untuk refresh';
+  }, { passive: true });
+  addEventListener('touchend', () => { if (awal && jarak > 90) { tanda.textContent = 'Memuat ulang…'; muatUlang(); } else batal(); });
+  addEventListener('touchcancel', batal);
+})();
+</script>
+<style>
+/* Kamera Pindai: kotak proporsional, bingkai wajah selalu di tengah */
+#kotakPindai{container-type:size;width:100%}
+#kotakPindai:not(.besar):not(:fullscreen){aspect-ratio:4/3}
+#kotakPindai:not(.besar):not(:fullscreen) video{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover}
+#kotakPindai .bingkai{inset:0;margin:auto;width:min(74cqw,55cqh);height:calc(min(74cqw,55cqh) * 4 / 3)}
+@media(max-width:600px){#kotakPindai:not(.besar):not(:fullscreen){aspect-ratio:3/4}}
+</style>
 </body>
 </html>
