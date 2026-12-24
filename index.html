@@ -4616,5 +4616,117 @@ body:not(.piket) #tRekap td:nth-child(9){width:100%;display:flex;flex-wrap:wrap;
   })).observe(kartu, { childList: true });
 })();
 </script>
+<style>
+/* ===== Rekap siswa pas di layar HP ===== */
+@media(max-width:900px){
+html body #rekap{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-x:hidden}
+html body #rekap *{box-sizing:border-box;min-width:0;max-width:100%}
+html body #rekap .card{width:100%;margin-left:0;margin-right:0;padding:12px}
+html body #rekap .grid-container{grid-template-columns:minmax(0,1fr)}
+html body #rekap input,html body #rekap select{width:100%}
+html body #rekap .tabel{overflow-x:hidden}
+/* kehadiran semua kelas: 7 kolom muat tanpa geser */
+html body #rekap #kTabel table{display:table;width:100%!important;table-layout:fixed;white-space:normal;font-size:clamp(.6rem,2.7vw,.8rem)}
+html body #rekap #kTabel th,html body #rekap #kTabel td{padding:6px 1px!important;text-align:center;white-space:normal;overflow-wrap:anywhere;letter-spacing:0;text-transform:none}
+html body #rekap #kTabel th:first-child,html body #rekap #kTabel td:first-child{width:20%;text-align:left}
+html body #rekap #kAksi{display:grid;grid-template-columns:1fr;gap:8px}
+html body #rekap #kAksi>*{width:100%;margin:0;white-space:normal}
+/* kartu data siswa */
+html body #rekap table:has(#tRekap),html body #rekap #tRekap{width:100%!important}
+html body #rekap #tRekap tr{width:100%}
+html body #rekap #tRekap td{white-space:normal;overflow-wrap:anywhere}
+html body #rekap #tRekap .btn{white-space:normal;margin:0}
+/* rekap per bulan */
+html body table:has(#tStat){width:100%!important;min-width:0!important;table-layout:fixed;white-space:normal;font-size:clamp(.56rem,2.5vw,.78rem)}
+html body table:has(#tStat) th,html body table:has(#tStat) td{padding:6px 1px!important;text-align:center;white-space:normal;overflow-wrap:anywhere}
+}
+</style>
+<style>
+#cCepat .isian{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
+#cCepat label{font-size:.8rem;min-width:0}
+#cCepat .form-control{width:100%;margin:4px 0 0}
+#cCepat #cpKirim{width:100%;margin:8px 0 0}
+</style>
+<script>
+/* ===== Absensi cepat: per kelas atau semua kelas ===== */
+(() => {
+  const el = id => document.getElementById(id);
+  const kartu = `<div class="card" id="cCepat"><h3>Absensi cepat</h3>
+    <div class="isian">
+      <label>Kelas<select id="cpKelas" class="form-control"></select></label>
+      <label>Status<select id="cpStatus" class="form-control"><option value="Berangkat">Hadir</option><option>Izin</option><option>Sakit</option><option>Alpha</option><option>Libur</option></select></label>
+      <label>Tanggal<input type="date" id="cpTgl" class="form-control"></label>
+      <label id="cpBoksJam">Jam datang<input type="time" id="cpJam" class="form-control" value="07:00"></label>
+    </div>
+    <label>Keterangan<input id="cpKet" class="form-control" placeholder="Contoh: kegiatan madrasah"></label>
+    <p id="cpInfo" class="redup"></p>
+    <button type="button" class="btn btn-accent" id="cpKirim">Simpan absensi</button></div>`;
+  const atas = el('kTabel')?.closest('.card');
+  if (atas) atas.insertAdjacentHTML('afterend', kartu); else el('rekap').insertAdjacentHTML('afterbegin', kartu);
+  el('cpTgl').value = hariIni();
+
+  // Siswa yang belum punya catatan pada tanggal terpilih
+  const sasaran = () => {
+    const sudah = new Set(rekap.filter(r => r.tanggal === el('cpTgl').value).map(r => String(r.nis)));
+    const k = el('cpKelas').value;
+    return santri.filter(s => (!k || String(s.kelas) === k) && !sudah.has(String(s.nis)));
+  };
+  const segarkan = () => {
+    const k = el('cpKelas').value;
+    const daftar = [...new Set(santri.map(s => String(s.kelas)))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+    el('cpKelas').innerHTML = '<option value="">Semua kelas</option>' + daftar.map(x => `<option value="${esc(x)}">Kelas ${esc(x)}</option>`).join('');
+    el('cpKelas').value = daftar.includes(k) ? k : '';
+    const status = el('cpStatus').value, libur = status === 'Libur';
+    el('cpBoksJam').hidden = status !== 'Berangkat';
+    if (libur) el('cpTgl').value = hariIni();
+    el('cpTgl').disabled = libur;
+    el('cpInfo').textContent = libur ? 'Libur hanya bisa diatur untuk hari ini.' : `${sasaran().length} siswa belum tercatat. Yang sudah tercatat tidak diubah.`;
+  };
+  ['cpKelas', 'cpStatus', 'cpTgl'].forEach(id => el(id).onchange = segarkan);
+
+  el('cpKirim').onclick = async () => {
+    const kelas = el('cpKelas').value, status = el('cpStatus').value, tanggal = el('cpTgl').value;
+    const ket = el('cpKet').value.trim(), jam = el('cpJam').value;
+    const nama = kelas ? 'Kelas ' + kelas : 'Semua kelas', label = el('cpStatus').selectedOptions[0].text;
+    const libur = status === 'Libur', daftar = libur ? [] : sasaran();
+    if (!libur && (!tanggal || (status === 'Berangkat' && !jam))) return Swal.fire('Lengkapi tanggal dan jam');
+    if (!libur && !daftar.length) return Swal.fire('Semua sudah tercatat', 'Tidak ada siswa yang perlu diisi.', 'info');
+    const y = await Swal.fire({ title: `${label}: ${nama}?`, text: libur ? (ket || 'Tanpa keterangan') : `${daftar.length} siswa, tanggal ${tanggal}`, showCancelButton: true, confirmButtonText: 'Simpan', cancelButtonText: 'Batal' });
+    if (!y.isConfirmed) return;
+    el('cpKirim').disabled = true;
+    try {
+      if (libur) {
+        const j = await api('libur', { batal: false, kelas, alasan: ket });
+        if (!j.sukses) return Swal.fire('Gagal', esc(j.pesan), 'error');
+        await muat();
+        return Swal.fire('Tersimpan', esc(j.pesan), 'success');
+      }
+      let berhasil = 0, putus = 0, pesanGagal = '';
+      Swal.fire({ title: 'Menyimpan absensi', text: `0 dari ${daftar.length}`, allowOutsideClick: false, allowEscapeKey: false, showConfirmButton: false });
+      const notifAsal = notif;
+      notif = () => {}; // tanpa notifikasi satu per satu
+      try {
+        for (let i = 0; i < daftar.length && putus < 3; i++) {
+          try {
+            const j = await api('absen', { nis: daftar[i].nis, status, tanggal, waktu: jam, keterangan: ket, metode: 'Manual' });
+            putus = 0;
+            if (j.sukses) berhasil++; else pesanGagal = j.pesan;
+          } catch { putus++; pesanGagal = 'Koneksi terputus.'; }
+          const boks = Swal.getHtmlContainer();
+          if (boks) boks.textContent = `${i + 1} dari ${daftar.length}`;
+        }
+      } finally { notif = notifAsal; }
+      await muat();
+      const gagal = daftar.length - berhasil;
+      Swal.fire(gagal ? 'Sebagian belum tersimpan' : 'Tersimpan', esc(`${berhasil} siswa tersimpan${gagal ? `, ${gagal} belum. ${pesanGagal}` : '.'}`), gagal ? 'warning' : 'success');
+    } catch { galat(); }
+    finally { el('cpKirim').disabled = false; segarkan(); }
+  };
+  const renderLama = render;
+  render = () => { renderLama(); segarkan(); };
+  document.addEventListener('click', e => { if (e.target.closest('[data-h="rekap"]')) segarkan(); });
+  segarkan();
+})();
+</script>
 </body>
 </html>
