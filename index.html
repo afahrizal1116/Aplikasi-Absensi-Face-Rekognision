@@ -3186,9 +3186,9 @@ body.sisi-ringkas #bTema span{display:none}
     if (j.catatan) { daftar = j.catatan; taruh('catatanMini', JSON.stringify(daftar)); gambar(); }
     if (j.pengaturan) for (const k of PENGATURAN) {
       if (j.pengaturan[k] !== undefined) { $(k).value = j.pengaturan[k]; taruh(k, j.pengaturan[k]); }
-      $(k).disabled = user?.role !== 'Admin';
+      $(k).disabled = user?.role !== 'Admin' && !JAM.includes(k);
     }
-    $('bTerapkan').hidden = user?.role !== 'Admin';
+    $('bTerapkan').hidden = false;
   }
   window.kirimTambahan = async (aksi, data) => {
     try {
@@ -3656,8 +3656,8 @@ body.menu-hilang #app .main-content{margin-left:0!important}
       if (!d.sukses) return Swal.fire('Daftar guru belum bisa dimuat', esc(d.pesan), 'error');
       const opsi = awal => `<option value="">${awal}</option>` + d.guru.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
       const h = await Swal.fire({
-        title: 'Siapa yang piket?',
-        html: `<select id="piket1" class="form-control" aria-label="Petugas 1">${opsi('Petugas piket 1')}</select><select id="piket2" class="form-control" aria-label="Petugas 2">${opsi('Petugas piket 2')}</select><p>Kosongkan petugas 2 jika hanya satu orang.</p>`,
+        title: 'Assalamu’alaikum, Bapak/Ibu Guru 🙏',
+        html: `<select id="piket1" class="form-control" aria-label="Petugas 1">${opsi('Petugas piket 1')}</select><select id="piket2" class="form-control" aria-label="Petugas 2">${opsi('Petugas piket 2')}</select><p>Selamat bertugas. Mohon berkenan memilih nama petugas piket hari ini. Petugas 2 boleh dikosongkan.</p>`,
         confirmButtonText: 'Masuk ke beranda', allowOutsideClick: false, allowEscapeKey: false,
         preConfirm: () => {
           const a = el('piket1').value, b = el('piket2').value;
@@ -3708,6 +3708,119 @@ body.menu-hilang #app .main-content{margin-left:0!important}
   document.addEventListener('click', e => { if (e.target.closest('[data-h="rekap"]') && token) muatPiket(); });
   if (tersimpan().length) el('lPetugas').value = tersimpan().join(' & ');
   cek();
+})();
+</script>
+<style>body.piket [data-h="akun"]{display:none!important}</style>
+<script>
+/* ===== Rekap per kelas, libur, petugas, template, cetak ===== */
+(() => {
+  const el = id => document.getElementById(id);
+  const tombol = (teks, aksi) => Object.assign(document.createElement('button'), { type: 'button', className: 'btn', textContent: teks, onclick: aksi });
+  el('beranda').querySelector('.jamBesar').before(el('absenSekarang'));
+  if (!el('lKepala').value) el('lKepala').value = 'Ika Bude L, S.Pd.,Gr.';
+
+  const kirim = async (kunci, nilai) => {
+    try {
+      const j = await api('pengaturan_simpan', { kunci, nilai });
+      await Swal.fire(j.sukses ? 'Tersimpan' : 'Gagal', esc(j.pesan), j.sukses ? 'success' : 'error');
+      if (j.sukses) location.reload();
+    } catch { galat(); }
+  };
+
+  el('rekap').insertAdjacentHTML('afterbegin', '<div class="card tabel"><h3>Kehadiran semua kelas hari ini</h3><p id="kStatus"></p><div id="kTabel"></div><div class="baris" id="kAksi"></div></div>');
+  const libur = () => (window.dataTambahan?.agenda || []).find(a => a.tgl === hariIni() && a.jenis === 'Libur');
+  const ringkas = () => {
+    const jumat = new Date(hariIni() + 'T00:00:00Z').getUTCDay() === 5, l = libur();
+    el('kStatus').textContent = jumat ? 'Hari Jumat libur, absensi dikosongkan.' : l ? `Libur: ${l.judul}` : '';
+    const kini = rekap.filter(r => r.tanggal === hariIni());
+    const baris = [...new Set(santri.map(s => s.kelas))].sort().map(k => {
+      const siswa = santri.filter(s => s.kelas === k), n = [0, 0, 0, 0, 0];
+      for (const s of siswa) {
+        const st = kini.filter(r => r.nis === s.nis).map(r => r.status);
+        n[st.some(x => ['Berangkat', 'Terlambat', 'Pulang'].includes(x)) ? 0 : st.includes('Izin') ? 1 : st.includes('Sakit') ? 2 : st.includes('Alpha') ? 3 : 4]++;
+      }
+      return [k, siswa.length, ...n];
+    });
+    el('kTabel').innerHTML = jumat || l ? '' : `<table><thead><tr>${['Kelas', 'Santri', 'Hadir', 'Izin', 'Sakit', 'Alpha', 'Belum'].map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${baris.map(b => `<tr>${b.map(x => `<td>${esc(String(x))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    el('bLibur').textContent = l ? 'Batalkan libur hari ini' : 'Liburkan hari ini';
+    el('bLibur').hidden = jumat;
+  };
+  el('kAksi').append(Object.assign(tombol('Liburkan hari ini', async () => {
+    const batal = !!libur();
+    const k = await Swal.fire(batal ? { title: 'Batalkan libur hari ini?', showCancelButton: true } : { title: 'Liburkan hari ini?', input: 'text', inputPlaceholder: 'Alasan libur', showCancelButton: true });
+    if (!k.isConfirmed) return;
+    try {
+      const j = await api('libur', { batal, alasan: batal ? '' : k.value });
+      if (!j.sukses) return Swal.fire('Gagal', esc(j.pesan), 'error');
+      await muat(); ringkas();
+    } catch { galat(); }
+  }), { id: 'bLibur' }));
+  const dasar = tabelRekap;
+  tabelRekap = () => { dasar(); ringkas(); };
+
+  // Hapus kelas
+  el('fKelas').append(tombol('Hapus kelas', async () => {
+    const k = el('kLama').value;
+    if (!k) return Swal.fire('Pilih kelas dulu');
+    const y = await Swal.fire({ title: `Hapus kelas ${k}?`, text: 'Santri di kelas ini menjadi tanpa kelas.', showCancelButton: true, confirmButtonText: 'Hapus' });
+    if (y.isConfirmed) kirim('hapusKelas', k);
+  }));
+
+  // Petugas piket (admin)
+  el('rekap').insertAdjacentHTML('beforeend', '<div class="card khusus-admin" id="cGuru"><h3>Atur petugas piket</h3><select id="gLama" class="form-control" aria-label="Nama yang diubah"></select><input id="gBaru" class="form-control" placeholder="Nama dan gelar"></div>');
+  let guru = [];
+  const muatGuru = async () => {
+    const j = await api('piket_data');
+    if (!j.sukses) return;
+    guru = j.guru;
+    el('gLama').innerHTML = '<option value="">+ Petugas baru</option>' + guru.map(n => `<option>${esc(n)}</option>`).join('');
+  };
+  el('gLama').onchange = e => el('gBaru').value = e.target.value;
+  document.addEventListener('click', e => { if (e.target.closest('[data-h="rekap"]') && token) muatGuru().catch(() => {}); });
+
+  // Template dan impor
+  const template = async (nama, judul, contoh) => {
+    try { await muatPustaka('excel'); } catch { return galat(); }
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([judul]), 'Isi');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Contoh isian (jangan disalin judulnya)'], contoh]), 'Petunjuk');
+    XLSX.writeFile(wb, `Template_${nama}.xlsx`);
+  };
+  const imporGuru = () => {
+    const i = Object.assign(document.createElement('input'), { type: 'file', accept: '.xlsx,.xls,.csv' });
+    i.onchange = async () => {
+      try {
+        await muatPustaka('excel');
+        const wb = XLSX.read(await i.files[0].arrayBuffer(), { type: 'array' });
+        const nama = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]).map(r => String(r.Nama || '').trim()).filter(n => n && !guru.includes(n));
+        for (const n of nama) await api('pengaturan_simpan', { kunci: 'guru', nilai: JSON.stringify({ baru: n }) });
+        await Swal.fire('Impor selesai', `${nama.length} nama baru`, 'success');
+        muatGuru();
+      } catch { galat(); }
+    };
+    i.click();
+  };
+  el('cGuru').append(
+    tombol('Simpan', () => kirim('guru', JSON.stringify({ lama: el('gLama').value, baru: el('gBaru').value }))),
+    tombol('Hapus', () => el('gLama').value && kirim('guru', JSON.stringify({ lama: el('gLama').value, baru: '' }))),
+    tombol('Template Excel', () => template('Petugas_Piket', ['Nama'], ['Sutini, S.Pd.'])),
+    tombol('Impor Excel', imporGuru));
+  const pasang = (bagian, teks, aksi) => {
+    const b = tombol(teks, aksi); b.classList.add('khusus-admin');
+    el(bagian).querySelector(':scope > .card.baris')?.append(b);
+  };
+  pasang('rekap', 'Template absensi', () => template('Absensi', ['NISN', 'Status', 'Tanggal', 'Waktu', 'Keterangan'], ['0012345678', 'Berangkat', '2026-12-26', '07:00', '-']));
+  pasang('kalender', 'Template agenda', () => template('Agenda', ['Tanggal', 'Jenis', 'Judul'], ['2026-12-26', 'Kegiatan', 'Rapat wali']));
+  pasang('akun', 'Template akun', () => template('Akun', ['Username', 'Nama', 'Peran', 'Status', 'Password'], ['piket2', 'Petugas Piket', 'Operator', 'Aktif', 'minimal6huruf']));
+
+  // Cetak lewat dialog browser, cadangan bila unduhan PDF diblokir
+  const cetak = () => {
+    const w = open('', '_blank');
+    if (!w) return Swal.fire('Izinkan pop-up untuk mencetak');
+    w.document.write(`<title>Rekap Absensi</title><style>@page{size:A4 landscape;margin:8mm}body{font:11px sans-serif}table{width:100%;border-collapse:collapse}td,th{border:1px solid #000;padding:2px 4px}tr{break-inside:avoid}</style><h3>Rekap Absensi MA Al Ikhlas Berbah</h3><table><thead><tr>${['Tanggal', 'Waktu', 'NISN', 'Nama', 'Kelas', 'Status', 'Keterangan'].map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${terfilter().map(r => `<tr>${[r.tanggal, r.waktu, r.nis, r.nama, r.kelas, r.status, r.keterangan].map(x => `<td>${esc(String(x ?? ''))}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+    w.document.close(); w.focus(); w.print();
+  };
+  el('pdf').after(tombol('Cetak / Simpan PDF', cetak));
 })();
 </script>
 </body>
