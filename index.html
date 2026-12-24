@@ -1853,10 +1853,93 @@ function gambarGrafik() {
   const hari = [...new Set(rekap.map(r => r.tanggal))].sort().slice(-7);
   const status = ['Berangkat', 'Terlambat', 'Pulang', 'Izin', 'Sakit', 'Alpha'];
   const warna = ['#16a34a', '#f59e0b', '#2563eb', '#8b5cf6', '#ec4899', '#dc2626'];
+  const hitung = (h, st) => rekap.filter(r => r.tanggal === h && r.status === st).length;
+  const hadir = hari.map(h => hitung(h, 'Berangkat') + hitung(h, 'Terlambat'));
+  const maks = Math.max(...hadir), min = Math.min(...hadir), beda = maks !== min;
+  const tgl = h => new Date(h + 'T00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+  const pasangan = i => beda && hadir[i] === min ? ['#fb7185', '#be123c'] : hadir[i] === maks ? ['#34d399', '#047857'] : ['#60a5fa', '#4338ca'];
+  // Batang model tabung 3D, puncak tertinggi dan terendah diberi tanda
+  const tabung = { id: 'tabung', afterDatasetsDraw(c) {
+    const x = c.ctx, a = c.chartArea;
+    x.save(); x.textAlign = 'center';
+    c.getDatasetMeta(0).data.forEach((b, i) => {
+      const [terang, gelap] = pasangan(i), w = Math.min(b.width, 40), r = w / 2, t = w / 6;
+      const kiri = b.x - r, atas = Math.min(b.y, a.bottom - t);
+      const bentuk = (y, warnaIsi) => {
+        x.fillStyle = warnaIsi; x.beginPath();
+        x.moveTo(kiri, y); x.lineTo(kiri, a.bottom - t);
+        x.ellipse(b.x, a.bottom - t, r, t, 0, Math.PI, 0, true);
+        x.lineTo(kiri + w, y); x.closePath(); x.fill();
+        x.beginPath(); x.ellipse(b.x, y, r, t, 0, 0, Math.PI * 2); x.fill();
+      };
+      bentuk(a.top + t, '#88888818');
+      const g = x.createLinearGradient(kiri, 0, kiri + w, 0);
+      g.addColorStop(0, gelap); g.addColorStop(.35, terang); g.addColorStop(1, gelap);
+      bentuk(atas, g);
+      x.fillStyle = terang; x.beginPath(); x.ellipse(b.x, atas, r, t, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#ffffff55'; x.fill();
+      const nilai = hadir[i], tanda = !beda ? '' : nilai === maks ? '▲ ' : nilai === min ? '▼ ' : '';
+      x.font = 'bold 12px sans-serif'; x.fillStyle = tanda ? gelap : Chart.defaults.color;
+      if (tanda) {
+        x.beginPath(); x.roundRect(b.x - 19, atas - t - 22, 38, 19, 9); x.fill();
+        x.fillStyle = '#fff';
+      }
+      x.fillText(tanda + nilai, b.x, atas - t - 8);
+    });
+    x.restore();
+  } };
+  // Ketebalan 3D dan persentase untuk grafik bulat
+  const tebal = { id: 'tebal',
+    beforeDatasetsDraw(c) {
+      const x = c.ctx;
+      x.save();
+      for (let d = 12; d > 0; d--) c.getDatasetMeta(0).data.forEach((s, i) => {
+        if (!jumlah[i]) return;
+        x.beginPath();
+        x.arc(s.x, s.y + d, s.outerRadius, s.startAngle, s.endAngle);
+        x.arc(s.x, s.y + d, s.innerRadius, s.endAngle, s.startAngle, true);
+        x.closePath();
+        x.fillStyle = warna[i]; x.fill();
+        x.fillStyle = '#00000066'; x.fill();
+      });
+      x.restore();
+    },
+    afterDatasetsDraw(c) {
+      const x = c.ctx;
+      x.save(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'bold 11px sans-serif';
+      c.getDatasetMeta(0).data.forEach((s, i) => {
+        const persen = total ? Math.round(jumlah[i] / total * 100) : 0;
+        if (persen < 6) return;
+        const sudut = (s.startAngle + s.endAngle) / 2, r = (s.innerRadius + s.outerRadius) / 2;
+        const px = s.x + Math.cos(sudut) * r, py = s.y + Math.sin(sudut) * r;
+        x.fillStyle = '#fff'; x.beginPath(); x.arc(px, py, 14, 0, Math.PI * 2); x.fill();
+        x.fillStyle = '#0f172a'; x.fillText(persen + '%', px, py);
+      });
+      x.restore();
+    } };
+  const tengah = { id: 'tengah', afterDatasetsDraw(c) {
+    const b = c.getDatasetMeta(0).data[0];
+    if (!b) return;
+    const x = c.ctx; x.save(); x.fillStyle = Chart.defaults.color; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = 'bold 26px sans-serif'; x.fillText(c.data.datasets[0].data.reduce((a, n) => a + n, 0), b.x, b.y - 8);
+    x.font = '11px sans-serif'; x.fillText('catatan', b.x, b.y + 14);
+    x.restore();
+  } };
+  const jumlah = status.map(s => rekap.filter(r => r.status === s).length), total = jumlah.reduce((a, n) => a + n, 0);
   grafik = [
-    new Chart($('gTren'), { type: 'bar', data: { labels: hari, datasets: status.slice(0, 3).map((s, i) => ({ label: s, backgroundColor: warna[i], data: hari.map(h => rekap.filter(r => r.tanggal === h && r.status === s).length) })) } }),
-    new Chart($('gDonat'), { type: 'doughnut', data: { labels: status, datasets: [{ backgroundColor: warna, data: status.map(s => rekap.filter(r => r.status === s).length) }] } })
+    new Chart($('gTren'), { type: 'bar', plugins: [tabung],
+      data: { labels: hari.map(tgl), datasets: [{ label: 'Santri hadir', data: hadir, backgroundColor: 'transparent', maxBarThickness: 40 }] },
+      options: { layout: { padding: { top: 30 } }, plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { afterBody: t => status.map(s => `${s}: ${hitung(hari[t[0].dataIndex], s)}`) } } },
+        scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#8882' }, border: { display: false } } } } }),
+    new Chart($('gDonat'), { type: 'doughnut', plugins: [tebal, tengah],
+      data: { labels: status.map((s, i) => `${s}: ${jumlah[i]} (${total ? Math.round(jumlah[i] / total * 100) : 0}%)`), datasets: [{ backgroundColor: warna, data: jumlah, borderWidth: 0, borderRadius: 4, spacing: 3, hoverOffset: 10 }] },
+      options: { cutout: '52%', layout: { padding: { top: 10, left: 10, right: 10, bottom: 16 } }, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8 } } } } })
   ];
+  let ringkas = $('ringkasTren');
+  if (!ringkas) { ringkas = Object.assign(document.createElement('div'), { id: 'ringkasTren' }); $('gTren').after(ringkas); }
+  ringkas.innerHTML = hari.length
+    ? `<span class="naik"><i class="fa-solid fa-arrow-up"></i> Tertinggi: ${tgl(hari[hadir.indexOf(maks)])}, ${maks} santri</span>` + (beda ? `<span class="turunan"><i class="fa-solid fa-arrow-down"></i> Terendah: ${tgl(hari[hadir.indexOf(min)])}, ${min} santri</span>` : '')
+    : '<span>Belum ada data absensi.</span>';
 }
 
 const terfilter = () => rekap.filter(r =>
@@ -2874,24 +2957,11 @@ body.sisi-ringkas .btn-logout{font-size:0}body.sisi-ringkas .btn-logout i{font-s
   }
 
   // Rincian untuk dua grafik lama
-  function rinci() {
-    const [tren, donat] = grafik;
-    if (!tren?.ctx || !donat?.ctx) return;
-    tren.options.scales = sumbu('Tanggal', 'Jumlah santri');
-    tren.options.interaction = { mode: 'index', intersect: false };
-    tren.update();
-    const angka = donat.data.datasets[0].data, jumlah = angka.reduce((a, b) => a + b, 0);
-    donat.data.labels = ['Berangkat', 'Terlambat', 'Pulang', 'Izin', 'Sakit', 'Alpha']
-      .map((s, i) => `${s}: ${angka[i]} (${jumlah ? Math.round(angka[i] / jumlah * 100) : 0}%)`);
-    donat.options.plugins.legend.position = 'bottom';
-    donat.update();
-  }
-
   const gambarLama = gambarGrafik;
   gambarGrafik = () => {
     gambarLama();
     if (!$('beranda').classList.contains('active')) return;
-    rinci(); statistik();
+    statistik();
   };
 
   $('statistik').addEventListener('click', e => {
@@ -4150,5 +4220,78 @@ body.menu-hilang #app .main-content{margin-left:0!important}
 #app #bGaya,#app #keAtas,#bGaya,#keAtas{width:36px;height:36px;min-width:0;padding:0;font-size:.85rem}
 }
 </style>
+<style>
+/* ===== Ringkasan grafik dan edit profil sekolah ===== */
+#ringkasTren{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:.78rem;font-weight:700}
+#ringkasTren span{padding:4px 10px;border-radius:99px;background:#8882}
+#ringkasTren .naik{background:#047857;color:#fff}#ringkasTren .turunan{background:#be123c;color:#fff}
+#sekolah .aksi{float:right;display:flex;gap:6px;margin-left:8px}
+#sekolah .aksi button{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border:0;border-radius:8px;font-family:inherit;font-size:.75rem;font-weight:600;color:#fff;cursor:pointer}
+#sekolah .aksi .ubah{background:#1d4ed8}#sekolah .aksi .buang{background:#be123c}
+</style>
+<script>
+/* ===== Edit dan hapus profil sekolah (khusus Admin) ===== */
+(() => {
+  const hal = $('sekolah'), tagline = hal.querySelector('.tagline'), teks = hal.querySelector('.profil-text');
+  const IKON = { eye: 'Mata', bullseye: 'Sasaran', seedling: 'Tunas', 'people-roof': 'Keluarga', school: 'Sekolah', 'book-open': 'Buku', star: 'Bintang', mosque: 'Masjid' };
+  let profil = {
+    tagline: tagline.textContent.trim(), teks: teks.textContent.trim(),
+    bagian: [...hal.querySelectorAll('.vimi-box')].map(k => ({
+      ikon: k.querySelector('h4 i').className.split('fa-').pop(), judul: k.querySelector('h4').textContent.trim(),
+      isi: [...k.querySelectorAll('li')].map(l => l.textContent.trim()).join('\n') }))
+  };
+  const wadah = document.createElement('div');
+  hal.querySelector('.grid-container').before(wadah);
+  hal.querySelectorAll('.vimi-box').forEach(k => k.remove());
+  const aksi = (i, hapus = true) => user?.role !== 'Admin' ? '' : `<span class="aksi"><button type="button" data-edit="${i}" class="ubah"><i class="fa-solid fa-pen-to-square"></i> Edit</button>${hapus ? `<button type="button" data-hapus="${i}" class="buang"><i class="fa-solid fa-trash-can"></i> Hapus</button>` : ''}</span>`;
+  const gambar = () => {
+    tagline.textContent = profil.tagline;
+    teks.innerHTML = aksi('teks') + esc(profil.teks);
+    wadah.innerHTML = profil.bagian.map((b, i) => `<div class="vimi-box">${aksi(i)}<h4><i class="fa-solid fa-${esc(b.ikon)}"></i> ${esc(b.judul)}</h4><ul>${b.isi.split('\n').filter(x => x.trim()).map(x => `<li>${esc(x).replace(/^([^:]{1,30}:)/, '<strong>$1</strong>')}</li>`).join('')}</ul></div>`).join('')
+      + (user?.role === 'Admin' ? '<button type="button" class="btn btn-accent" data-edit="baru" style="margin-bottom:12px"><i class="fa-solid fa-plus"></i> Tambah bagian</button>' : '');
+  };
+  const simpan = async baru => {
+    try {
+      const j = await api('pengaturan_simpan', { kunci: 'profilMA', nilai: JSON.stringify(baru) });
+      if (!j.sukses) return Swal.fire('Gagal', j.pesan === 'Pengaturan tidak dikenal' ? 'Perbarui Code.gs lalu deploy versi baru.' : esc(j.pesan), 'error');
+      profil = baru; gambar();
+    } catch { galat(); }
+  };
+  hal.addEventListener('click', async e => {
+    const b = e.target.closest('[data-edit],[data-hapus]');
+    if (!b) return;
+    const baru = structuredClone(profil);
+    if (b.dataset.hapus !== undefined) {
+      const teksYakin = b.dataset.hapus === 'teks' ? 'Hapus penjelasan sekolah?' : `Hapus bagian ${esc(baru.bagian[b.dataset.hapus].judul)}?`;
+      if (!(await Swal.fire({ title: teksYakin, icon: 'warning', showCancelButton: true, confirmButtonText: 'Hapus', cancelButtonText: 'Batal' })).isConfirmed) return;
+      if (b.dataset.hapus === 'teks') baru.teks = ''; else baru.bagian.splice(b.dataset.hapus, 1);
+      return simpan(baru);
+    }
+    const i = b.dataset.edit, penjelasan = i === 'teks';
+    const x = penjelasan ? baru : baru.bagian[i] || { ikon: 'star', judul: '', isi: '' };
+    const h = await Swal.fire({ title: penjelasan ? 'Edit penjelasan sekolah' : i === 'baru' ? 'Tambah bagian' : 'Edit ' + esc(x.judul),
+      html: penjelasan
+        ? `<input id="prTag" class="form-control" aria-label="Semboyan" value="${esc(x.tagline)}"><textarea id="prIsi" class="form-control" rows="7" aria-label="Penjelasan">${esc(x.teks)}</textarea>`
+        : `<input id="prJudul" class="form-control" placeholder="Judul" value="${esc(x.judul)}"><select id="prIkon" class="form-control" aria-label="Ikon">${Object.entries(IKON).map(([v, t]) => `<option value="${v}" ${v === x.ikon ? 'selected' : ''}>Ikon ${t}</option>`).join('')}</select><textarea id="prIsi" class="form-control" rows="7" placeholder="Satu poin per baris">${esc(x.isi)}</textarea>`,
+      showCancelButton: true, confirmButtonText: 'Simpan', cancelButtonText: 'Batal',
+      preConfirm: () => {
+        if (penjelasan) return { tagline: $('prTag').value.trim(), teks: $('prIsi').value.trim() };
+        if (!$('prJudul').value.trim()) return Swal.showValidationMessage('Judul wajib diisi');
+        return { judul: $('prJudul').value.trim(), ikon: $('prIkon').value, isi: $('prIsi').value.trim() };
+      } });
+    if (!h.isConfirmed) return;
+    if (penjelasan) Object.assign(baru, h.value); else if (i === 'baru') baru.bagian.push(h.value); else baru.bagian[i] = h.value;
+    simpan(baru);
+  });
+  const muatProfil = () => {
+    try { const p = JSON.parse(window.dataTambahan?.pengaturan?.profilMA); if (Array.isArray(p.bagian)) profil = p; } catch {}
+    gambar();
+  };
+  const terapkanAsli = window.terapkanTambahan;
+  window.terapkanTambahan = (...a) => { muatProfil(); return terapkanAsli?.(...a); };
+  document.querySelectorAll('[data-h="sekolah"]').forEach(x => x.addEventListener('click', gambar));
+  muatProfil();
+})();
+</script>
 </body>
 </html>
