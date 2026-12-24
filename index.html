@@ -2801,11 +2801,14 @@ api = async (aksi, data) => {
     e.onload = ok; e.onerror = gagal; document.head.appendChild(e);
   });
   $('kUnduh').onclick = async () => {
-    try { await pustaka(); } catch { return galat(); }
+    try { if (!window.XLSX) await muatPustaka('excel'); } catch { return Swal.fire('Gagal memuat', 'Cek internet lalu tekan Unduh Excel lagi.', 'error'); }
     const wb = XLSX.utils.book_new();
     const baris = siswa.filter(s => pilihan === 'Semua' || s.kelas === pilihan).map(s => ({ NISN: s.nis, Nama: s.nama, 'Jenis Kelamin': s.jk, Kelas: s.kelas, 'WA Orang Tua': s.wa, 'Wali Kelas': wali[s.kelas] || '' }));
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(baris), 'Siswa');
-    XLSX.writeFile(wb, `Daftar_Siswa_${pilihan}.xlsx`);
+    // Tautan asli: bila unduhan otomatis diblokir HP, tinggal ketuk "Simpan file"
+    const namaFile = `Daftar_Siswa_${pilihan}.xlsx`;
+    const url = URL.createObjectURL(new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    Swal.fire({ title: 'File Excel siap', html: `<a id="unduhFile" class="btn btn-accent" href="${url}" download="${esc(namaFile)}"><i class="fa-solid fa-download"></i> Simpan file</a><p>Ketuk tombol di atas jika belum terunduh otomatis.</p>`, confirmButtonText: 'Tutup', didOpen: () => document.getElementById('unduhFile').click(), didClose: () => setTimeout(() => URL.revokeObjectURL(url), 60000) });
   };
   $('kImpor').onclick = () => $('kFile').click();
   $('kFile').onchange = async e => {
@@ -4442,5 +4445,60 @@ function muatSatuLembar(w) {
 #kotakPindai .bingkai{inset:0;margin:auto;width:min(74cqw,55cqh);height:calc(min(74cqw,55cqh) * 4 / 3)}
 @media(max-width:600px){#kotakPindai:not(.besar):not(:fullscreen){aspect-ratio:3/4}}
 </style>
+<style>
+body.piket #kAwal{display:none!important}
+#kInfo{display:none!important}
+/* Statistik beranda bergerak */
+#beranda .card-compact{position:relative;overflow:hidden;padding-bottom:46px;animation:naikKartu .6s both}
+#beranda .card-compact:nth-child(2){animation-delay:.1s}
+#beranda .card-compact:nth-child(3){animation-delay:.2s}
+#beranda .card-compact:nth-child(4){animation-delay:.3s}
+#beranda .card-compact .icon-sec,#beranda .card-compact .icon-success,#beranda .card-compact .icon-acc{animation:iconFloatY 2.4s ease-in-out infinite}
+.mini-batang{position:absolute;left:14px;right:14px;bottom:8px;height:30px;display:flex;align-items:flex-end;gap:4px;pointer-events:none;opacity:.7}
+.mini-batang i{flex:1;height:100%;border-radius:4px 4px 0 0;background:linear-gradient(#22d3ee,#4f46e5);transform-origin:bottom;animation:gelombang 1.6s ease-in-out infinite alternate}
+@keyframes gelombang{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+@keyframes naikKartu{from{opacity:0;transform:translateY(18px)}}
+</style>
+<script>
+/* ===== Animasi statistik dan backsound masuk ===== */
+(() => {
+  document.querySelectorAll('#beranda .card-compact').forEach((kartu, k) => {
+    kartu.insertAdjacentHTML('beforeend', '<div class="mini-batang" aria-hidden="true">' + Array.from({ length: 10 }, (_, i) => `<i style="animation-delay:-${((i + k * 3) % 10) * .18}s"></i>`).join('') + '</div>');
+  });
+  // Grafik diputar ulang berkala selama terlihat di layar
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) setInterval(() => {
+    if (document.hidden || !window.Chart?.getChart) return;
+    ['gTren', 'gDonat'].forEach(id => {
+      const c = document.getElementById(id), r = c?.getBoundingClientRect();
+      const grafik = r && r.height && r.top < innerHeight && r.bottom > 0 && Chart.getChart(c);
+      if (grafik && !grafik.tooltip?.getActiveElements().length) { grafik.reset(); grafik.update(); }
+    });
+  }, 8000);
+
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  let audio;
+  const siapkan = () => { if (!Ctx) return; audio = audio || new Ctx(); if (audio.state === 'suspended') audio.resume(); };
+  addEventListener('pointerdown', siapkan, true);
+  addEventListener('keydown', siapkan, true);
+  const backsound = () => {
+    if (!audio) return;
+    [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((nada, i) => {
+      const t = audio.currentTime + i * .22, o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = nada;
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(.18, t + .04);
+      g.gain.exponentialRampToValueAtTime(.0001, t + .7);
+      o.connect(g).connect(audio.destination);
+      o.start(t); o.stop(t + .75);
+    });
+  };
+  const apiDulu = api;
+  api = async (aksi, data) => {
+    const j = await apiDulu(aksi, data);
+    if (j.sukses && ((aksi === 'login' && j.user?.role === 'Admin') || aksi === 'piket_simpan')) setTimeout(backsound, 300);
+    return j;
+  };
+})();
+</script>
 </body>
 </html>
