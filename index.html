@@ -1487,7 +1487,7 @@ body #beranda .absen-sekarang{padding:15px;margin-bottom:14px;gap:14px}
 #beranda canvas{max-height:220px}
 </style>
 </head>
-<body data-theme="laut">
+<body data-theme="hutan">
 <div class="custom-cursor-dot" id="cursor-dot"></div><div class="custom-cursor-ring" id="cursor-ring"></div>
 <ul class="app-bg-bubbles"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul>
 <canvas id="langit"></canvas>
@@ -2001,9 +2001,11 @@ document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => {
 
 $('sinkron').onclick = muat;
 $('keluar').onclick = () => { sessionStorage.clear(); localStorage.removeItem('cadangan'); location.reload(); };
-function pasangTema(t) { document.body.dataset.theme = t; $('tema').value = t; localStorage.setItem('tema5', t); }
+function pasangTema(t) { document.body.dataset.theme = t; $('tema').value = t; localStorage.setItem('tema6', t); }
 $('tema').onchange = e => { pasangTema(e.target.value); gambarGrafik(); };
-pasangTema(localStorage.getItem('tema5') || 'default');
+// Hutan jadi tema utama: pilihan lama dan warna buatan sendiri dikosongkan sekali
+if (!localStorage.getItem('tema6')) { localStorage.removeItem('wAksen'); localStorage.removeItem('wLatar'); }
+pasangTema(localStorage.getItem('tema6') || 'hutan');
 setInterval(() => $('jam').textContent = jamKini() + ' WIB', 1000);
 
 const c = $('langit'), g = c.getContext('2d');
@@ -3345,6 +3347,49 @@ body.sisi-ringkas #bTema span{display:none}
   };
   $('mStatus').addEventListener('change', aturJam);
   aturJam();
+})();
+</script>
+
+<style>
+/* ===== Login tetap seperti semula, tidak ikut tema ===== */
+body #login{--primary-color:#1b3b6f;--secondary-color:#1b4f9c;--accent-color:#2563eb;--danger-color:#f44336;--success-color:#4caf50;--bg-color:#bcd6f2;--card-bg:#d9e9fb;--text-color:#13233f;--text-muted:#34486b;--sidebar-width:260px;--bg-gradient:linear-gradient(-45deg,#bcd6f2,#bcd6f2);--sisi:#1b3b6f;--judul:#1b3b6f;--tombol:#1d4ed8;--teks-tombol:#ffffff}
+/* ===== Beranda tema Hutan ===== */
+body[data-theme="hutan"] #beranda .dashboard-hero-banner,body[data-theme="hutan"] .absen-sekarang{background:linear-gradient(120deg,#052e16,#14532d,#3f6212)!important}
+body[data-theme="hutan"] #beranda .grid-container .card-compact:nth-child(1){background-color:#166534!important}
+body[data-theme="hutan"] #beranda .grid-container .card-compact:nth-child(2){background-color:#3f6212!important}
+body[data-theme="hutan"] #beranda .grid-container .card-compact:nth-child(3){background-color:#115e59!important}
+body[data-theme="hutan"] #beranda .grid-container .card-compact:nth-child(4){background-color:#854d0e!important}
+/* ===== Tanda pilihan yang sedang dipakai ===== */
+#panelGaya .pilihan button.dipilih{border-color:var(--tombol)!important;border-width:3px}
+#panelGaya .pilihan button.dipilih::after{content:" ✓ Dipakai";font-size:.72rem}
+#ringkasGaya{border:2px solid var(--judul);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:.82rem;line-height:1.7}
+</style>
+
+<script>
+/* ===== Ringkasan tema dan fitur yang sedang dipakai ===== */
+(() => {
+  const panel = document.getElementById('panelGaya');
+  if (!panel) return;
+  const kotak = document.createElement('div');
+  kotak.id = 'ringkasGaya';
+  panel.children[0].after(kotak);
+  const perbarui = () => {
+    const baris = [...panel.querySelectorAll('.pilihan')].map(w => {
+      const judul = w.previousElementSibling ? w.previousElementSibling.textContent : '';
+      const aktif = [...w.querySelectorAll('.dipilih')].map(b => b.textContent).join(', ');
+      return aktif ? `${judul}: ${aktif}` : '';
+    }).filter(Boolean);
+    const nyala = [...panel.querySelectorAll('input[type=checkbox]:checked')]
+      .map(c => c.closest('label')?.textContent.trim()).filter(Boolean);
+    baris.push(`Fitur aktif: ${nyala.join(', ') || 'tidak ada'}`);
+    kotak.replaceChildren(...['Sedang dipakai', ...baris].map((t, i) => {
+      const el = document.createElement(i ? 'div' : 'strong');
+      el.textContent = t;
+      return el;
+    }));
+  };
+  for (const e of ['click', 'change']) document.addEventListener(e, () => setTimeout(perbarui));
+  perbarui();
 })();
 </script>
 </body>
