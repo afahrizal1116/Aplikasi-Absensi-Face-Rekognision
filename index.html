@@ -1487,7 +1487,7 @@ body #beranda .absen-sekarang{padding:15px;margin-bottom:14px;gap:14px}
 #beranda canvas{max-height:220px}
 </style>
 </head>
-<body data-theme="hutan">
+<body data-theme="hutan" data-latar="aurora">
 <div class="custom-cursor-dot" id="cursor-dot"></div><div class="custom-cursor-ring" id="cursor-ring"></div>
 <ul class="app-bg-bubbles"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul>
 <canvas id="langit"></canvas>
@@ -2006,6 +2006,8 @@ $('tema').onchange = e => { pasangTema(e.target.value); gambarGrafik(); };
 // Hutan jadi tema utama: pilihan lama dan warna buatan sendiri dikosongkan sekali
 if (!localStorage.getItem('tema6')) { localStorage.removeItem('wAksen'); localStorage.removeItem('wLatar'); }
 pasangTema(localStorage.getItem('tema6') || 'hutan');
+// Aurora jadi latar utama: pilihan lama diganti sekali
+if (!localStorage.getItem('latarUtama')) { localStorage.setItem('latar', 'aurora'); localStorage.setItem('latarUtama', '1'); }
 setInterval(() => $('jam').textContent = jamKini() + ' WIB', 1000);
 
 const c = $('langit'), g = c.getContext('2d');
