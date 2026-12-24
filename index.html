@@ -3899,5 +3899,111 @@ body.menu-hilang #app .main-content{margin-left:0!important}
   if (kartu && grid) document.getElementById('absenSekarang').after(kartu, grid);
 })();
 </script>
+<style>
+#rekap .baris{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#rekap .baris>*{margin:0!important;width:auto;flex:0 1 auto}
+#barisJam{display:grid;grid-template-columns:minmax(0,1fr) 250px 270px;gap:14px;margin-bottom:16px;align-items:stretch}
+#barisJam>.card{margin:0}
+#kalMini h3,#catatMini h3{font-size:.95rem;margin-bottom:8px}
+#kalMini .kisi{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:.72rem}
+#kalMini .kisi span{padding:3px 0;border-radius:6px}
+#kalMini .merah{color:#f87171}
+#kalMini .kini{background:var(--tombol);color:var(--teks-tombol);font-weight:700}
+#catatMini{font-size:.8rem}
+#catatMini #dCatat{max-height:120px;overflow-y:auto}
+#catatMini input,#catatMini .btn{font-size:.8rem;padding:6px 8px;margin-bottom:4px}
+#catatMini small{font-size:.68rem}
+@media(max-width:1100px){#barisJam{grid-template-columns:1fr 1fr}#barisJam>.jamBesar{grid-column:1/-1}}
+@media(max-width:600px){#barisJam{grid-template-columns:1fr}}
+</style>
+<script>
+/* ===== Sapaan piket, notifikasi, tombol rekap, catatan & kalender mini ===== */
+(() => {
+  const el = id => document.getElementById(id);
+  const PESAN = { ubahRekap: 'Absensi diperbarui', hapusRekap: 'Absensi dihapus', simpanAkun: 'Akun tersimpan', hapusAkun: 'Akun dihapus',
+    agenda_simpan: 'Kegiatan tersimpan', agenda_hapus: 'Kegiatan dihapus', catatan_simpan: 'Catatan tersimpan', catatan_hapus: 'Catatan dihapus',
+    pengaturan_simpan: 'Pengaturan tersimpan', libur: 'Libur diperbarui', tandaiWa: 'Pesan WA ditandai terkirim',
+    kelas_wali: 'Wali kelas tersimpan', kelas_simpan: 'Data siswa tersimpan', kelas_hapus: 'Siswa dihapus', kelas_impor: 'Impor siswa selesai' };
+
+  const notifAsli = notif;
+  notif = (teks, jenis) => {
+    if (user?.role !== 'Admin' && String(teks).startsWith('Selamat datang')) return; // piket disapa setelah memilih nama
+    notifAsli(teks, jenis);
+  };
+  const apiAsli = api;
+  api = async (aksi, data) => {
+    const j = await apiAsli(aksi, data);
+    if (PESAN[aksi]) notif(j.pesan || (j.sukses ? PESAN[aksi] : 'Gagal menyimpan'), j.sukses ? 'sukses' : 'gagal');
+    if (aksi === 'piket_simpan' && j.sukses) {
+      const nama = (data.nama || []).join(' & ');
+      notifAsli('Selamat datang, ' + nama);
+      setTimeout(() => Swal.fire({ title: '🎉 Selamat datang', text: `${nama}. Selamat bertugas, semoga lancar.`, confirmButtonText: 'Terima kasih' }), 300);
+    }
+    return j;
+  };
+
+  // Kolom Aksi di paling kiri, tombol WA paling depan
+  const thAksi = el('thAksiRekap');
+  thAksi.parentElement.prepend(thAksi);
+  const tabelAsli = tabelRekap;
+  tabelRekap = () => {
+    tabelAsli();
+    thAksi.hidden = false;
+    for (const baris of el('tRekap').rows) {
+      const sel = baris.cells[8];
+      if (!sel) continue;
+      const wa = sel.querySelector('a[data-rekap], span.redup');
+      if (wa) sel.prepend(wa);
+      sel.style.whiteSpace = 'nowrap';
+      baris.prepend(sel);
+    }
+  };
+  tabelRekap();
+
+  // Catatan mini dan kalender mini di samping jam
+  const jam = document.querySelector('#beranda .jamBesar');
+  const catat = el('fCatat')?.closest('.card');
+  if (!jam || !catat) return;
+  const atas = Object.assign(document.createElement('div'), { id: 'barisJam' });
+  const kal = Object.assign(document.createElement('div'), { className: 'card', id: 'kalMini' });
+  jam.before(atas);
+  catat.id = 'catatMini';
+  atas.append(jam, kal, catat);
+  const gambar = () => {
+    const [th, bl, hr] = hariIni().split('-').map(Number);
+    const awal = new Date(th, bl - 1, 1).getDay(), jumlah = new Date(th, bl, 0).getDate();
+    const libur = (window.dataTambahan?.agenda || []).filter(a => a.jenis === 'Libur').map(a => a.tgl);
+    let sel = ['Mg', 'Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb'].map(h => `<b>${h}</b>`).join('') + '<span></span>'.repeat(awal);
+    for (let t = 1; t <= jumlah; t++) {
+      const tgl = `${hariIni().slice(0, 7)}-${String(t).padStart(2, '0')}`;
+      const merah = new Date(th, bl - 1, t).getDay() === 5 || libur.includes(tgl);
+      sel += `<span class="${t === hr ? 'kini' : ''} ${merah ? 'merah' : ''}">${t}</span>`;
+    }
+    kal.innerHTML = `<h3>${new Date(th, bl - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</h3><div class="kisi">${sel}</div>`;
+  };
+  gambar();
+  const kedua = tabelRekap;
+  tabelRekap = () => { kedua(); gambar(); };
+})();
+</script>
+<style>
+/* ===== Rapikan: catatan & kalender mini, tombol rekap ===== */
+#barisJam{grid-template-columns:minmax(0,1fr) 260px;grid-template-rows:auto 1fr;gap:10px}
+#barisJam>.jamBesar{grid-column:1;grid-row:1/span 2}
+#kalMini,#catatMini{grid-column:2;padding:10px 12px}
+#kalMini h3,#catatMini h3{margin:0 0 6px;font-size:.85rem}
+#kalMini .kisi{font-size:.68rem}#kalMini .kisi span{padding:2px 0}
+#catatMini #fCatat{margin:0 0 4px;gap:6px}
+#catatMini #fCatat input{flex:1;min-width:0;width:auto;margin:0}
+#catatMini #fCatat .btn{flex:none;width:auto;margin:0}
+#catatMini #dCatat{max-height:84px}
+#catatMini #dCatat label{padding:4px 2px;gap:6px}
+#catatMini #dCatat .btn{padding:2px 7px;margin:0}
+@media(max-width:1000px){#barisJam{grid-template-columns:1fr 1fr;grid-template-rows:auto}#barisJam>.jamBesar{grid-column:1/-1;grid-row:auto}#kalMini,#catatMini{grid-column:auto}}
+@media(max-width:600px){#barisJam{grid-template-columns:1fr}}
+#rekap .baris{margin:8px 0;row-gap:10px}
+#rekap .card>h3{margin-bottom:10px}
+#app:has(#rekap.active) #bGaya,body:has(#rekap.active) #bGaya{display:none}
+</style>
 </body>
 </html>
