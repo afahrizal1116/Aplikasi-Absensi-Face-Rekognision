@@ -1255,7 +1255,7 @@ let santri = [], rekap = [], grafik = [], kamera, modelSiap = false;
 async function api(aksi, data = {}) {
   const r = await fetch(API, { method: 'POST', body: JSON.stringify({ aksi, token, ...data }) });
   const j = await r.json();
-  if (j.keluar) { sessionStorage.clear(); await Swal.fire('Sesi habis', j.pesan, 'info'); location.reload(); }
+  if (j.keluar) { sessionStorage.clear(); localStorage.removeItem('dataAkhir'); await Swal.fire('Sesi habis', j.pesan, 'info'); location.reload(); }
   return j;
 }
 const jedaKetik = f => { let t; return () => { clearTimeout(t); t = setTimeout(f, 180); }; };
@@ -1285,14 +1285,14 @@ function masuk() {
   muat(); muatModel();
 }
 
-let sudahSegar = false;
+let sudahSegar = false, tampilAwal = false;
 function tampilTersimpan() {
   if (sudahSegar) return;
   try {
-    const j = JSON.parse(sessionStorage.getItem('dataAkhir'));
+    const j = JSON.parse(localStorage.getItem('dataAkhir'));
     if (!j?.santri) return;
     santri = j.santri; rekap = j.rekap.slice().reverse(); window.dataTambahan = j;
-    setTimeout(() => { if (!sudahSegar) { window.terapkanTambahan?.(); render(); } });
+    setTimeout(() => { if (!sudahSegar) { window.terapkanTambahan?.(); render(); tampilAwal = true; } });
   } catch {}
 }
 
@@ -1302,7 +1302,10 @@ async function muat() {
     const j = await api('data');
     if (!j.sukses) return Swal.fire('Gagal', j.pesan, 'error');
     sudahSegar = true;
-    try { sessionStorage.setItem('dataAkhir', JSON.stringify(j)); } catch {}
+    const teks = JSON.stringify(j), sama = tampilAwal && teks === localStorage.getItem('dataAkhir');
+    tampilAwal = false;
+    try { localStorage.setItem('dataAkhir', teks); } catch { localStorage.removeItem('dataAkhir'); }
+    if (sama) return;
     santri = j.santri; rekap = j.rekap.reverse();
     window.dataTambahan = j; window.terapkanTambahan?.();
   } catch {
@@ -1448,6 +1451,7 @@ $('fManual').onsubmit = e => {
 async function muatModel() {
   try {
     do await new Promise(r => setTimeout(r, 400)); while (document.querySelector('#sapa, #piket1'));
+    if (!$('pindai')?.classList.contains('active')) await new Promise(r => setTimeout(r, 1500));
     if (!window.faceapi) await new Promise(r => addEventListener('DOMContentLoaded', r, { once: true }));
     await Promise.all(['tinyFaceDetector', 'faceLandmark68Net', 'faceRecognitionNet'].map(n => faceapi.nets[n].loadFromUri(MODEL)));
     modelSiap = true; $('model').textContent = 'Model siap';
@@ -1524,7 +1528,7 @@ document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => {
 });
 
 $('sinkron').onclick = muat;
-$('keluar').onclick = () => { sessionStorage.clear(); localStorage.removeItem('cadangan'); location.reload(); };
+$('keluar').onclick = () => { sessionStorage.clear(); localStorage.removeItem('cadangan'); localStorage.removeItem('dataAkhir'); location.reload(); };
 function pasangTema(t) { document.body.dataset.theme = t; $('tema').value = t; localStorage.setItem('tema6', t); }
 $('tema').onchange = e => { pasangTema(e.target.value); gambarGrafik(); };
 
@@ -4190,9 +4194,10 @@ html body #rekap #tRekap td .redup{font-size:.75rem}
 #sapa h3{margin:4px 0;font-size:1rem;color:#fff}
 #sapa .nama{font-size:1.15rem;font-weight:800;color:#86efac;overflow-wrap:anywhere}
 #sapa button{position:relative;overflow:hidden;width:100%;min-height:48px;margin-top:12px;padding:12px;border:0;border-radius:12px;font:inherit;font-weight:800;cursor:pointer;color:#1f2937;background:#fde68a}
-#sapa button i{position:absolute;inset:0;background:#fbbf24;transform-origin:left;animation:spIsi 3s linear both}
+#sapa button i{position:absolute;inset:0;background:#fbbf24;transform-origin:left;animation:spIsi 5s linear both}
 #sapa button span{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
-#sapa button b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1f2937;color:#fde047;animation:spDetik 1s ease-out 3}
+#sapa button b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1f2937;color:#fde047;animation:spDetik 1s ease-out 5}
+@media(max-width:768px){.muncul{translate:0 10px}.muncul.tampil{translate:0 0;transition:opacity .2s,translate .2s}}
 body:has(#sapa) #app *,body:has(#sapa) #app *::before,body:has(#sapa) #app *::after{animation-play-state:paused!important}
 @media(max-width:600px){
 #sapa .kotak{width:min(310px,100%);padding:18px 16px}
@@ -4223,10 +4228,10 @@ window.sapa = nama => {
     <p class="salam" lang="ar" dir="rtl">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ</p>
     <h3>Assalamu’alaikum warahmatullahi wabarakatuh</h3><p>Selamat ${waktu}, Bapak/Ibu</p><p class="nama"></p>
     <p>Selamat datang di SiAbsen Ku MA Al Ikhlas Berbah. Semoga Allah memudahkan tugas Anda hari ini dan menjadikannya amal ibadah.</p>
-    <button type="button"><i></i><span>Bismillah, mulai <b>3</b></span></button></div>`;
+    <button type="button"><i></i><span>Bismillah, mulai <b>5</b></span></button></div>`;
   el.querySelector('.nama').textContent = nama;
   document.body.appendChild(el);
-  const tombol = el.querySelector('button'), angka = el.querySelector('b'), selesai = Date.now() + 3000;
+  const tombol = el.querySelector('button'), angka = el.querySelector('b'), selesai = Date.now() + 5000;
   const tutup = () => { clearInterval(hitung); el.remove(); };
   const hitung = setInterval(() => {
     const sisa = Math.ceil((selesai - Date.now()) / 1000);
