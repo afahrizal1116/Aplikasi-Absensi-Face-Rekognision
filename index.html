@@ -964,6 +964,13 @@ body:has(#sapa) #memuat,body:has(.swal2-backdrop-show) #memuat{top:calc(12px + e
 body:has(#sapa) #memuat i,body:has(.swal2-backdrop-show) #memuat i{width:22px;height:22px;border-width:3px}
 body:has(#sapa) #memuat i::after,body:has(.swal2-backdrop-show) #memuat i::after{inset:3px;border-width:2px}
 body:has(#sapa) #memuat span,body:has(.swal2-backdrop-show) #memuat span{font-size:.8rem}
+#memuat.beres i,#statusServer.beres i{display:grid;place-items:center;border:0;background:#22c55e;animation:munculMuat .3s ease-out}
+#memuat.beres i::after,#statusServer.beres i::after{content:'✓';position:static;border:0;animation:none;color:#fff;font:800 1em system-ui;font-style:normal}
+#memuat.beres span{animation:none;color:#86efac}
+body:has(#piket1) #memuat{display:none}
+#statusServer{position:fixed;left:50%;translate:-50% 0;z-index:2;display:flex;align-items:center;gap:8px;padding:8px 16px;border:1px solid #fde04788;border-radius:99px;background:linear-gradient(160deg,#0b3d2e,#0f2a4a);color:#fff;font-size:.82rem;font-weight:800;white-space:nowrap;box-shadow:0 6px 18px #0008;pointer-events:none;animation:munculMuat .25s ease-out}
+#statusServer i{width:20px;height:20px;border:3px solid #ffffff33;border-top-color:#fbbf24;border-radius:50%;animation:putarMuat .8s linear infinite}
+#statusServer.beres{color:#86efac;border-color:#22c55e}
 @keyframes munculMuat{from{opacity:0;scale:.85}}
 @keyframes denyutMuat{50%{opacity:.55}}
 @keyframes putarMuat{to{transform:rotate(360deg)}}
@@ -1275,10 +1282,23 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 let token = sessionStorage.getItem('token'), user = JSON.parse(sessionStorage.getItem('user') || 'null');
 let santri = [], rekap = [], grafik = [], kamera, modelSiap = false;
 
-let sedangMuat = 0;
+let sedangMuat = 0, jedaBeres;
+function dataSelesai() {
+  if (sedangMuat > 0) return;
+  const kotak = document.getElementById('memuat');
+  kotak.lastElementChild.textContent = 'Data Selesai Dimuat';
+  kotak.classList.add('beres');
+  kotak.hidden = false;
+  jedaBeres = setTimeout(() => {
+    kotak.lastElementChild.textContent = 'Server Terhubung';
+    jedaBeres = setTimeout(() => { kotak.hidden = true; kotak.classList.remove('beres'); }, 1600);
+  }, 1200);
+}
 function tandaMuat(teks, ubah) {
   sedangMuat += ubah;
   const kotak = document.getElementById('memuat');
+  clearTimeout(jedaBeres);
+  kotak.classList.remove('beres');
   if (teks) kotak.lastElementChild.textContent = teks;
   kotak.hidden = sedangMuat <= 0;
 }
@@ -1297,6 +1317,7 @@ async function api(aksi, data = {}) {
     clearTimeout(lambat);
     if (tampil) tandaMuat('', -1);
   }
+  if (aksi === 'data' && j.sukses) dataSelesai();
   if (j.keluar) { sessionStorage.clear(); localStorage.removeItem('dataAkhir'); await Swal.fire('Sesi habis', j.pesan, 'info'); location.reload(); }
   return j;
 }
@@ -3265,17 +3286,26 @@ body.menu-hilang #app .main-content{margin-left:0!important}
       let guru = [];
       try { guru = JSON.parse(localStorage.getItem('daftarGuru')) || []; } catch {}
       const opsi = awal => `<option value="">${guru.length ? awal : 'Memuat nama guru…'}</option>` + guru.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+      const statusServer = (teks, beres) => {
+        const wadah = Swal.getContainer(), kotak = Swal.getPopup();
+        if (!wadah || !kotak) return;
+        const tanda = el('statusServer') || wadah.appendChild(Object.assign(document.createElement('div'), { id: 'statusServer' }));
+        tanda.setAttribute('role', 'status');
+        tanda.className = beres ? 'beres' : '';
+        tanda.innerHTML = `<i></i><span>${teks}</span>`;
+        tanda.style.top = Math.max(8, kotak.offsetTop - tanda.offsetHeight - 10) + 'px';
+      };
       const isiNama = async () => {
         let d;
-        const tunggu = !guru.length;
-        if (tunggu) tandaMuat('Memuat Data…', 1);
+        statusServer('Memuat Data…');
         try { d = await api('piket_data'); } catch { d = { sukses: false }; }
-        finally { if (tunggu) tandaMuat('', -1); }
         if (!el('piket1')) return;
         if (!d.sukses) {
-          if (!guru.length) setTimeout(() => { if (el('piket1')) isiNama(); }, 3000);
+          statusServer('Server belum terhubung, mencoba lagi…');
+          setTimeout(() => { if (el('piket1')) isiNama(); }, 3000);
           return;
         }
+        statusServer('Server Terhubung', true);
         guru = d.guru;
         localStorage.setItem('daftarGuru', JSON.stringify(guru));
         ['piket1', 'piket2'].forEach((id, n) => {
