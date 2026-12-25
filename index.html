@@ -1669,7 +1669,7 @@ body #beranda .absen-sekarang{padding:15px;margin-bottom:14px;gap:14px}
         <button class="btn btn-accent" id="waLanjut"><i class="fa-brands fa-whatsapp"></i> Kirim WA berikutnya</button>
       </div>
     </div>
-    <div class="card tabel"><table><thead><tr><th>Tanggal</th><th>Waktu</th><th>NISN</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Keterangan</th><th>WA</th><th id="thAksiRekap">Aksi</th></tr></thead><tbody id="tRekap"></tbody></table></div>
+    <div class="card tabel"><h3><i class="fa-solid fa-circle-check"></i> Sudah absen</h3><table><thead><tr><th>Tanggal</th><th>Waktu</th><th>NISN</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Keterangan</th><th>WA</th><th id="thAksiRekap">Aksi</th></tr></thead><tbody id="tRekap"></tbody></table></div>
   </section>
 
   <section id="sekolah" class="page-section">
@@ -1944,7 +1944,7 @@ function gambarGrafik() {
 
 const terfilter = () => rekap.filter(r =>
   `${r.nama} ${r.nis} ${r.kelas}`.toLowerCase().includes($('cari').value.toLowerCase()) &&
-  (!$('fTgl').value || r.tanggal === $('fTgl').value));
+  (!$('fTgl').value || r.tanggal === $('fTgl').value) && r.status !== 'Belum Absen');
 
 function tabelRekap() {
   $('tRekap').innerHTML = terfilter().map(r => `<tr><td>${esc(r.tanggal)}</td><td>${esc(r.waktu)}</td><td>${esc(r.nis)}</td><td>${esc(r.nama)}</td><td>${esc(r.kelas)}</td><td>${esc(r.status)}</td><td>${esc(r.keterangan)}</td><td>${r.statusWa === 'TERKIRIM' ? 'Terkirim' : 'Belum'}</td></tr>`).join('') || '<tr><td colspan="8">Belum ada data.</td></tr>';
@@ -3381,20 +3381,29 @@ body.sisi-ringkas #bTema span{display:none}
   });
 
   // Halaman Manual: daftar santri yang tidak masuk
-  $('manual').insertAdjacentHTML('beforeend', `<div class="card tabel"><h3>Santri tidak masuk</h3><p class="redup" id="tmInfo"></p><input class="form-control" id="tmCari" placeholder="Cari nama atau kelas"><table><thead><tr><th>Nama</th><th>Kelas</th><th>Status</th><th>Kirim WA</th></tr></thead><tbody id="tTidakMasuk"></tbody></table></div>`);
+  $('manual').insertAdjacentHTML('beforeend', `<div class="card tabel"><h3><i class="fa-solid fa-hourglass-half"></i> Belum absen</h3><p class="redup" id="tmInfo"></p><input class="form-control" id="tmCari" placeholder="Cari nama atau kelas"><table><thead><tr><th>Nama</th><th>Kelas</th><th>Status</th><th>Kirim WA</th></tr></thead><tbody id="tTidakMasuk"></tbody></table></div>`);
 
   function tabelTidakMasuk() {
     const tgl = $('mTgl').value || hariIni();
     const cari = $('tmCari').value.toLowerCase();
     const hariItu = rekap.filter(r => r.tanggal === tgl);
-    const hadir = new Set(hariItu.filter(r => !ABSEN.includes(r.status)).map(r => r.nis));
-    const daftar = santri.filter(s => !hadir.has(s.nis) && `${s.nama} ${s.kelas}`.toLowerCase().includes(cari));
-    $('tmInfo').textContent = `Tanggal ${tgl}: ${daftar.length} santri`;
+    const sudah = new Set(hariItu.filter(r => r.status !== 'Belum Absen').map(r => r.nis));
+  const agenda = (window.dataTambahan?.agenda || []).filter(a => a.tgl === tgl);
+  const semuaLibur = new Date(tgl + 'T00:00:00Z').getUTCDay() === 5 ? { judul: 'Hari Jumat' } : agenda.find(a => a.jenis === 'Libur');
+  if (semuaLibur) {
+    $('tmInfo').textContent = `Tanggal ${tgl}: libur`;
+    $('tTidakMasuk').innerHTML = `<tr><td colspan="4"><b>LIBUR</b> · ${esc(semuaLibur.judul)}</td></tr>`;
+    return;
+  }
+  const liburKelas = k => agenda.some(a => a.id === `libur|${tgl}|${k}`);
+    const daftar = santri.filter(s => !sudah.has(s.nis) && `${s.nama} ${s.kelas}`.toLowerCase().includes(cari));
+    $('tmInfo').textContent = `Tanggal ${tgl}: ${daftar.filter(s => !liburKelas(s.kelas)).length} santri belum absen`;
     $('tTidakMasuk').innerHTML = daftar.map(s => {
       const r = hariItu.find(x => x.nis === s.nis);
+    if (liburKelas(s.kelas)) return `<tr><td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td><td>Libur</td><td>-</td></tr>`;
       const status = r ? r.status : 'Belum tercatat';
       return `<tr><td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td><td>${esc(status)}</td><td>${tombolWa(s.wa, pesan(s, r ? r.status : 'Belum tercatat hadir', tgl, '', r?.keterangan))}</td></tr>`;
-    }).join('') || '<tr><td colspan="4">Semua santri sudah masuk.</td></tr>';
+    }).join('') || '<tr><td colspan="4">Semua santri sudah absen.</td></tr>';
   }
   $('tmCari').oninput = tabelTidakMasuk;
   $('mTgl').addEventListener('change', tabelTidakMasuk);
@@ -4668,7 +4677,7 @@ html body table:has(#tStat) th,html body table:has(#tStat) td{padding:6px 1px!im
   const sasaran = () => {
     const hari = rekap.filter(r => r.tanggal === el('cpTgl').value);
     const nis = daftar => new Set(daftar.map(r => String(r.nis)));
-    const sudah = nis(hari), datang = nis(hari.filter(r => r.status === 'Berangkat' || r.status === 'Terlambat')), pulang = nis(hari.filter(r => r.status === 'Pulang'));
+    const sudah = nis(hari.filter(r => r.status !== 'Belum Absen')), datang = nis(hari.filter(r => r.status === 'Berangkat' || r.status === 'Terlambat')), pulang = nis(hari.filter(r => r.status === 'Pulang'));
     const k = el('cpKelas').value;
     // Kepulangan: hanya untuk siswa yang sudah hadir dan belum tercatat pulang
     const cocok = id => el('cpStatus').value === 'Pulang' ? datang.has(id) && !pulang.has(id) : !sudah.has(id);
