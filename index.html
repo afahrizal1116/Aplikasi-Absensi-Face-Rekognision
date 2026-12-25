@@ -4,13 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SiAbsen Ku — MA Al Ikhlas Berbah</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fredoka:wght@500;600;700&family=Comfortaa:wght@500;700&family=Pacifico&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js" defer></script>
 <style>
-        /* ==================== CSS STYLESHEET ==================== */
         :root {
             --primary-color: #1b3b6f;
             --secondary-color: #2196f3;
@@ -24,8 +26,6 @@
             --sidebar-width: 260px;
             --bg-gradient: linear-gradient(-45deg, #eef2f3, #e3eeff, #eef4ff, #e4efe9);
         }
-
-        /* TEMA DARK MODE */
         [data-theme="dark"] {
             --primary-color: #0f172a;
             --secondary-color: #38bdf8;
@@ -38,8 +38,6 @@
             --text-muted: #94a3b8;
             --bg-gradient: linear-gradient(-45deg, #0f172a, #1e293b, #0f172a, #020617);
         }
-
-        /* TEMA EMERALD (HIJAU) */
         [data-theme="emerald"] {
             --primary-color: #064e3b;
             --secondary-color: #10b981;
@@ -52,8 +50,6 @@
             --text-muted: #047857;
             --bg-gradient: linear-gradient(-45deg, #e6f4ea, #d1fae5, #ecfdf5, #a7f3d0);
         }
-
-        /* TEMA CYBERPUNK */
         [data-theme="cyberpunk"] {
             --primary-color: #2d0036;
             --secondary-color: #00f0ff;
@@ -66,48 +62,9 @@
             --text-muted: #b967ff;
             --bg-gradient: linear-gradient(-45deg, #120018, #2d0036, #410052, #180022);
         }
-
-        /* ====================================================================
-           TAMBAHAN BARU (tidak menghapus/mengganti kode asli di atas):
-           1. Sedikit memperkecil ukuran tampilan keseluruhan sesuai permintaan
-              (root font-size diturunkan dari default 16px -> 15px, karena
-              hampir seluruh ukuran di CSS ini memakai satuan rem sehingga
-              akan otomatis ikut mengecil secara proporsional).
-           2. Style untuk kontrol Zoom In / Zoom Out.
-           3. Style untuk tombol cepat toggle Mode Gelap / Terang.
-           ==================================================================== */
         html {
-            font-size: 15px; /* sebelumnya default browser 16px */
+            font-size: 15px;
         }
-
-        .zoom-control-box {
-            display: flex; align-items: center; gap: 4px; font-size: 0.8rem;
-            background: rgba(0,0,0,0.05); padding: 4px 8px; border-radius: 8px;
-        }
-        .zoom-control-box button {
-            border: none; background: rgba(0,0,0,0.08); color: var(--text-color);
-            width: 24px; height: 24px; border-radius: 6px; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; font-size: 0.75rem;
-            transition: background-color 0.2s, color 0.2s;
-        }
-        .zoom-control-box button:hover { background: var(--secondary-color); color: #fff; }
-        #zoom-level-label { min-width: 34px; text-align: center; font-weight: 600; font-size: 0.75rem; }
-
-        .theme-toggle-btn {
-            border: none; background: rgba(0,0,0,0.05); color: var(--text-color);
-            width: 32px; height: 32px; border-radius: 8px; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
-            transition: background-color 0.2s, color 0.2s;
-        }
-        .theme-toggle-btn:hover { background: var(--secondary-color); color: #fff; }
-        /* ==================== AKHIR TAMBAHAN BLOK CSS (SESI SEBELUMNYA) ==================== */
-
-        /* ============================================================================
-           TAMBAHAN SESI BARU: GRADASI AMBIENT PER HALAMAN + IKON BERANIMASI + NUANSA BARU
-           (murni tambahan CSS baru - tidak ada rule lama yang dihapus)
-           ============================================================================ */
-
-        /* ---- 1. GRADASI/AURORA WARNA BERBEDA DI SETIAP HALAMAN (page-section) ---- */
         .page-section { position: relative; }
         .page-section::before,
         .page-section::after {
@@ -137,32 +94,13 @@
             0% { transform: translate(0,0) scale(1); }
             100% { transform: translate(30px, -25px) scale(1.15); }
         }
-        /* Pastikan konten (card, dsb) tetap tampil jelas di atas gradasi ambient */
         .page-section > * { position: relative; z-index: 1; }
-
-        /* Nuansa warna aurora unik untuk setiap halaman */
-        #dashboard::before { background: radial-gradient(circle, #2196f3, transparent 70%); }
-        #dashboard::after  { background: radial-gradient(circle, #7c3aed, transparent 70%); }
-
-        #jadwal::before { background: radial-gradient(circle, #ff9800, transparent 70%); }
-        #jadwal::after  { background: radial-gradient(circle, #ff5252, transparent 70%); }
-
-        #daftarlagu::before { background: radial-gradient(circle, #ec4899, transparent 70%); }
-        #daftarlagu::after  { background: radial-gradient(circle, #8b5cf6, transparent 70%); }
 
         #manual::before { background: radial-gradient(circle, #14b8a6, transparent 70%); }
         #manual::after  { background: radial-gradient(circle, #22c55e, transparent 70%); }
 
         #profil::before { background: radial-gradient(circle, #f59e0b, transparent 70%); }
         #profil::after  { background: radial-gradient(circle, #eab308, transparent 70%); }
-
-        #wifi::before { background: radial-gradient(circle, #06b6d4, transparent 70%); }
-        #wifi::after  { background: radial-gradient(circle, #3b82f6, transparent 70%); }
-
-        #sistem::before { background: radial-gradient(circle, #6366f1, transparent 70%); }
-        #sistem::after  { background: radial-gradient(circle, #a855f7, transparent 70%); }
-
-        /* ---- 2. LIBRARY ANIMASI IKON KEREN (bisa dipakai lewat class tambahan) ---- */
         @keyframes iconFloatY {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-6px); }
@@ -185,12 +123,6 @@
             50% { background-position: 100% 50%; }
             100% { background-position: 0% 50%; }
         }
-
-        .icon-anim-float { display: inline-block; animation: iconFloatY 3s ease-in-out infinite; }
-        .icon-anim-glow { animation: iconGlowPulse 2.4s ease-in-out infinite; }
-        .icon-anim-spin { display: inline-block; animation: iconSpinSlow 6s linear infinite; }
-
-        /* Ikon judul utama tiap card-header dibuat "memukau": badge bulat gradasi + melayang + bercahaya */
         .card-header h3 i,
         .top-header h3 i {
             display: inline-flex;
@@ -206,20 +138,13 @@
             animation: iconFloatY 3s ease-in-out infinite, badgeGradientCycle 5s ease infinite;
             box-shadow: 0 3px 10px rgba(0,0,0,0.18);
         }
-
-        /* Ikon menu sidebar: efek hidup saat hover/aktif supaya terasa "bergerak" & interaktif */
         .nav-link i {
             display: inline-flex; transition: transform 0.3s ease;
         }
         .nav-link:hover i { animation: iconWiggle 0.5s ease; }
         .nav-link.active i { animation: iconFloatY 2.4s ease-in-out infinite; color: var(--accent-color); }
-
-        /* Ikon-ikon kecil pada info-box, vimi-box, dan grid-container ikut melayang pelan */
         .info-box i { animation: iconFloatY 3.4s ease-in-out infinite; }
         .vimi-box h4 i { animation: iconGlowPulse 2.6s ease-in-out infinite; }
-
-        /* Lapisan glow tambahan (::after) khusus untuk banner hero dashboard, lebih memukau,
-           tanpa mengganggu ::before glow yang sudah ada sebelumnya */
         .dashboard-hero-banner::after {
             content: '';
             position: absolute;
@@ -230,30 +155,19 @@
             pointer-events: none;
             animation: auroraDriftB 10s ease-in-out infinite alternate;
         }
-
-        /* Ikon lonceng sidebar & dashboard: gabungkan animasi ayun (asli) + efek bercahaya (baru) */
         .animated-bell-icon {
             animation: bellRing 3s ease infinite, iconGlowPulse 2.6s ease-in-out infinite;
         }
-
-        /* Ikon grafis hero banner: gabungkan animasi asli (bellRing) + melayang lembut (baru) */
         .hero-banner-graphic {
             animation: bellRing 4s ease infinite, iconFloatY 3.6s ease-in-out infinite;
         }
-
-        /* Ikon profil sekolah dibuat lebih hidup dengan efek bercahaya lembut */
         .profil-icon { animation: iconFloatY 3.6s ease-in-out infinite, iconGlowPulse 3s ease-in-out infinite; }
-
-        /* Judul h2 pada hero banner & profil ikut diberi sentuhan gradasi teks (nuansa baru) */
-        .hero-banner-content h2,
-        #profile-school-name {
+        .hero-banner-content h2 {
             background: linear-gradient(90deg, #ffffff 0%, var(--accent-color) 50%, #ffffff 100%);
             background-size: 200% auto;
             -webkit-background-clip: text; background-clip: text; color: transparent;
             animation: shimmerText 5s linear infinite;
         }
-
-        /* Efek hover kartu sedikit lebih "memukau": naik + gradasi tepi lembut */
         .card, .card-compact {
             transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
         }
@@ -261,8 +175,6 @@
             box-shadow: 0 12px 28px rgba(0,0,0,0.12);
             border-color: var(--secondary-color);
         }
-
-        /* Tombol utama diberi efek shimmer halus saat hover (nuansa baru, tanpa ganggu fungsi) */
         .btn { position: relative; overflow: hidden; }
         .btn::after {
             content: '';
@@ -274,25 +186,16 @@
             pointer-events: none;
         }
         .btn:hover::after { left: 125%; }
-
-        /* Badge status ESP32 sedikit berdenyut supaya lebih hidup */
-        .badge .dot { animation: badgeDotPulse 1.6s ease-in-out infinite; }
         @keyframes badgeDotPulse {
             0%, 100% { opacity: 1; transform: scale(1); }
             50% { opacity: 0.5; transform: scale(1.35); }
         }
-        /* Ikon-ikon kecil pada header kartu statistik dashboard (Waktu, Bel Selanjutnya, Suhu, Status Audio)
-           dibuat melayang lembut di dalam chip bulat transparan supaya terasa hidup, tanpa mengubah warna
-           ikon aslinya (icon-acc / icon-sec / icon-success bawaan tetap dipakai) */
         .card-header > i {
             display: inline-flex; align-items: center; justify-content: center;
             width: 30px; height: 30px; border-radius: 50%;
             background: rgba(0,0,0,0.06);
             animation: iconFloatY 3.2s ease-in-out infinite;
         }
-        /* ==================== AKHIR TAMBAHAN BLOK CSS (GRADASI & ANIMASI IKON) ==================== */
-
-        /* CUSTOM CURSOR EFFECT STYLES */
         body {
             cursor: default;
         }
@@ -387,11 +290,6 @@
             transform-origin: top center;
         }
 
-        .bell-ringing-active {
-            animation: bellRing 0.5s ease infinite !important;
-            color: var(--accent-color) !important;
-        }
-
         @keyframes shimmerText {
             0% { background-position: -200% center; }
             100% { background-position: 200% center; }
@@ -410,16 +308,6 @@
             0% { transform: translateY(0px); box-shadow: 0 4px 15px rgba(33, 150, 243, 0.1); }
             50% { transform: translateY(-6px); box-shadow: 0 10px 25px rgba(33, 150, 243, 0.25); }
             100% { transform: translateY(0px); box-shadow: 0 4px 15px rgba(33, 150, 243, 0.1); }
-        }
-
-        .projectile-card {
-            animation: projectileFloat 4s ease-in-out infinite;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .projectile-card:hover {
-            transform: translateY(-10px) scale(1.02);
-            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
         }
 
         .app-bg-bubbles {
@@ -447,8 +335,6 @@
             0% { transform: translateY(0) rotate(0deg); opacity: 0.8; border-radius: 50%; }
             100% { transform: translateY(-1200px) rotate(720deg); opacity: 0; border-radius: 30%; }
         }
-
-        /* STYLES NOTIFIKASI TOAST MELAYANG */
         #toast-container {
             position: fixed;
             top: 20px;
@@ -566,25 +452,6 @@
         .header-title h1 { font-size: 1.3rem; }
         .header-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
-        .theme-selector-box {
-            display: flex; align-items: center; gap: 6px; font-size: 0.8rem;
-            background: rgba(0,0,0,0.05); padding: 4px 10px; border-radius: 8px;
-        }
-        .theme-selector-box select {
-            border: none; background: transparent; font-size: 0.8rem; font-weight: 600;
-            color: var(--text-color); outline: none; cursor: pointer;
-        }
-
-        .badge {
-            padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; display: flex;
-            align-items: center; gap: 6px; font-weight: 500;
-        }
-        .badge-success { background-color: rgba(76, 175, 80, 0.15); color: var(--success-color); border: 1px solid var(--success-color); }
-        .badge-danger { background-color: rgba(244, 67, 54, 0.15); color: var(--danger-color); border: 1px solid var(--danger-color); }
-        .badge .dot { width: 8px; height: 8px; border-radius: 50%; }
-        .badge-success .dot { background-color: var(--success-color); }
-        .badge-danger .dot { background-color: var(--danger-color); }
-
         .page-section { display: none; }
         .page-section.active { display: block; animation: fadeIn 0.4s ease-in-out; }
 
@@ -616,281 +483,13 @@
         .icon-acc { color: var(--accent-color); }
         .icon-success { color: var(--success-color); }
 
-        .status-audio-flex { display: flex; justify-content: space-between; align-items: center; }
-        .status-ready { font-size: 1.1rem; color: var(--success-color); }
-
-        .equalizer-container { display: flex; align-items: flex-end; gap: 3px; height: 25px; }
-        .eq-bar { width: 5px; background-color: var(--success-color); border-radius: 2px; animation: bounce 0.8s ease-in-out infinite alternate; }
-        .eq-bar:nth-child(1) { height: 40%; animation-delay: 0.1s; }
-        .eq-bar:nth-child(2) { height: 80%; animation-delay: 0.3s; }
-        .eq-bar:nth-child(3) { height: 60%; animation-delay: 0.2s; }
-        .eq-bar:nth-child(4) { height: 100%; animation-delay: 0.4s; }
-
-        .eq-stopped .eq-bar { animation: none !important; height: 20% !important; }
-
         @keyframes bounce { 0% { height: 15%; } 100% { height: 100%; } }
-
-        /* KONTROL VOLUME SLIDER */
-        .volume-control-box {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            margin-top: 10px;
-            background: rgba(0,0,0,0.03);
-            padding: 12px 16px;
-            border-radius: 10px;
-            border: 1px solid rgba(0,0,0,0.05);
-        }
-
-        .volume-slider {
-            -webkit-appearance: none;
-            width: 100%;
-            height: 8px;
-            border-radius: 5px;
-            background: #ddd;
-            outline: none;
-            transition: background 0.3s;
-        }
-
-        .volume-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background: var(--secondary-color);
-            cursor: pointer;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-            transition: transform 0.2s, background 0.2s;
-        }
-
-        .volume-slider::-webkit-slider-thumb:hover {
-            transform: scale(1.2);
-            background: var(--accent-color);
-        }
-
-        .vol-badge {
-            min-width: 45px;
-            text-align: center;
-            font-weight: 700;
-            background: var(--primary-color);
-            color: #fff;
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-        }
-
-        .vol-preset-btn {
-            padding: 6px 12px;
-            font-size: 0.78rem;
-            border-radius: 6px;
-            border: 1px solid rgba(0,0,0,0.1);
-            background: rgba(255,255,255,0.7);
-            cursor: pointer;
-            font-weight: 600;
-            transition: all 0.2s;
-        }
-        .vol-preset-btn:hover {
-            background: var(--secondary-color);
-            color: #fff;
-        }
-
-        .chart-wrapper { position: relative; height: 260px; }
-
-        /* FITUR KALENDER STYLES YANG DIPERKECIL AGAR PAS & TIDAK TERLALU BESAR */
-        .calendar-card-wrapper {
-            background: linear-gradient(135deg, var(--card-bg), rgba(33, 150, 243, 0.05));
-            border: 1px solid rgba(33, 150, 243, 0.2);
-            border-radius: 14px;
-            padding: 14px 16px;
-            box-shadow: 0 6px 18px rgba(0,0,0,0.05);
-            margin-bottom: 20px;
-            max-width: 480px;
-        }
-
-        .calendar-header-box {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-
-        .calendar-header-box h3 {
-            font-size: 0.92rem;
-            color: var(--primary-color);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .calendar-nav-btns {
-            display: flex;
-            gap: 4px;
-        }
-
-        .calendar-nav-btn {
-            background: rgba(33, 150, 243, 0.15);
-            border: none;
-            color: var(--secondary-color);
-            width: 26px;
-            height: 26px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 0.75rem;
-            transition: 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .calendar-nav-btn:hover {
-            background: var(--secondary-color);
-            color: #fff;
-            transform: scale(1.08);
-        }
-
-        .calendar-month-title {
-            font-weight: 600;
-            font-size: 0.85rem;
-            color: var(--text-color);
-        }
-
-        .calendar-weekdays {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            text-align: center;
-            font-weight: 600;
-            font-size: 0.7rem;
-            color: var(--text-muted);
-            margin-bottom: 6px;
-        }
-
-        .calendar-days-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 4px;
-        }
-
-        .calendar-day-cell {
-            aspect-ratio: 1;
-            max-height: 32px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.75rem;
-            font-weight: 500;
-            border-radius: 6px;
-            background: rgba(0,0,0,0.02);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            position: relative;
-            border: 1px solid transparent;
-        }
-
-        .calendar-day-cell:hover {
-            background: rgba(33, 150, 243, 0.12);
-            border-color: var(--secondary-color);
-            transform: translateY(-2px);
-        }
-
-        .calendar-day-cell.inactive {
-            color: var(--text-muted);
-            opacity: 0.35;
-        }
-
-        .calendar-day-cell.today {
-            background: var(--accent-color);
-            color: #fff;
-            font-weight: 700;
-            box-shadow: 0 3px 8px rgba(255, 152, 0, 0.4);
-        }
-
-        .calendar-day-cell.has-event::after {
-            content: '';
-            width: 4px;
-            height: 4px;
-            background-color: var(--success-color);
-            border-radius: 50%;
-            position: absolute;
-            bottom: 2px;
-        }
-
-        .calendar-day-cell.today.has-event::after {
-            background-color: #fff;
-        }
-
-        /* ==================== TAMBAHAN: KALENDER FUNGSIONAL (dot multi-kategori) ==================== */
-        /* Menggantikan titik tunggal has-event lama dengan beberapa titik kecil berwarna
-           agar satu tanggal bisa menampilkan lebih dari 1 kategori sekaligus:
-           merah = hari libur, biru = ada jadwal bel, oranye = rapat, ungu = kegiatan lain */
-        .calendar-day-cell { flex-direction: column; gap: 2px; }
-        .cal-daynum { line-height: 1; }
-        .cal-dots { display: flex; gap: 2px; height: 5px; align-items: center; justify-content: center; }
-        .cal-dot { width: 4.5px; height: 4.5px; border-radius: 50%; display: inline-block; }
-        .cal-dot.libur { background-color: var(--danger-color); }
-        .cal-dot.bel { background-color: var(--secondary-color); }
-        .cal-dot.rapat { background-color: var(--accent-color); }
-        .cal-dot.lainnya { background-color: #9c27b0; }
-        .calendar-day-cell.today .cal-dot { box-shadow: 0 0 0 1px rgba(255,255,255,0.6); }
-        .calendar-day-cell.is-holiday { background: rgba(244, 67, 54, 0.08); border-color: rgba(244, 67, 54, 0.25); }
-
-        /* Daftar ringkas hari libur bulan berjalan, tampil di bawah grid kalender */
-        .calendar-holiday-list { margin-top: 10px; border-top: 1px dashed rgba(128,128,128,0.25); padding-top: 8px; max-height: 110px; overflow-y: auto; }
-        .calendar-holiday-list .cal-holiday-item { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--text-color); padding: 3px 0; }
-        .calendar-holiday-list .cal-holiday-item .dot-mark { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-        .calendar-holiday-list .cal-holiday-item .h-date { color: var(--text-muted); min-width: 62px; flex-shrink: 0; }
-        .calendar-holiday-list-empty { font-size: 0.72rem; color: var(--text-muted); font-style: italic; padding: 4px 0; }
-        .calendar-add-event-btn { background: rgba(33,150,243,0.12); border: none; color: var(--secondary-color); width: 26px; height: 26px; border-radius: 6px; cursor: pointer; font-size: 0.75rem; transition: 0.2s; }
-        .calendar-add-event-btn:hover { background: var(--secondary-color); color: #fff; transform: scale(1.08); }
-
-        /* ==================== TAMBAHAN: WIDGET PENGINGAT KECIL DI DASHBOARD ==================== */
-        .reminder-widget-card { background: linear-gradient(135deg, var(--card-bg), rgba(255, 152, 0, 0.05)); border: 1px solid rgba(255, 152, 0, 0.2); border-radius: 14px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(0,0,0,0.05); margin-bottom: 20px; }
-        .reminder-widget-card .card-header h3 { font-size: 0.88rem; }
-        .reminder-list { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; max-height: 150px; overflow-y: auto; }
-        .reminder-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(0,0,0,0.03); font-size: 0.75rem; }
-        .reminder-item .reminder-icon { width: 26px; height: 26px; border-radius: 7px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-size: 0.72rem; }
-        .reminder-item .reminder-icon.libur { background: var(--danger-color); }
-        .reminder-item .reminder-icon.rapat { background: var(--accent-color); }
-        .reminder-item .reminder-icon.lainnya { background: #9c27b0; }
-        .reminder-item .reminder-text strong { display: block; font-size: 0.76rem; }
-        .reminder-item .reminder-text span { color: var(--text-muted); font-size: 0.68rem; }
-        .reminder-empty { font-size: 0.75rem; color: var(--text-muted); font-style: italic; text-align: center; padding: 10px 0; }
-
-        /* ==================== TAMBAHAN: DETAIL HARI PADA MODAL KALENDER ==================== */
-        .day-detail-section { margin-bottom: 12px; }
-        .day-detail-section h4 { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.03em; }
-        .day-detail-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: rgba(0,0,0,0.03); border-radius: 8px; padding: 7px 10px; font-size: 0.8rem; margin-bottom: 6px; }
-        .day-detail-item .del-btn { background: none; border: none; color: var(--danger-color); cursor: pointer; font-size: 0.85rem; }
-
-        /* ==================== TAMBAHAN: HALAMAN REKAP DATA (PRINT A4) ==================== */
-        .rekap-preview-box { background: #fff; color: #1a1a1a; border-radius: 10px; padding: 28px 32px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); max-width: 800px; margin: 0 auto; }
-        .rekap-preview-box h2, .rekap-preview-box h3, .rekap-preview-box h4 { color: #1a1a1a; }
-        .rekap-header-title { text-align: center; border-bottom: 3px solid #1b3b6f; padding-bottom: 12px; margin-bottom: 18px; }
-        .rekap-header-title h2 { font-size: 1.15rem; margin-bottom: 2px; }
-        .rekap-header-title p { font-size: 0.8rem; color: #555; }
-        .rekap-section { margin-bottom: 20px; }
-        .rekap-section h3 { font-size: 0.95rem; border-left: 4px solid #2196f3; padding-left: 8px; margin-bottom: 8px; }
-        .rekap-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
-        .rekap-table th, .rekap-table td { border: 1px solid #ccc; padding: 5px 8px; text-align: left; }
-        .rekap-table th { background: #1b3b6f; color: #fff; }
-        .rekap-table tbody tr:nth-child(even) { background: #f4f6f9; }
-        .rekap-footer-sign { display: flex; justify-content: space-between; margin-top: 40px; font-size: 0.8rem; }
-        .rekap-footer-sign .sign-box { text-align: center; width: 220px; }
-        .rekap-footer-sign .sign-line { margin-top: 60px; border-top: 1px solid #333; padding-top: 4px; }
-        .rekap-toolbar { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 14px; max-width: 800px; margin-left: auto; margin-right: auto; }
 
         @media print {
             @page { size: A4; margin: 14mm; }
             body * { visibility: hidden; }
-            #rekap-print-area, #rekap-print-area * { visibility: visible; }
-            #rekap-print-area { position: absolute; top: 0; left: 0; width: 100%; }
-            .rekap-preview-box { box-shadow: none; padding: 0; max-width: 100%; }
-            .rekap-toolbar, .sidebar, .mobile-nav, .top-header { display: none !important; }
+            .sidebar, .mobile-nav, .top-header { display: none !important; }
         }
-
-        /* DESAIN HERO BANNER GRAFIS & KARTU DASHBOARD MENARIK */
         .dashboard-hero-banner {
             background: linear-gradient(135deg, var(--primary-color) 0%, #0f172a 100%);
             border-radius: 16px;
@@ -918,35 +517,13 @@
         .hero-banner-content { z-index: 2; max-width: 65%; }
         .hero-banner-content h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 6px; }
         .hero-banner-content p { font-size: 0.83rem; color: rgba(255,255,255,0.85); line-height: 1.5; }
-        
+
         .hero-banner-graphic {
             z-index: 2;
             font-size: 4rem;
             color: var(--accent-color);
             filter: drop-shadow(0 0 15px rgba(255,152,0,0.5));
             animation: bellRing 4s ease infinite;
-        }
-
-        .dashboard-row-flex {
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-
-        .dashboard-row-flex > div {
-            flex: 1;
-            min-width: 300px;
-        }
-
-        .info-card-box {
-            background: rgba(255,255,255,0.03);
-            border-left: 4px solid var(--secondary-color);
-            padding: 12px 16px;
-            border-radius: 8px;
-            margin-top: 10px;
-            font-size: 0.83rem;
-            color: var(--text-color);
-            line-height: 1.5;
         }
 
         .form-group { margin-bottom: 15px; }
@@ -960,40 +537,10 @@
         }
         .btn:hover { opacity: 0.9; transform: translateY(-2px); }
         .btn-accent { background-color: var(--accent-color); color: #fff; }
-        .btn-secondary { background-color: #6c757d; color: #fff; }
-        .btn-success { background-color: var(--success-color); color: white; }
-        .btn-danger { background-color: var(--danger-color); color: white; }
         .btn-block { width: 100%; justify-content: center; }
-
-        .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 6px; }
-
-        .btn-action {
-            padding: 5px 8px; border: none; border-radius: 5px; cursor: pointer;
-            font-size: 0.78rem; display: inline-flex; align-items: center; gap: 4px; transition: 0.2s;
-        }
-        .btn-action:hover { transform: scale(1.05); }
-        .btn-warning { background-color: #ffb300; color: #fff; }
-
-        .mode-selector {
-            display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.05);
-            padding: 8px 15px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1);
-        }
-        .mode-selector select { border: none; background: transparent; font-weight: 600; color: var(--primary-color); outline: none; cursor: pointer; }
-
-        .tag-mode { padding: 3px 8px; border-radius: 5px; font-size: 0.75rem; font-weight: 600; }
-        .tag-normal { background: rgba(33, 150, 243, 0.15); color: var(--secondary-color); }
-        .tag-ujian { background: rgba(244, 67, 54, 0.15); color: var(--danger-color); }
-        .tag-ramadan { background: rgba(76, 175, 80, 0.15); color: var(--success-color); }
-
-        .table-responsive { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
         th, td { padding: 10px 12px; border-bottom: 1px solid rgba(0,0,0,0.08); text-align: left; }
         th { background-color: rgba(0, 0, 0, 0.04); color: var(--primary-color); }
-
-        .code-badge {
-            background-color: var(--primary-color); color: #fff; padding: 3px 7px;
-            border-radius: 5px; font-family: monospace; font-weight: 600; font-size: 0.82rem;
-        }
 
         .profil-card { text-align: center; }
         .profil-icon { font-size: 3.5rem; color: var(--primary-color); margin-bottom: 10px; }
@@ -1005,20 +552,10 @@
         .info-box { background: rgba(0, 0, 0, 0.03); padding: 15px; border-radius: 10px; text-align: center; }
         .info-box i { font-size: 1.5rem; color: var(--secondary-color); margin-bottom: 5px; }
 
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 2000;
-            backdrop-filter: blur(4px);
-        }
-        .modal-box { background: var(--card-bg); color: var(--text-color); padding: 25px; border-radius: 12px; width: 90%; max-width: 450px; border: 1px solid rgba(255,255,255,0.2); animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        
         @keyframes modalPop {
             from { transform: scale(0.8); opacity: 0; }
             to { transform: scale(1); opacity: 1; }
         }
-
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        .close-modal { font-size: 1.5rem; cursor: pointer; }
 
         .mobile-nav {
             display: none; position: fixed; bottom: 0; left: 0; width: 100%;
@@ -1037,19 +574,7 @@
             .card-header { flex-direction: column; align-items: flex-start; }
             .hero-banner-content { max-width: 100%; }
             .hero-banner-graphic { display: none; }
-            .calendar-card-wrapper { max-width: 100%; }
         }
-
-        /* ============================================================================
-           TAMBAHAN SESI TERBARU (murni tambahan baru — tidak menghapus/mengubah rule lama):
-           1. Wrapper + tombol "mata" untuk lihat/sembunyikan isian Password (login & WiFi).
-           2. Animasi & transisi tambahan yang lebih memukau untuk SEMUA tombol menu
-              (btn, btn-action, btn-sm) baik pada menu Tambah, Edit, Hapus, maupun lainnya.
-           3. Transisi baru untuk sidebar nav-link, mobile-link, dan perpindahan halaman
-              agar terasa lebih hidup & mulus.
-           ============================================================================ */
-
-        /* ---- 1. TOGGLE LIHAT PASSWORD ---- */
         .password-field-wrapper { position: relative; }
         .password-field-wrapper .form-control { padding-right: 42px; }
         .password-toggle-eye {
@@ -1070,9 +595,7 @@
             60% { transform: scale(1.25) rotate(5deg); opacity: 1; }
             100% { transform: scale(1) rotate(0deg); }
         }
-
-        /* ---- 2. ANIMASI TOMBOL MENU (Tambah / Edit / Hapus / Simpan / semua .btn) ---- */
-        .btn, .btn-action, .btn-sm, .btn-logout, .mobile-link, .nav-link, .theme-toggle-btn, .zoom-control-box button {
+        .btn, .btn-logout, .mobile-link, .nav-link {
             transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
                         box-shadow 0.25s ease, background-color 0.25s ease,
                         color 0.25s ease, filter 0.25s ease, opacity 0.25s ease;
@@ -1083,35 +606,17 @@
             filter: brightness(1.05);
         }
         .btn:active { transform: translateY(0) scale(0.96); box-shadow: 0 3px 8px rgba(0,0,0,0.15); }
-
-        .btn-action:hover {
-            transform: scale(1.12) translateY(-2px) rotate(-1deg);
-            box-shadow: 0 6px 14px rgba(0,0,0,0.2);
-            filter: brightness(1.08);
-        }
-        .btn-action:active { transform: scale(0.92) rotate(0deg); }
-
-        /* Efek "pop-in" saat tombol pertama kali muncul di layar (misal saat ganti halaman/menu) */
-        .page-section.active .btn,
-        .page-section.active .btn-action {
+        .page-section.active .btn {
             animation: btnPopIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
         }
-        .page-section.active .grid-container > *:nth-child(1) .btn-action,
-        .page-section.active table tbody tr:nth-child(1) .btn-action { animation-delay: 0.02s; }
-        .page-section.active table tbody tr:nth-child(2) .btn-action { animation-delay: 0.06s; }
-        .page-section.active table tbody tr:nth-child(3) .btn-action { animation-delay: 0.10s; }
-        .page-section.active table tbody tr:nth-child(4) .btn-action { animation-delay: 0.14s; }
-        .page-section.active table tbody tr:nth-child(5) .btn-action { animation-delay: 0.18s; }
         @keyframes btnPopIn {
             0% { opacity: 0; transform: translateY(8px) scale(0.85); }
             100% { opacity: 1; transform: translateY(0) scale(1); }
         }
-
-        /* Ripple lingkaran lembut saat tombol utama ditekan (khusus tombol Tambah/Simpan beraksen) */
-        .btn-accent, .btn-success, .btn-danger, .btn-warning {
+        .btn-accent {
             position: relative; overflow: hidden;
         }
-        .btn-accent::before, .btn-success::before, .btn-danger::before, .btn-warning::before {
+        .btn-accent::before {
             content: ''; position: absolute; top: 50%; left: 50%;
             width: 0; height: 0; border-radius: 50%;
             background: rgba(255,255,255,0.5);
@@ -1119,12 +624,9 @@
             transition: width 0.45s ease, height 0.45s ease, opacity 0.45s ease;
             opacity: 0; pointer-events: none;
         }
-        .btn-accent:active::before, .btn-success:active::before,
-        .btn-danger:active::before, .btn-warning:active::before {
+        .btn-accent:active::before {
             width: 220px; height: 220px; opacity: 1; transition: 0s;
         }
-
-        /* ---- 3. TRANSISI MENU SIDEBAR / MOBILE NAV LEBIH MEMUKAU ---- */
         .nav-link {
             position: relative;
         }
@@ -1140,8 +642,6 @@
         .mobile-link i { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.3s ease; }
         .mobile-link:hover i, .mobile-link.active i { transform: translateY(-4px) scale(1.15); }
         .mobile-link:active i { transform: scale(0.85); }
-
-        /* Perpindahan antar halaman (page-section) dibuat sedikit lebih dramatis */
         .page-section.active {
             animation: pageSlideFadeIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
         }
@@ -1149,8 +649,6 @@
             0% { opacity: 0; transform: translateY(16px) scale(0.99); }
             100% { opacity: 1; transform: translateY(0) scale(1); }
         }
-
-        /* Card dashboard/menu tampil bertahap (stagger) supaya lebih hidup saat halaman dibuka */
         .page-section.active .grid-container > * {
             animation: cardRiseIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
@@ -1162,19 +660,11 @@
             0% { opacity: 0; transform: translateY(18px); }
             100% { opacity: 1; transform: translateY(0); }
         }
-
-        /* Modal dibuat masuk dengan sedikit "bounce" agar lebih memukau (tanpa mengubah rule modal lama) */
-        .modal-overlay.active .modal-content,
-        .modal-overlay[style*="flex"] .modal-content {
-            animation: modalPopBounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
         @keyframes modalPopBounce {
             0% { opacity: 0; transform: scale(0.85) translateY(10px); }
             60% { opacity: 1; transform: scale(1.03) translateY(-2px); }
             100% { opacity: 1; transform: scale(1) translateY(0); }
         }
-
-        /* Input form (termasuk password) diberi highlight lembut saat difokus */
         .form-control {
             transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
         }
@@ -1182,9 +672,6 @@
             border-color: var(--secondary-color);
             box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.18);
         }
-        /* ==================== AKHIR TAMBAHAN SESI TERBARU ==================== */
-    
-/* ===== Penyesuaian SiAbsen ===== */
 html{scroll-behavior:smooth;scroll-padding-top:110px}
 .hidden{display:none}
 #app{min-width:0}.main-content{min-width:0}
@@ -1199,8 +686,7 @@ html{scroll-behavior:smooth;scroll-padding-top:110px}
 video{width:100%;max-width:480px;display:block;margin:0 auto 12px;border-radius:16px;transform:scaleX(-1);border:2px solid var(--secondary-color)}
 .jamBesar{display:flex;justify-content:center;align-items:center;gap:26px;flex-wrap:wrap;text-align:center}
 .cincin{width:180px;height:180px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent-color) var(--detik,0deg),#8883 0);box-shadow:0 0 28px color-mix(in srgb,var(--secondary-color) 45%,transparent)}
-.cincin div{width:158px;height:158px;border-radius:50%;background:var(--bg-color);display:grid;place-items:center;font-size:1.7rem;font-weight:700}
-#tanggalBesar{font-size:1.3rem;font-weight:700}.spanduk{border-left:5px solid var(--accent-color);font-weight:600}
+.cincin div{width:158px;height:158px;border-radius:50%;background:var(--bg-color);display:grid;place-items:center;font-size:1.7rem;font-weight:700}.spanduk{border-left:5px solid var(--accent-color);font-weight:600}
 #langit{position:fixed;inset:0;pointer-events:none;z-index:0}
 #beranda::before{background:radial-gradient(circle,#2196f3,transparent 70%)}#pindai::before,#santri::before{background:radial-gradient(circle,#10b981,transparent 70%)}#rekap::before,#manual::before{background:radial-gradient(circle,#ff9800,transparent 70%)}
 .btn .riak{position:absolute;border-radius:50%;background:#fff7;width:14px;height:14px;translate:-50% -50%;animation:riak .6s forwards;pointer-events:none}@keyframes riak{to{scale:14;opacity:0}}
@@ -1287,13 +773,11 @@ html.tanpa-halus{scroll-behavior:auto}
 body.tanpa-atas #keAtas{display:none}
 .absen-sekarang{display:flex;align-items:center;justify-content:center;gap:18px;width:100%;margin-bottom:16px;padding:22px;border:0;border-radius:24px;cursor:pointer;color:#fff;text-align:left;background:linear-gradient(135deg,#059669,#2563eb);box-shadow:0 12px 30px #2563eb55}
 .absen-sekarang i{font-size:2.4rem}.absen-sekarang b{display:block;font-size:1.5rem;color:#fff}.absen-sekarang small{color:#fff}.absen-sekarang:hover{filter:brightness(1.1)}
-/* mode ringan */
 *{transition:none}button,a,.card,.btn,.turun ul,#panelGaya,#keAtas,.isi-hari i,.batang i{transition:transform .2s,translate .2s,opacity .2s,background-color .2s,border-color .2s,visibility .2s,width .4s}
 *,*::before,*::after{backdrop-filter:none!important}
 .page-section::before,.page-section::after,.app-bg-bubbles{display:none}
 body,[data-latar="aurora"],[data-latar="kotak"],#beranda .dashboard-hero-banner{animation:none}
 @media(max-width:900px){#langit{display:none}}
-/* ===== Tampilan HP ===== */
 @media(max-width:768px){
 html,body{overflow-x:clip}
 html{scroll-padding-top:70px}
@@ -1326,11 +810,8 @@ html{scroll-padding-top:70px}
 @media(max-width:560px){#rekap .card>.baris{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#rekap .card>.baris .btn{width:100%;margin:0;padding-left:8px;padding-right:8px;font-size:.8rem}}
 @media(max-width:360px){.alat-hp #zNormal{display:none}.header-controls #bTurun{font-size:0}#bTurun i{font-size:.9rem}}
 @media(min-width:769px){.alat-hp{display:contents}}
-/* ===== Font ===== */
 body,input,select,textarea,button,.btn,.swal2-popup,h1,h2,h3,h4,.angka,#jamBesar,.ubin b,#salam,.mobile-link,.nav-link{font-family:'Nunito',system-ui,sans-serif!important}
 h1,h2,h3,h4,.angka,#jamBesar,.ubin b{letter-spacing:-.3px}
-
-/* ===== Tombol 2D ===== */
 body .btn,body .swal2-styled,body .btn-logout,.pilihan button,.tabel button,.pintas button,.absen-sekarang,#keAtas,#bGaya,.kal button{
   --warna:var(--secondary-color);border-radius:10px;font-weight:700;box-shadow:none!important;text-shadow:none;
   transition:filter .2s,background-color .2s,border-color .2s,transform .2s,opacity .2s,visibility .2s}
@@ -1349,8 +830,6 @@ body .absen-sekarang{background:var(--secondary-color);border-radius:16px}
 .pintas button i{box-shadow:none}
 .mobile-link{border-radius:10px;padding:3px 0}
 .mobile-link.active{color:#fff;background:var(--secondary-color)}
-
-/* ===== Panel waktu ===== */
 .jamBesar{gap:30px}
 .panel-waktu{flex:1 1 260px;max-width:440px;min-width:0}
 #salam{font-size:1.5rem;font-weight:700;color:var(--secondary-color);margin-bottom:8px}
@@ -1366,8 +845,6 @@ body .absen-sekarang{background:var(--secondary-color);border-radius:16px}
 .top-header{background:var(--bg-color)!important}
 body .absen-sekarang{margin-bottom:22px}
 @media(max-width:400px){.u-tgl{flex-wrap:wrap}.u-tgl>div,.u-tgl>div:nth-child(3){flex:1 1 40%}.header-title h1{font-size:1rem}}
-
-/* ===== Judul, font, dan kartu kelas ===== */
 h1,h2,h3,h4,.angka,#jamBesar,.ubin b,#salam,.nav-link,.swal2-title,#kTab .btn{font-family:'Fredoka','Nunito',system-ui,sans-serif!important}
 h1,h2,h3{letter-spacing:.2px}h3{font-size:1.2rem}
 .header-title h1{color:var(--secondary-color)!important;-webkit-text-fill-color:currentColor;background:none}
@@ -1377,8 +854,6 @@ h1,h2,h3{letter-spacing:.2px}h3{font-size:1.2rem}
 .kartu-kelas tbody tr:nth-child(even){background:#8881}.kartu-kelas tbody tr:hover{background:#8883}
 .kartu-kelas th{font-family:'Fredoka',sans-serif;text-transform:uppercase;font-size:.75rem;letter-spacing:1px;color:var(--text-muted)}
 .avatar{display:inline-grid;place-items:center;width:30px;height:30px;margin-right:10px;border-radius:50%;color:#fff;font-weight:700;background:#2563eb}.avatar.p{background:#db2777}
-
-/* ===== Font per bagian ===== */
 #login *:not(i){font-family:'Quicksand',system-ui,sans-serif!important}
 #login .login-header h2{font-family:'Pacifico',cursive!important;font-weight:400;font-size:1.7rem;line-height:1.6;letter-spacing:0}
 #menu *:not(i),.mobile-nav *:not(i){font-family:'Comfortaa',system-ui,sans-serif!important}
@@ -1386,8 +861,6 @@ h1,h2,h3{letter-spacing:.2px}h3{font-size:1.2rem}
 #menu .nav-link{font-weight:700;font-size:.92rem;border-radius:0 30px 30px 0}
 #beranda *:not(i){font-family:'Fredoka',system-ui,sans-serif!important}
 #beranda .dashboard-hero-banner h2{font-size:2rem;font-weight:700}
-
-/* ===== Komposisi warna tiap tema ===== */
 body[data-theme="default"]{--bg-color:#eaf2fb;--card-bg:#ffffff;--sisi:#1b3b6f;--text-color:#1f2937;--text-muted:#4b5563;--judul:#1b3b6f;--tombol:#d97706;--teks-tombol:#ffffff;--secondary-color:#1b4f9c;--accent-color:#1d4ed8;--bg-gradient:linear-gradient(-45deg,#eaf2fb,#eaf2fb)}
 body[data-theme="senja"]{--bg-color:#2b0f2e;--card-bg:#431d46;--sisi:#210a24;--text-color:#fff5f0;--text-muted:#ecc9cc;--judul:#ffb4a2;--tombol:#ffb703;--teks-tombol:#2b0f2e;--secondary-color:#ffb4a2;--accent-color:#ffb703;--bg-gradient:linear-gradient(-45deg,#2b0f2e,#2b0f2e)}
 body[data-theme="dark"]{--bg-color:#090d16;--card-bg:#1a2335;--sisi:#0f172a;--text-color:#f8fafc;--text-muted:#b6c2d6;--judul:#7dd3fc;--tombol:#fbbf24;--teks-tombol:#111827;--secondary-color:#7dd3fc;--accent-color:#fbbf24;--bg-gradient:linear-gradient(-45deg,#090d16,#090d16)}
@@ -1403,7 +876,7 @@ body{background:var(--bg-color)!important;color:var(--text-color)}
 .sidebar,.mobile-nav{background:var(--sisi)!important}
 .sidebar *,.mobile-nav *{color:#fff!important;-webkit-text-fill-color:#fff!important}
 .nav-link.active,.mobile-link.active{background:#ffffff2e!important}
-h1,h2,h3,h4,.header-title h1,.angka,#salam,#tanggalBesar{color:var(--judul)!important;-webkit-text-fill-color:var(--judul)!important;background-image:none}
+h1,h2,h3,h4,.header-title h1,.angka,#salam{color:var(--judul)!important;-webkit-text-fill-color:var(--judul)!important;background-image:none}
 .card p,.card li,.card label,.card strong,.card td,.login-card p,.login-card label,.login-card a,.turun li button,#panelGaya span{color:var(--text-color)!important}
 .redup,.card th,.card small,#panelGaya small{color:var(--text-muted)!important}
 .card th{background:var(--card-bg)!important}
@@ -1413,7 +886,7 @@ h1,h2,h3,h4,.header-title h1,.angka,#salam,#tanggalBesar{color:var(--judul)!impo
 body .btn:not(.pucat),body .swal2-confirm,body .btn:not(.pucat) i,#kTab .btn-accent{background-color:var(--tombol);color:var(--teks-tombol)!important}
 body .btn:not(.pucat),body .swal2-confirm{background:var(--tombol)!important}
 body .btn:not(.pucat) i{background:none}
-body .btn.pucat,.pilihan button,.zoom-control-box button{background:var(--card-bg)!important;color:var(--text-color)!important;border-color:var(--judul)!important}
+body .btn.pucat,.pilihan button{background:var(--card-bg)!important;color:var(--text-color)!important;border-color:var(--judul)!important}
 body .btn.pucat i{color:inherit!important}
 body .tabel button[data-edit],body button[data-ubahsiswa]{background:#b45309!important}
 body .tabel button[data-buang],body button[data-hapussiswa]{background:#b91c1c!important}
@@ -1430,8 +903,6 @@ body .absen-sekarang{background:linear-gradient(120deg,#047857,#1d4ed8)!importan
 #login .login-header h2{font-family:'Fredoka',sans-serif!important;font-weight:700;font-size:1.6rem;line-height:1.3}
 .login-quote-box{background:var(--bg-color)!important;border-color:var(--judul)!important}.login-quote-box,.login-quote-box *{color:var(--text-color)!important}
 #login ::placeholder{color:#6b7280!important}
-
-/* ===== Login dua panel ===== */
 #login .login-card{display:grid;grid-template-columns:1fr 1.1fr;width:min(860px,94vw);max-width:none;max-height:94vh;overflow:auto;padding:0;border:0;border-radius:36px}
 #login .login-sambut{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:40px 34px;text-align:left;background:linear-gradient(160deg,#4a1942,#8a2252 55%,#a63d2f)}
 #login .login-sambut *{color:#fff!important;-webkit-text-fill-color:#fff!important}
@@ -1443,8 +914,6 @@ body .absen-sekarang{background:linear-gradient(120deg,#047857,#1d4ed8)!importan
 #login .form-control{border-radius:30px;padding-left:18px}
 #login .btn{border-radius:30px!important;padding:13px}
 @media(max-width:700px){#login .login-card{grid-template-columns:1fr;width:min(420px,94vw)}#login .login-sambut{align-items:center;text-align:center;padding:20px;gap:6px}#login .login-sambut i{font-size:2.2rem}#login .login-sambut h1{font-size:1.6rem}#login .login-isi{padding:20px}}
-
-/* ===== Login: warna awal ===== */
 #login.login-overlay{background:linear-gradient(-45deg,#0a1128,#1b3b6f,#0f172a,#001220)!important;background-size:400% 400%!important;animation:gradientBG 12s ease infinite}
 #login .login-card{background:#fff!important;color:#333!important}
 #login .login-sambut{background:linear-gradient(160deg,#1b3b6f,#0f172a)}
@@ -1457,11 +926,8 @@ body .absen-sekarang{background:linear-gradient(120deg,#047857,#1d4ed8)!importan
 #login .form-control{border-color:#d1d5db!important}
 body[data-theme="default"] #beranda .dashboard-hero-banner,body[data-theme="default"] .absen-sekarang{background:linear-gradient(120deg,#0f172a,#1b3b6f,#1d4ed8)!important}
 body[data-theme="laut"] #beranda .dashboard-hero-banner,body[data-theme="laut"] .absen-sekarang{background:linear-gradient(120deg,#023e8a,#005f8f,#0e7490)!important}
-/* ===== Tema Biru dan Hijau: latar berwarna, bukan putih ===== */
 body[data-theme="default"]{--bg-color:#bcd6f2;--card-bg:#d9e9fb;--text-color:#13233f;--text-muted:#34486b;--bg-gradient:linear-gradient(-45deg,#bcd6f2,#bcd6f2)}
 body[data-theme="emerald"]{--bg-color:#b9e0cb;--card-bg:#d8f1e3;--text-color:#0b3326;--text-muted:#2c5445;--bg-gradient:linear-gradient(-45deg,#b9e0cb,#b9e0cb)}
-
-/* ===== Beranda sedikit lebih kecil ===== */
 #beranda .dashboard-hero-banner{padding:16px 20px;margin-bottom:14px;border-radius:20px 80px 20px 20px}
 #beranda .dashboard-hero-banner h2{font-size:1.5rem}
 #beranda .hero-banner-content p{font-size:.78rem}
@@ -1613,7 +1079,7 @@ body #beranda .absen-sekarang{padding:15px;margin-bottom:14px;gap:14px}
       <select id="mode" class="form-control"><option value="Otomatis">Otomatis sesuai jam</option><option>Berangkat</option><option>Terlambat</option><option>Pulang</option></select>
       <div class="baris" style="margin-bottom:10px"><label>Berangkat mulai <input type="time" id="jamBerangkat" value="06:00" class="form-control" style="width:auto;margin:0"></label><label>Terlambat mulai <input type="time" id="jamTelat" value="07:00" class="form-control" style="width:auto;margin:0"></label><label>Pulang mulai <input type="time" id="jamPulang" value="12:00" class="form-control" style="width:auto;margin:0"></label><label class="baris"><input type="checkbox" id="tengok" checked> Perintah tengok kiri dan kanan</label><button type="button" class="btn btn-accent" id="bTerapkan"><i class="fa-solid fa-check"></i> Terapkan</button></div>
       <input class="form-control" id="ketWajah" placeholder="Keterangan (boleh kosong)">
-      
+
     </div>
   </section>
 
@@ -1792,6 +1258,8 @@ async function api(aksi, data = {}) {
   if (j.keluar) { sessionStorage.clear(); await Swal.fire('Sesi habis', j.pesan, 'info'); location.reload(); }
   return j;
 }
+const jedaKetik = f => { let t; return () => { clearTimeout(t); t = setTimeout(f, 180); }; };
+const terlihat = el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
 const galat = () => Swal.fire('Gagal terhubung', 'Cek internet dan deployment Apps Script.', 'error');
 const hariIni = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
 const jamKini = () => new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta' });
@@ -1817,10 +1285,24 @@ function masuk() {
   muat(); muatModel();
 }
 
+let sudahSegar = false;
+function tampilTersimpan() {
+  if (sudahSegar) return;
+  try {
+    const j = JSON.parse(sessionStorage.getItem('dataAkhir'));
+    if (!j?.santri) return;
+    santri = j.santri; rekap = j.rekap.slice().reverse(); window.dataTambahan = j;
+    setTimeout(() => { if (!sudahSegar) { window.terapkanTambahan?.(); render(); } });
+  } catch {}
+}
+
 async function muat() {
+  tampilTersimpan();
   try {
     const j = await api('data');
     if (!j.sukses) return Swal.fire('Gagal', j.pesan, 'error');
+    sudahSegar = true;
+    try { sessionStorage.setItem('dataAkhir', JSON.stringify(j)); } catch {}
     santri = j.santri; rekap = j.rekap.reverse();
     window.dataTambahan = j; window.terapkanTambahan?.();
   } catch {
@@ -1858,7 +1340,7 @@ function gambarGrafik() {
   const maks = Math.max(...hadir), min = Math.min(...hadir), beda = maks !== min;
   const tgl = h => new Date(h + 'T00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
   const pasangan = i => beda && hadir[i] === min ? ['#fb7185', '#be123c'] : hadir[i] === maks ? ['#34d399', '#047857'] : ['#60a5fa', '#4338ca'];
-  // Batang model tabung 3D, puncak tertinggi dan terendah diberi tanda
+
   const tabung = { id: 'tabung', afterDatasetsDraw(c) {
     const x = c.ctx, a = c.chartArea;
     x.save(); x.textAlign = 'center';
@@ -1888,7 +1370,7 @@ function gambarGrafik() {
     });
     x.restore();
   } };
-  // Ketebalan 3D dan persentase untuk grafik bulat
+
   const tebal = { id: 'tebal',
     beforeDatasetsDraw(c) {
       const x = c.ctx;
@@ -1965,6 +1447,7 @@ $('fManual').onsubmit = e => {
 
 async function muatModel() {
   try {
+    if (!window.faceapi) await new Promise(r => addEventListener('DOMContentLoaded', r, { once: true }));
     await Promise.all(['tinyFaceDetector', 'faceLandmark68Net', 'faceRecognitionNet'].map(n => faceapi.nets[n].loadFromUri(MODEL)));
     modelSiap = true; $('model').textContent = 'Model siap';
   } catch { $('model').textContent = 'Model gagal dimuat, muat ulang halaman'; }
@@ -1987,7 +1470,7 @@ async function simpanSantri(pakaiWajah) {
   if (!d.nis || !d.nama) return Swal.fire('Data kurang', 'NISN dan nama wajib diisi.', 'warning');
   if (pakaiWajah) {
     if (!(d.polaWajah = await baca($('vDaftar')))) return;
-    try { const t = await api('data'); if (t.sukses) santri = t.santri; } catch { return galat(); } // daftar terbaru
+    try { const t = await api('data'); if (t.sukses) santri = t.santri; } catch { return galat(); }
     const jarak = p => Math.hypot(...p.map((v, i) => v - d.polaWajah[i]));
     const lain = santri.find(s => s.nis !== d.nis && s.polaWajah && jarak(s.polaWajah) < 0.5);
     if (lain) return Swal.fire('Wajah sudah terdaftar', `Wajah ini sudah terdaftar atas nama ${esc(lain.nama)} (${esc(lain.nis)}).`, 'warning');
@@ -2043,10 +1526,10 @@ $('sinkron').onclick = muat;
 $('keluar').onclick = () => { sessionStorage.clear(); localStorage.removeItem('cadangan'); location.reload(); };
 function pasangTema(t) { document.body.dataset.theme = t; $('tema').value = t; localStorage.setItem('tema6', t); }
 $('tema').onchange = e => { pasangTema(e.target.value); gambarGrafik(); };
-// Hutan jadi tema utama: pilihan lama dan warna buatan sendiri dikosongkan sekali
+
 if (!localStorage.getItem('tema6')) { localStorage.removeItem('wAksen'); localStorage.removeItem('wLatar'); }
 pasangTema(localStorage.getItem('tema6') || 'hutan');
-// Aurora jadi latar utama: pilihan lama diganti sekali
+
 if (!localStorage.getItem('latarUtama')) { localStorage.setItem('latar', 'aurora'); localStorage.setItem('latarUtama', '1'); }
 setInterval(() => $('jam').textContent = jamKini() + ' WIB', 1000);
 
@@ -2069,8 +1552,6 @@ setInterval(() => { warnaLangit = getComputedStyle(document.body).getPropertyVal
   meteor = meteor.filter(m => { g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(m.x + 70, m.y - 70); g.stroke(); m.x -= 12; m.y += 12; return m.y < c.height + 80; });
 })();
 
-
-/* Motivasi, jam, rekap bulanan, kirim semua */
 const KUTIPAN = ['Disiplin hari ini adalah bekal untuk esok.', 'Ilmu dicari dengan sabar, adab dijaga dengan ikhlas.', 'Datang tepat waktu adalah cara menghargai ilmu.', 'Langkah kecil yang istiqamah membawa hasil besar.', 'Guru yang hadir sepenuh hati menumbuhkan santri yang bersemangat.'];
 const MOTIVASI = { beranda: 'Bismillah, mulai hari ini dengan niat yang baik.', pindai: 'Satu senyum saat hadir, satu semangat untuk belajar.', manual: 'Catat dengan jujur, karena amanah itu berharga.', santri: 'Setiap santri punya nama, cerita, dan masa depan.', rekap: 'Data yang rapi memudahkan kita saling peduli.', sekolah: 'Berilmu untuk memberi manfaat.', tentang: 'Teknologi membantu, adab tetap utama.' };
 let urutan = 0;
@@ -2122,14 +1603,13 @@ $('kirimSemua').onclick = async () => {
 
 if (token && user) masuk();
 
-/* ===== 10 efek ===== */
 (() => {
   const halus = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches;
   const titik = $('cursor-dot'), cincin = $('cursor-ring');
-  // 8. Custom cursor
+
   addEventListener('mousemove', e => { for (const el of [titik, cincin]) { el.style.left = e.clientX + 'px'; el.style.top = e.clientY + 'px'; } });
   if (halus) {
-    // 1. Magnetic button, 2. Spotlight card, 3. Tilt card
+
     document.querySelectorAll('.btn').forEach(b => {
       b.classList.add('magnet');
       b.addEventListener('mousemove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px,${(e.clientY - r.top - r.height / 2) * .35}px)`; });
@@ -2142,17 +1622,17 @@ if (token && user) masuk();
       k.addEventListener('mouseleave', () => k.style.transform = '');
     });
   }
-  // 4. Scroll reveal
+
   const lihat = new IntersectionObserver(list => list.forEach(x => { if (x.isIntersecting) { x.target.classList.add('tampil'); lihat.unobserve(x.target); } }));
   document.querySelectorAll('.page-section .card').forEach(k => { k.classList.add('muncul'); lihat.observe(k); });
-  // 5. Sticky header, 10. Back to top (9. Smooth scrolling diatur lewat CSS)
+
   addEventListener('scroll', () => { const h = document.querySelector('.top-header'); h.classList.toggle('nempel', scrollY > (h.classList.contains('nempel') ? 10 : 90)); $('keAtas').classList.toggle('ada', scrollY > 300); });
   $('keAtas').onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
-  // 6. Hover feedback + riak saat diklik
+
   document.addEventListener('click', e => {
     const b = e.target.closest('.btn');
     if (b) { const r = b.getBoundingClientRect(), s = document.createElement('span'); s.className = 'riak'; s.style.left = e.clientX - r.left + 'px'; s.style.top = e.clientY - r.top + 'px'; b.appendChild(s); setTimeout(() => s.remove(), 600); }
-    // 7. Dropdown menu
+
     const d = $('turun');
     if (e.target.closest('#bTurun')) d.classList.toggle('buka'); else d.classList.remove('buka');
     $('bTurun').setAttribute('aria-expanded', d.classList.contains('buka'));
@@ -2165,7 +1645,7 @@ if (token && user) masuk();
 })();
 </script>
 <script>
-/* ===== Bagian 1: kalender, peringkat, ukuran tampilan ===== */
+
 (() => {
   MOTIVASI.kalender = 'Waktu yang direncanakan adalah waktu yang dijaga.';
   const ambil = () => { try { return JSON.parse(localStorage.getItem('agenda')) || []; } catch { return []; } };
@@ -2221,7 +1701,7 @@ if (token && user) masuk();
 })();
 </script>
 <script>
-/* ===== Bagian 2: laporan resmi dan kartu santri ===== */
+
 (() => {
   MOTIVASI.laporan = 'Laporan yang jujur membantu pembinaan yang tepat.';
   const STATUS = ['Berangkat', 'Terlambat', 'Pulang', 'Izin', 'Sakit', 'Alpha'];
@@ -2276,7 +1756,7 @@ if (token && user) masuk();
     pratinjau(); kartu();
   }
   $('lBulan').onchange = $('lKelas').onchange = pratinjau;
-  $('kCari').oninput = kartu;
+  $('kCari').oninput = jedaKetik(kartu);
   const renderLama = render;
   render = () => { renderLama(); segarkan(); };
   segarkan();
@@ -2292,7 +1772,7 @@ if (token && user) masuk();
   <h4>10 efek</h4><div id="pEfek"></div>
 </aside>
 <script>
-/* ===== Panel gaya dan beranda ===== */
+
 (() => {
   const baca = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const tulis = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
@@ -2352,7 +1832,7 @@ if (token && user) masuk();
 })();
 </script>
 <script>
-/* Pemberitahuan sukses tampil sebagai toast, sisanya tetap dialog */
+
 (() => {
   const dialog = Swal.fire.bind(Swal);
   Swal.fire = (...a) => {
@@ -2369,7 +1849,7 @@ if (token && user) masuk();
 })();
 </script>
 <script>
-/* ===== Notifikasi ===== */
+
 const catatan = [];
 let belumDibaca = 0;
 function notif(pesan, jenis = 'sukses') {
@@ -2398,11 +1878,10 @@ api = async (aksi, data) => {
   const j = await apiDasar(aksi, data);
   if (['simpanSantri', 'hapusSantri', 'kirimSemua'].includes(aksi)) notif(j.pesan, j.sukses ? 'sukses' : 'gagal');
   if (aksi === 'absen') notif(j.pesan, j.sukses ? 'sukses' : 'ingat');
-  if (aksi === 'login' && j.sukses) setTimeout(() => j.user.role === 'Admin' && window.sapa?.(j.user.nama), 300);
+  if (aksi === 'login' && j.sukses) setTimeout(() => j.user.role === 'Admin' && window.sapa?.(j.user.nama));
   return j;
 };
 
-/* ===== Scan otomatis dengan tengok kiri dan kanan ===== */
 (() => {
   let jalan = false, putaran = 0;
   const jeda = ms => new Promise(r => setTimeout(r, ms));
@@ -2421,10 +1900,10 @@ api = async (aksi, data) => {
     const v = s.getVoices().find(x => /^(id|in)([-_]|$)/i.test(x.lang));
     if (v) u.voice = v;
     const kata = () => { s.resume(); s.speak(u); };
-    // Beri jeda setelah cancel, kalau langsung bicara suaranya sering hilang di HP
+
     if (s.speaking || s.pending) { s.cancel(); tundaUcap = setTimeout(kata, 150); } else kata();
   }
-  // HP hanya mengizinkan suara setelah ada sentuhan: buka kuncinya saat tombol ditekan
+
   ['bOtomatis', 'absenSekarang', 'suara'].forEach(id => $(id)?.addEventListener('click', () => {
     if (!('speechSynthesis' in window) || speechSynthesis.speaking) return;
     const u = new SpeechSynthesisUtterance(' ');
@@ -2433,7 +1912,6 @@ api = async (aksi, data) => {
   }));
   const maju = p => { $('maju').style.width = p + '%'; };
 
-  // Posisi hidung di antara kedua sisi rahang: tengah = 0,5
   async function arah() {
     const d = await faceapi.detectSingleFace(video, opsi()).withFaceLandmarks();
     if (!d) return null;
@@ -2463,7 +1941,7 @@ api = async (aksi, data) => {
   const statusSekarang = () => {
     if ($('mode').value !== 'Otomatis') return $('mode').value;
     const jam = jamKini().slice(0, 5);
-    const batas = (k, d) => localStorage.getItem(k) || d; // hanya jam yang sudah diterapkan
+    const batas = (k, d) => localStorage.getItem(k) || d;
     if (jam < batas('jamBerangkat', '06:00')) return null;
     return jam >= batas('jamPulang', '12:00') ? 'Pulang' : jam >= batas('jamTelat', '07:00') ? 'Terlambat' : 'Berangkat';
   };
@@ -2556,7 +2034,7 @@ api = async (aksi, data) => {
   $('bOtomatis').onclick = () => { if (jalan) { putaran++; berhenti(); speechSynthesis?.cancel(); } else mulai(); };
   $('absenSekarang').onclick = async () => {
     document.querySelector('.nav-link[data-h="pindai"]').click();
-    // tunggu data dan model siap, tanpa perlu ditekan lagi
+
     for (let i = 0; i < 80 && (!modelSiap || !santri.length); i++) { $('perintah').textContent = 'Menyiapkan data dan model…'; await jeda(250); }
     if (!$('pindai').classList.contains('active')) return;
     if (!modelSiap) return Swal.fire('Model belum siap', 'Cek internet, lalu muat ulang halaman.', 'error');
@@ -2567,7 +2045,7 @@ api = async (aksi, data) => {
 })();
 </script>
 <script>
-/* Pustaka ekspor dimuat saat pertama dipakai; grafik digambar hanya saat beranda terlihat */
+
 (() => {
   const muatan = {};
   const skrip = u => muatan[u] ||= new Promise((ok, gagal) => { const e = document.createElement('script'); e.src = u; e.onload = ok; e.onerror = () => { delete muatan[u]; e.remove(); gagal(); }; document.head.appendChild(e); });
@@ -2592,7 +2070,7 @@ api = async (aksi, data) => {
 })();
 </script>
 <script>
-/* ===== Tambah, edit, hapus ===== */
+
 (() => {
   MOTIVASI.akun = 'Amanah akses dijaga bersama.';
   const STATUS = ['Berangkat', 'Terlambat', 'Pulang', 'Izin', 'Sakit', 'Alpha'];
@@ -2609,7 +2087,6 @@ api = async (aksi, data) => {
     } catch { galat(); return {}; }
   }
 
-  // Santri
   async function ubahSantri(s) {
     const r = await formulir(s ? 'Edit santri' : 'Tambah santri',
       isian('eNis', 'NISN', s?.nis, 'text', s ? 'readonly' : '') + isian('eNama', 'Nama lengkap', s?.nama) + isian('eKelas', 'Kelas', s?.kelas) + isian('eWa', 'WA orang tua (62…)', s?.wa, 'tel'),
@@ -2624,7 +2101,6 @@ api = async (aksi, data) => {
   $('tambahSantri').onclick = () => ubahSantri();
   window.ubah = i => ubahSantri(santri[i]);
 
-  // Absensi
   const kunci = r => ({ nis: r.nis, tanggal: r.tanggal, status: r.status, waktu: r.waktu });
   async function formAbsen(r) {
     const h = await formulir(r ? 'Edit absensi ' + esc(r.nama) : 'Tambah absensi',
@@ -2645,7 +2121,8 @@ api = async (aksi, data) => {
     const data = terfilter();
     [...$('tRekap').rows].forEach((baris, i) => { if (data[i]) baris.insertCell().innerHTML = tombol('buang', i); });
   };
-  $('cari').oninput = $('fTgl').onchange = () => tabelRekap();
+  $('fTgl').onchange = () => tabelRekap();
+  $('cari').oninput = jedaKetik(() => tabelRekap());
   $('tRekap').onclick = async e => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -2654,7 +2131,6 @@ api = async (aksi, data) => {
     if (await yakin(`Hapus absensi ${esc(r.nama)} (${esc(r.status)})?`) && (await kirimData('hapusRekap', { lama: kunci(r) })).sukses) muat();
   };
 
-  // Akun petugas
   let akun = [];
   const gambarAkun = () => { $('tAkun').innerHTML = akun.map((a, i) => `<tr><td>${esc(a.username)}</td><td>${esc(a.nama)}</td><td>${esc(a.role)}</td><td>${esc(a.status)}</td><td>${tombol('buang', i)}</td></tr>`).join(''); };
   async function muatAkun() {
@@ -2686,7 +2162,6 @@ api = async (aksi, data) => {
   };
   document.querySelectorAll('[data-h="akun"]').forEach(b => b.addEventListener('click', muatAkun));
 
-  // Kalender: edit kegiatan
   const bacaAgenda = () => { try { return JSON.parse(localStorage.getItem('agenda')) || []; } catch { return []; } };
   const pasang = () => $('aDaftar').querySelectorAll('[data-hapus]').forEach(h => {
     if (h.previousElementSibling?.dataset.ubah) return;
@@ -2705,7 +2180,7 @@ api = async (aksi, data) => {
 })();
 </script>
 <script>
-/* ===== Daftar kelas, wali kelas, impor Excel ===== */
+
 (() => {
   const AWAL = [["0099354346", "AGISTA LOVESIA PUTRI", "P", "X"], ["0107933082", "AZAH FAUZIYAH", "P", "X"], ["0108359668", "DAFA NAUVA PRADITYA", "L", "X"], ["0119282674", "DEVA NAJWA NUR LATIFAH", "P", "X"], ["0113195193", "FARAH ATIKAH", "P", "X"], ["3111041820", "FARHAN FADILLAH ZAELANI", "L", "X"], ["0113549577", "FRENITIAS KHOLISMA PUTRI", "P", "X"], ["0103339544", "LINDA TRI AYUNI", "P", "X"], ["3111217702", "MAYHAR ELFINA RACHMAWATI", "P", "X"], ["0112564165", "MIRZA NAUFAL AFKAR RAMADHAN", "L", "X"], ["0112128541", "MOHAMMAD HANAN ASYAFA", "L", "X"], ["0107666627", "NAFI'ATUR ROSYADAH", "P", "X"], ["0103646878", "NATHANIA SALMA SAFITRI", "P", "X"], ["3106427833", "OCTAVIAN MAULANA DWI PRAYOGO", "L", "X"], ["0101637724", "REZA AHMAD SAPUTRA", "L", "X"], ["0115236230", "RIZKY ZHAFIRA RAMADHANI", "P", "X"], ["0102416490", "ALIFIA ALININDYA PUTRI", "P", "XI.1"], ["3098345683", "EKA ITA ASTUTI", "P", "XI.1"], ["0105702085", "FATHIA NUHAA LATHIFAH", "P", "XI.1"], ["3107494710", "IRSYAD 'ABDURRAHMAN ADDAKHIL", "L", "XI.1"], ["3103386561", "KHASOL MOCHAMED ARIQ", "L", "XI.1"], ["0103970357", "MUHAMMAD BARIK MAHDI", "L", "XI.1"], ["0093313879", "OCKTAVIANA NUR ZHARIFAH", "P", "XI.1"], ["0097915266", "SHOFIYYATUN NISA'", "P", "XI.1"], ["0094914940", "ADELIA EKA NUR FITRIYANI", "P", "XI.2"], ["0106321970", "AHCMAD ZAKI DAUSAD", "L", "XI.2"], ["0107460077", "AMANDA LIRIS ZADA", "P", "XI.2"], ["0093085845", "AZZIS ALIKHAS NURRIN", "L", "XI.2"], ["0105519911", "DHEA NOVITA", "P", "XI.2"], ["3109159984", "FATHI DUHA MUBAROK", "L", "XI.2"], ["0094780181", "HASNA AULIA SYIFA", "P", "XI.2"], ["0107896293", "MUHAMMAD NAWFAL ELNIA ALZHARIIF", "L", "XI.2"], ["0107287903", "MUHAMMAD REIHAN WIJAYA", "L", "XI.2"], ["0099551808", "RAFI AHMAD KURNIAWAN", "L", "XI.2"], ["0105850986", "RYFA KURNIAWAN", "L", "XI.2"], ["3106255285", "WENING SEKAR SUCI", "P", "XI.2"], ["0082365810", "AZIZAH AZZAHRA NUR RAMADHANI", "P", "XII.1"], ["3093259470", "AZZAHRA TAUFIANA SETYAMURTI", "P", "XII.1"], ["0086104115", "CAROLIN GISELLA ADELIA PUTRI", "P", "XII.1"], ["0083906275", "MUHAMMAD ALFIAN ARDIANSYAH", "L", "XII.1"], ["0091788385", "MUHAMMAD ASYAM AADIL", "L", "XII.1"], ["3096930941", "MUMTAZA WAFDA IMALA", "P", "XII.1"], ["0083115553", "MUTMAINNAH YIPING SUSANTI", "P", "XII.1"], ["0093065225", "NABILA ARDELIA PUTRI", "P", "XII.1"], ["0086126829", "NUR HAFIZAH", "P", "XII.1"], ["0095186897", "OBAMA SAPUTRA", "L", "XII.1"], ["0081905287", "SOVIA NURASILA", "P", "XII.1"], ["0085280811", "AHMAD FAIDH RAMADHAN", "L", "XII.2"], ["3097857847", "ALDO YOGI PRATAMA", "L", "XII.2"], ["0095446336", "AMAYRA MUTIARA SANI", "P", "XII.2"], ["0082219965", "ASSYIFA CAHYA NING TYAS", "P", "XII.2"], ["0083577154", "ATHIFA RIZKY NURAINI", "P", "XII.2"], ["0097629311", "HANIF SYABB FAJAR", "L", "XII.2"], ["0098537530", "IBRAHIM MOVIC", "L", "XII.2"], ["3097774596", "INAS LATHIFAH YUSRA", "P", "XII.2"], ["0084763476", "LUTHFIYYAH ASMA FAUZIYYAH", "P", "XII.2"], ["3083099580", "MUHAMMAD HAKIM NASRULLAH", "L", "XII.2"], ["0096201884", "RAHMATIKA KHORIAH PUTRI", "P", "XII.2"]].map(([nis, nama, jk, kelas]) => ({ nis, nama, jk, kelas, wa: '' }));
   const WALI_AWAL = {"X": "Ika Putri Indriyani., S.Pd.", "XI.1": "Halinda Risnawati, S.Pd.", "XI.2": "Ira Nurastuti, S. Pd.", "XII.1": "Vani Rizki Muhrani, S.Pd.", "XII.2": "Agus Triyanta, M.Hum.,Gr."};
@@ -2733,7 +2208,7 @@ api = async (aksi, data) => {
   async function ambil() {
     try {
       let j = await api('kelas_data');
-      // Pertama kali (belum ada data wali): data dari dokumen disimpan otomatis
+
       if (j.sukses && !Object.keys(j.wali).length && admin() && !sudahCoba) {
         sudahCoba = true;
         const k = await api('kelas_impor', { siswa: AWAL, wali: WALI_AWAL, hanyaBaru: true });
@@ -2789,7 +2264,7 @@ api = async (aksi, data) => {
     }
   };
   $('kTab').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { pilihan = b.dataset.tab; gambar(); } };
-  $('dkCari').oninput = gambar;
+  $('dkCari').oninput = jedaKetik(gambar);
   $('kTambah').onclick = () => formSiswa();
   $('kAwal').onclick = async () => {
     const h = await Swal.fire({ title: `Masukkan ${AWAL.length} siswa?`, text: 'Data siswa dan wali kelas yang sudah ada tidak ditimpa.', showCancelButton: true, confirmButtonText: 'Masukkan', cancelButtonText: 'Batal' });
@@ -2805,7 +2280,7 @@ api = async (aksi, data) => {
     const wb = XLSX.utils.book_new();
     const baris = siswa.filter(s => pilihan === 'Semua' || s.kelas === pilihan).map(s => ({ NISN: s.nis, Nama: s.nama, 'Jenis Kelamin': s.jk, Kelas: s.kelas, 'WA Orang Tua': s.wa, 'Wali Kelas': wali[s.kelas] || '' }));
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(baris), 'Siswa');
-    // Tautan asli: bila unduhan otomatis diblokir HP, tinggal ketuk "Simpan file"
+
     const namaFile = `Daftar_Siswa_${pilihan}.xlsx`;
     const url = URL.createObjectURL(new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     Swal.fire({ title: 'File Excel siap', html: `<a id="unduhFile" class="btn btn-accent" href="${url}" download="${esc(namaFile)}"><i class="fa-solid fa-download"></i> Simpan file</a><p>Ketuk tombol di atas jika belum terunduh otomatis.</p>`, confirmButtonText: 'Tutup', didOpen: () => document.getElementById('unduhFile').click(), didClose: () => setTimeout(() => URL.revokeObjectURL(url), 60000) });
@@ -2841,7 +2316,6 @@ api = async (aksi, data) => {
 })();
 </script>
 <style>
-/* ===== Sidebar bisa ditutup (laptop/PC) ===== */
 #bSisi{margin-top:8px;width:36px;height:32px;border:0;border-radius:8px;background:#ffffff26;cursor:pointer}
 @media(min-width:769px){
 .sidebar{transition:width .25s}.main-content{transition:margin-left .25s}
@@ -2852,9 +2326,7 @@ body.sisi-ringkas .nav-link{justify-content:center;padding:13px 0;border-radius:
 body.sisi-ringkas .nav-link i{margin:0;font-size:1.15rem}
 body.sisi-ringkas .btn-logout{font-size:0}body.sisi-ringkas .btn-logout i{font-size:1rem}
 }
-/* ===== Halaman Pindai lebih lebar ===== */
 #pindai .pindai-kotak,#pindai video,#pindai .hasil,#pindai .batang{max-width:680px!important}
-/* ===== Beranda agak diperbesar ===== */
 #beranda .dashboard-hero-banner{padding:20px 24px}
 #beranda .dashboard-hero-banner h2{font-size:1.75rem}
 #beranda .hero-banner-content p{font-size:.86rem}
@@ -2872,7 +2344,6 @@ body.sisi-ringkas .btn-logout{font-size:0}body.sisi-ringkas .btn-logout i{font-s
 #beranda .pintas button{padding:12px 6px;font-size:.9rem}
 #beranda .pintas i{width:42px;height:42px;font-size:1.1rem}
 #beranda canvas{max-height:300px}
-/* ===== Statistik kehadiran ===== */
 .ringkas-stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
 .ringkas-stat div{border:1px solid #8884;border-radius:12px;padding:10px}
 .ringkas-stat b{display:block;font-size:1.35rem}
@@ -2880,9 +2351,9 @@ body.sisi-ringkas .btn-logout{font-size:0}body.sisi-ringkas .btn-logout i{font-s
 #beranda #gBulan{max-height:none}
 </style>
 <script>
-/* ===== Sidebar, grafik rinci, dan statistik bergerak ===== */
+
 (() => {
-  // Tombol tutup/buka sidebar
+
   const sisi = document.createElement('button');
   sisi.id = 'bSisi'; sisi.type = 'button';
   $('menu').querySelector('.sidebar-header').appendChild(sisi);
@@ -2897,7 +2368,6 @@ body.sisi-ringkas .btn-logout{font-size:0}body.sisi-ringkas .btn-logout i{font-s
   let awal = false; try { awal = localStorage.getItem('sisiRingkas') === '1'; } catch {}
   aturSisi(awal);
 
-  // Kartu statistik baru, di bawah dua grafik lama
   $('grafik').insertAdjacentHTML('afterend', `<div class="card" id="statistik">
     <div class="baris" style="justify-content:space-between"><h3><i class="fa-solid fa-chart-line"></i> Statistik kehadiran</h3>
       <div class="baris"><button type="button" class="btn btn-accent" data-mode="bulan">6 bulan</button><button type="button" class="btn pucat" data-mode="hari">Harian bulan ini</button></div></div>
@@ -2918,7 +2388,6 @@ body.sisi-ringkas .btn-logout{font-size:0}body.sisi-ringkas .btn-logout i{font-s
     });
   }
 
-  // Garis digambar dari kiri ke kanan berulang, dengan titik yang mengikuti naik turunnya
   const gerak = {
     id: 'gerak',
     beforeDatasetsDraw(c) {
@@ -2985,7 +2454,6 @@ body.sisi-ringkas .btn-logout{font-size:0}body.sisi-ringkas .btn-logout i{font-s
     });
   }
 
-  // Rincian untuk dua grafik lama
   const gambarLama = gambarGrafik;
   gambarGrafik = () => {
     gambarLama();
@@ -3003,7 +2471,7 @@ body.sisi-ringkas .btn-logout{font-size:0}body.sisi-ringkas .btn-logout i{font-s
 
   if (!diam) (function jalan(t = 0) {
     requestAnimationFrame(jalan);
-    if (t - lalu < 33 || !chart?.ctx || document.hidden || scanAktif || !$('beranda').classList.contains('active')) return;
+    if (t - lalu < 33 || !chart?.ctx || !terlihat(chart.canvas) || document.hidden || scanAktif || !$('beranda').classList.contains('active')) return;
     lalu = t;
     maju = Math.min(1, (t % 6000) / 4500);
     chart.draw();
@@ -3012,7 +2480,6 @@ body.sisi-ringkas .btn-logout{font-size:0}body.sisi-ringkas .btn-logout i{font-s
 })();
 </script>
 <style>
-/* ===== Sidebar lebih ramping, tetap di samping (juga di HP) ===== */
 body{--sidebar-width:208px}
 #menu .sidebar-header{padding:12px 8px}#menu .sidebar-header i{font-size:1.6rem}#menu .sidebar-header h3{font-size:1.15rem}#menu #siapa{font-size:.72rem}
 #menu .nav-link{padding:9px 14px;font-size:.8rem}#menu .nav-menu{padding:8px 0;scrollbar-width:none}
@@ -3031,14 +2498,12 @@ body.sisi-hp #menu .sidebar-header h3,body.sisi-hp #menu .nav-link span{display:
 body.sisi-hp #menu .nav-link{justify-content:flex-start;padding-left:16px}body.sisi-hp #menu .nav-link i{margin-right:10px}
 #keAtas{bottom:16px}#bGaya{bottom:64px}
 }
-/* ===== Siluet latar ===== */
 #siluet{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;color:var(--judul)}
 #siluet svg{position:absolute;bottom:0;left:0;width:100%;height:36vh;opacity:.17;fill:currentColor}
 #siluet i{position:absolute;font-style:normal;opacity:.35;animation:terbang 28s linear infinite}
 #siluet b{position:absolute;bottom:-10px;width:7px;height:7px;border-radius:50%;background:currentColor;opacity:0;animation:naik 12s linear infinite}
 @keyframes terbang{from{left:-8%;translate:0 0}50%{translate:0 -30px}to{left:108%;translate:0 0}}
 @keyframes naik{20%{opacity:.6}to{translate:30px -90vh;opacity:0}}
-/* ===== Gaya sentuh dan transisi ===== */
 #app .btn,#app .pintas button,#app .tabel button,#app .absen-sekarang,#app .kal button,#app .profil,#keAtas,#bGaya{transition:scale .2s cubic-bezier(.34,1.8,.64,1),translate .25s,box-shadow .25s,filter .2s,opacity .2s,visibility .2s}
 #app .btn:hover,#app .pintas button:hover,#app .tabel button:hover,#app .profil:hover,#keAtas:hover,#bGaya:hover{translate:0 -4px;box-shadow:0 8px 20px color-mix(in srgb,var(--secondary-color) 45%,transparent)!important}
 #app .btn:active,#app .pintas button:active,#app .tabel button:active,#app .absen-sekarang:active,#app .kal button:active,#bGaya:active{scale:.9}
@@ -3060,18 +2525,16 @@ body.sisi-hp #menu .nav-link{justify-content:flex-start;padding-left:16px}body.s
 .cincin-sentuh,.percik{position:fixed;pointer-events:none;z-index:100001;border-radius:50%;translate:-50% -50%}
 .cincin-sentuh{width:16px;height:16px;border:2px solid var(--judul);animation:sebar .6s forwards}@keyframes sebar{to{scale:4.5;opacity:0}}
 .percik{width:7px;height:7px;background:var(--accent-color)}
-/* ===== Jam analog ===== */
 #analog{width:170px;height:170px;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--secondary-color) 55%,transparent));transition:scale .3s}
 #analog:hover{scale:1.08}
 #analog line{stroke:var(--text-color);stroke-linecap:round}
 @media(prefers-reduced-motion:reduce){#siluet i,#siluet b{display:none}}
 </style>
 <script>
-/* ===== Siluet, jam analog, efek sentuh, grafik berputar ===== */
+
 (() => {
   const diam = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Siluet masjid, burung, dan cahaya (hanya di dalam aplikasi)
   $('app').insertAdjacentHTML('afterbegin', `<div id="siluet" aria-hidden="true">
     <svg viewBox="0 0 800 220" preserveAspectRatio="xMidYMax slice">
       <path d="M0 220V180Q40 150 80 180V220zM110 220V70l10-35 10 35v150zM180 220V140h60Q225 95 275 80V60h6v20Q332 95 318 140h60v80zM240 220V140h80v80zM430 220V70l10-35 10 35v150zM480 220V160q35-55 70 0v60zM570 220V120l8-28 8 28v100zM610 220V170q50-40 100 0t90 5v45z"/>
@@ -3080,14 +2543,12 @@ body.sisi-hp #menu .nav-link{justify-content:flex-start;padding-left:16px}body.s
     ${Array.from({ length: 8 }, (_, i) => `<b style="left:${i * 13 + 5}%;animation-delay:-${i * 1.7}s"></b>`).join('')}
   </div>`);
 
-  // Jam analog
   const tanda = Array.from({ length: 12 }, (_, i) => `<line x1="50" y1="7" x2="50" y2="${i % 3 ? 11 : 15}" stroke-width="${i % 3 ? 1 : 2.5}" transform="rotate(${i * 30} 50 50)"/>`).join('');
   $('cincin').insertAdjacentHTML('beforebegin', `<svg id="analog" viewBox="0 0 100 100" role="img" aria-label="Jam analog">
     <circle cx="50" cy="50" r="47" fill="var(--card-bg)" stroke="var(--secondary-color)" stroke-width="3"/>${tanda}
     <line id="jJam" x1="50" y1="54" x2="50" y2="28" stroke-width="4"/><line id="jMenit" x1="50" y1="56" x2="50" y2="17" stroke-width="2.6"/>
     <line id="jDetik" x1="50" y1="60" x2="50" y2="12" stroke-width="1" style="stroke:var(--accent-color)"/><circle cx="50" cy="50" r="3.5" fill="var(--accent-color)"/></svg>`);
 
-  // Menu samping di HP: tombol panah melebarkan menu
   const sisi = $('bSisi'), hp = matchMedia('(max-width: 768px)'), asli = sisi.onclick, ikon = sisi.innerHTML;
   const ikonHp = () => sisi.innerHTML = `<i class="fa-solid fa-angles-${document.body.classList.contains('sisi-hp') ? 'left' : 'right'}"></i>`;
   sisi.onclick = () => { if (!hp.matches) return asli(); document.body.classList.toggle('sisi-hp'); ikonHp(); };
@@ -3095,7 +2556,6 @@ body.sisi-hp #menu .nav-link{justify-content:flex-start;padding-left:16px}body.s
   hp.onchange = () => { document.body.classList.remove('sisi-hp'); if (hp.matches) ikonHp(); else sisi.innerHTML = ikon; };
   document.querySelectorAll('#menu .nav-link').forEach(a => a.addEventListener('click', () => { document.body.classList.remove('sisi-hp'); if (hp.matches) ikonHp(); }));
 
-  // Efek sentuh: cincin di mana saja, percikan pada tombol (tidak di halaman login)
   document.addEventListener('pointerdown', e => {
     if (diam || e.target.closest('#login')) return;
     const buat = kelas => {
@@ -3112,8 +2572,7 @@ body.sisi-hp #menu .nav-link{justify-content:flex-start;padding-left:16px}body.s
     }
   });
 
-  // Jarum jam dan putaran grafik bulat
-  let lalu = 0, sudut = 0, tahan = false;
+  let lalu = 0, sudut = 0, tahan = false, laluDonat = 0;
   $('gDonat').onpointerenter = $('gDonat').onpointerdown = () => tahan = true;
   $('gDonat').onpointerleave = $('gDonat').onpointercancel = () => tahan = false;
   (function jalan(t = 0) {
@@ -3124,8 +2583,10 @@ body.sisi-hp #menu .nav-link{justify-content:flex-start;padding-left:16px}body.s
     const d = w.getUTCSeconds() + (diam ? 0 : w.getUTCMilliseconds() / 1000), m = w.getUTCMinutes() + d / 60, j = w.getUTCHours() % 12 + m / 60;
     for (const [id, a] of [['jJam', j * 30], ['jMenit', m * 6], ['jDetik', d * 6]]) $(id).setAttribute('transform', `rotate(${a} 50 50)`);
     const donat = grafik[1];
+    if (t - laluDonat < 66 || !terlihat($('gDonat'))) return;
+    laluDonat = t;
     if (diam || tahan || scanAktif || !donat?.ctx) return;
-    sudut = (sudut + 1.2) % 360;
+    sudut = (sudut + 2) % 360;
     donat.options.rotation = sudut;
     donat.options.hoverOffset = 18;
     donat.update('none');
@@ -3133,18 +2594,16 @@ body.sisi-hp #menu .nav-link{justify-content:flex-start;padding-left:16px}body.s
 })();
 </script>
 <style>
-/* ===== Warna khusus tema Biru ===== */
 body[data-theme="default"]{--tombol:#1d4ed8;--secondary-color:#1b4f9c;--accent-color:#2563eb}
 body[data-theme="default"] #beranda .grid-container .card-compact:nth-child(1){background-color:#1e3a8a!important}
 body[data-theme="default"] #beranda .grid-container .card-compact:nth-child(2){background-color:#1d4ed8!important}
 body[data-theme="default"] #beranda .grid-container .card-compact:nth-child(3){background-color:#0369a1!important}
 body[data-theme="default"] #beranda .grid-container .card-compact:nth-child(4){background-color:#1e40af!important}
 body[data-theme="default"] #app .pintas i{background:linear-gradient(135deg,#38bdf8,#1d4ed8)!important}
-/* ===== Kata mutiara dan hadis ===== */
 #motivasi{white-space:pre-line;line-height:1.7;border-left-color:#1d4ed8}
 </style>
 <script>
-/* ===== Kata mutiara dan hadis bergantian di Beranda ===== */
+
 (() => {
   const DAFTAR = [
     '“Sesungguhnya amal itu tergantung pada niatnya.”\n— HR. Bukhari dan Muslim',
@@ -3171,13 +2630,11 @@ body[data-theme="default"] #app .pintas i{background:linear-gradient(135deg,#38b
 })();
 </script>
 <style>
-/* ===== Latar belakang (kini benar-benar berganti) ===== */
 body[data-latar="aurora"]{background:radial-gradient(circle at 15% 20%,color-mix(in srgb,var(--secondary-color) 40%,transparent),transparent 40%),radial-gradient(circle at 85% 70%,color-mix(in srgb,var(--accent-color) 35%,transparent),transparent 40%),var(--bg-color)!important;background-attachment:fixed!important}
 body[data-latar="gradasi"]{background:linear-gradient(-45deg,var(--bg-color),color-mix(in srgb,var(--secondary-color) 35%,var(--bg-color)),var(--bg-color),color-mix(in srgb,var(--accent-color) 30%,var(--bg-color)))!important;background-size:400% 400%!important;animation:appBodyGradient 14s ease infinite}
 body[data-latar="kotak"]{background:linear-gradient(#8883 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,#8883 1px,transparent 1px) 0 0/34px 34px,var(--bg-color)!important;animation:kisi 6s linear infinite}
 body[data-latar="titik"]{background:radial-gradient(color-mix(in srgb,var(--judul) 35%,transparent) 2px,transparent 2px) 0 0/26px 26px,var(--bg-color)!important}
 body[data-latar="garis"]{background:repeating-linear-gradient(45deg,transparent 0 18px,#8882 18px 20px),var(--bg-color)!important}
-/* ===== Gaya perpindahan halaman ===== */
 body[data-transisi="geser"] #app .page-section.active>*{animation-name:dariKanan}@keyframes dariKanan{from{opacity:0;translate:60px 0}}
 body[data-transisi="balik"] #app .page-section.active>*{animation-name:balik}@keyframes balik{from{opacity:0;transform:perspective(700px) rotateX(-50deg)}}
 body[data-transisi="tanpa"] #app .page-section.active>*{animation:none}
@@ -3187,18 +2644,16 @@ body.tanpa-gerak #app *,body.tanpa-gerak #siluet *{animation:none!important}
 @media(max-width:768px){body:not(.sisi-hp) #bTema span{display:none}}
 body.sisi-ringkas #bTema span{display:none}
 #panelGaya input[type=color]{width:52px;height:34px;border:0;background:none;cursor:pointer}
-/* ===== Catatan mini ===== */
 #fCatat{display:flex;gap:8px;margin:10px 0}#fCatat input{margin:0}
 #dCatat label{display:flex;align-items:center;gap:10px;padding:9px;border-bottom:1px solid #8883;animation:geser .4s backwards}
 #dCatat span{flex:1;overflow-wrap:anywhere}#dCatat input:checked+span{text-decoration:line-through;opacity:.55}
 </style>
 <script>
-/* ===== Pilihan gaya tambahan dan catatan mini ===== */
+
 (() => {
   const ambil = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
   const taruh = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 
-  // Latar tambahan
   $('pLatar').insertAdjacentHTML('beforeend', '<button type="button" data-v="titik">Titik</button><button type="button" data-v="garis">Garis</button>');
   $('pLatar').querySelectorAll('button').forEach(b => b.classList.toggle('dipilih', b.dataset.v === ambil('latar', 'aurora')));
 
@@ -3211,7 +2666,6 @@ body.sisi-ringkas #bTema span{display:none}
     <label class="sakelar"><span>Siluet masjid</span><input type="checkbox" id="aSiluet"></label>
     <label class="sakelar"><span>Animasi bergerak</span><input type="checkbox" id="aGerak"></label>`);
 
-  // Warna kesukaan: teks disesuaikan otomatis agar tetap terbaca
   const terang = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114 > 150; };
   const gaya = document.body.style;
   function warna() {
@@ -3233,7 +2687,7 @@ body.sisi-ringkas #bTema span{display:none}
   }
   for (const id of ['wAksen', 'wLatar']) $(id).onchange = e => { taruh(id, e.target.value); warna(); gambarGrafik(); };
   $('wReset').onclick = () => { taruh('wAksen', ''); taruh('wLatar', ''); warna(); gambarGrafik(); };
-  // Memilih tema menghapus warna buatan sendiri, agar tema tampil utuh
+
   $('pTema').addEventListener('click', e => { if (e.target.closest('button')) $('wReset').click(); });
   $('tema').addEventListener('change', () => $('wReset').click());
   warna();
@@ -3252,11 +2706,9 @@ body.sisi-ringkas #bTema span{display:none}
     pakai();
   }
 
-  // Tombol Tema di sidebar
   $('keluar').insertAdjacentHTML('beforebegin', '<button type="button" id="bTema" title="Tema dan gaya"><i class="fa-solid fa-palette"></i> <span>Tema &amp; gaya</span></button>');
   $('bTema').onclick = () => { $('panelGaya').classList.add('buka'); $('bGaya').setAttribute('aria-expanded', true); };
 
-  // Catatan mini
   document.querySelector('#beranda .pintas').insertAdjacentHTML('afterend', `<div class="card"><h3><i class="fa-solid fa-note-sticky"></i> Catatan mini</h3>
     <form id="fCatat"><input class="form-control" id="iCatat" placeholder="Tulis catatan…" maxlength="200" aria-label="Catatan baru" required><button class="btn btn-accent">Tambah</button></form>
     <div id="dCatat"></div><small class="redup">Tersimpan di spreadsheet, terlihat oleh semua petugas.</small></div>`);
@@ -3298,7 +2750,7 @@ body.sisi-ringkas #bTema span{display:none}
   };
   for (const k of ['lKepala', 'lPetugas']) $(k).onchange = () => window.kirimTambahan('pengaturan_simpan', { kunci: k, nilai: $(k).value.trim() });
   $('bTerapkan').onclick = async () => {
-    const nilai = JAM.map(k => $(k).value); // dibaca dulu, karena tiap simpan mengisi ulang kolom
+    const nilai = JAM.map(k => $(k).value);
     const [b, t, p] = nilai;
     if (!(b && t && p && b < t && t < p)) return Swal.fire('Periksa jam', 'Urutannya: Berangkat, lalu Terlambat, lalu Pulang.', 'warning');
     $('bTerapkan').disabled = true;
@@ -3309,7 +2761,7 @@ body.sisi-ringkas #bTema span{display:none}
   };
   window.terapkanTambahan = async () => {
     const j = window.dataTambahan;
-    if (!j?.agenda) return; // Apps Script belum diperbarui: data perangkat dibiarkan
+    if (!j?.agenda) return;
     if (!ambil('sudahPindah', '')) {
       let agenda = []; try { agenda = JSON.parse(ambil('agenda', '[]')) || []; } catch {}
       daftar.forEach((c, i) => c.id ||= String(Date.now() + i));
@@ -3327,7 +2779,7 @@ body.sisi-ringkas #bTema span{display:none}
 })();
 </script>
 <script>
-/* ===== Tambahan: WA per santri, daftar tidak masuk, tanpa jam ===== */
+
 (() => {
   const ABSEN = ['Izin', 'Sakit', 'Alpha'];
   const tombolWa = (no, teks, isi = '') => no
@@ -3337,7 +2789,6 @@ body.sisi-ringkas #bTema span{display:none}
     `Assalamu'alaikum Bapak/Ibu.\n\nInfo absensi MA Al Ikhlas Berbah\nNama: ${s.nama}\nKelas: ${s.kelas}\nStatus: ${status}\nTanggal: ${tanggal}` +
     (waktu ? `\nPukul: ${waktu} WIB` : '') + `\nKeterangan: ${ket || '-'}\n\nTerima kasih.`;
 
-  // Izin, Sakit, Alpha disimpan tanpa jam (tambah maupun edit)
   const apiLama = api;
   api = async (aksi, data) => {
     if ((aksi === 'absen' || aksi === 'ubahRekap') && ABSEN.includes(data.status)) data = { ...data, waktu: '-' };
@@ -3348,7 +2799,6 @@ body.sisi-ringkas #bTema span{display:none}
   const notifLama = notif;
   notif = (teks, jenis) => notifLama(String(teks).replace(' pukul -', ''), jenis);
 
-  // Halaman Rekap: tombol WA di kolom Aksi
   const rekapLama = tabelRekap;
   tabelRekap = () => {
     rekapLama();
@@ -3364,7 +2814,6 @@ body.sisi-ringkas #bTema span{display:none}
     });
   };
 
-  // Setelah tombol WA diklik, tandai Terkirim
   $('tRekap').addEventListener('click', e => {
     const a = e.target.closest('a[data-rekap]');
     if (!a) return;
@@ -3380,7 +2829,6 @@ body.sisi-ringkas #bTema span{display:none}
     }, 500);
   });
 
-  // Halaman Manual: daftar santri yang tidak masuk
   $('manual').insertAdjacentHTML('beforeend', `<div class="card tabel"><h3><i class="fa-solid fa-hourglass-half"></i> Belum absen</h3><p class="redup" id="tmInfo"></p><input class="form-control" id="tmCari" placeholder="Cari nama atau kelas"><table><thead><tr><th>Nama</th><th>Kelas</th><th>Status</th><th>Kirim WA</th></tr></thead><tbody id="tTidakMasuk"></tbody></table></div>`);
 
   function tabelTidakMasuk() {
@@ -3405,13 +2853,12 @@ body.sisi-ringkas #bTema span{display:none}
       return `<tr><td>${esc(s.nama)}</td><td>${esc(s.kelas)}</td><td>${esc(status)}</td><td>${tombolWa(s.wa, pesan(s, r ? r.status : 'Belum tercatat hadir', tgl, '', r?.keterangan))}</td></tr>`;
     }).join('') || '<tr><td colspan="4">Semua santri sudah absen.</td></tr>';
   }
-  $('tmCari').oninput = tabelTidakMasuk;
+  $('tmCari').oninput = jedaKetik(tabelTidakMasuk);
   $('mTgl').addEventListener('change', tabelTidakMasuk);
 
   const renderLama = render;
   render = () => { renderLama(); tabelTidakMasuk(); };
 
-  // Kolom jam disembunyikan jika tidak masuk
   const aturJam = () => {
     const tanpa = ABSEN.includes($('mStatus').value);
     $('mJam').style.display = tanpa ? 'none' : '';
@@ -3423,22 +2870,19 @@ body.sisi-ringkas #bTema span{display:none}
 </script>
 
 <style>
-/* ===== Login tetap seperti semula, tidak ikut tema ===== */
 body #login{--primary-color:#1b3b6f;--secondary-color:#1b4f9c;--accent-color:#2563eb;--danger-color:#f44336;--success-color:#4caf50;--bg-color:#bcd6f2;--card-bg:#d9e9fb;--text-color:#13233f;--text-muted:#34486b;--sidebar-width:260px;--bg-gradient:linear-gradient(-45deg,#bcd6f2,#bcd6f2);--sisi:#1b3b6f;--judul:#1b3b6f;--tombol:#1d4ed8;--teks-tombol:#ffffff}
-/* ===== Beranda tema Hutan ===== */
 body[data-theme="hutan"] #beranda .dashboard-hero-banner,body[data-theme="hutan"] .absen-sekarang{background:linear-gradient(120deg,#052e16,#14532d,#3f6212)!important}
 body[data-theme="hutan"] #beranda .grid-container .card-compact:nth-child(1){background-color:#166534!important}
 body[data-theme="hutan"] #beranda .grid-container .card-compact:nth-child(2){background-color:#3f6212!important}
 body[data-theme="hutan"] #beranda .grid-container .card-compact:nth-child(3){background-color:#115e59!important}
 body[data-theme="hutan"] #beranda .grid-container .card-compact:nth-child(4){background-color:#854d0e!important}
-/* ===== Tanda pilihan yang sedang dipakai ===== */
 #panelGaya .pilihan button.dipilih{border-color:var(--tombol)!important;border-width:3px}
 #panelGaya .pilihan button.dipilih::after{content:" ✓ Dipakai";font-size:.72rem}
 #ringkasGaya{border:2px solid var(--judul);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:.82rem;line-height:1.7}
 </style>
 
 <script>
-/* ===== Ringkasan tema dan fitur yang sedang dipakai ===== */
+
 (() => {
   const panel = document.getElementById('panelGaya');
   if (!panel) return;
@@ -3465,7 +2909,6 @@ body[data-theme="hutan"] #beranda .grid-container .card-compact:nth-child(4){bac
 })();
 </script>
 <style>
-/* ===== Kalender sedikit lebih kecil ===== */
 #kalender .kal{max-width:620px;margin:10px auto;gap:4px}
 #kalender .kal b{font-size:.72rem}
 #kalender .kal button{min-height:46px;border-radius:9px;padding:2px;font-size:.82rem}
@@ -3481,7 +2924,7 @@ body[data-theme="hutan"] #beranda .grid-container .card-compact:nth-child(4){bac
 body.piket [onclick^="ubah("],body.piket [onclick^="hapus("],body.piket [onclick^="rekamUlang("],body.piket [data-buangcatat],body.piket [data-ubahsiswa],body.piket [data-hapussiswa]{display:none!important}
 </style>
 <script>
-/* ===== Sesi 2 jam, rekap harian, piket, kamera besar ===== */
+
 (() => {
   const el = id => document.getElementById(id);
   let hari = hariIni(), peranKini;
@@ -3513,7 +2956,8 @@ body.piket [onclick^="ubah("],body.piket [onclick^="hapus("],body.piket [onclick
     }
   };
   document.addEventListener('change', jam);
-  new MutationObserver(jam).observe(document.body, { childList: true, subtree: true });
+  let antreJam = false;
+  new MutationObserver(() => { if (antreJam) return; antreJam = true; requestAnimationFrame(() => { antreJam = false; jam(); }); }).observe(document.body, { childList: true, subtree: true });
 
   setInterval(() => {
     if (user?.role !== peranKini) { peranKini = user?.role; document.body.classList.toggle('piket', !!peranKini && peranKini !== 'Admin'); }
@@ -3545,7 +2989,7 @@ body.piket [onclick^="ubah("],body.piket [onclick^="hapus("],body.piket [onclick
 </script>
 <style>body.piket .khusus-admin{display:none!important}</style>
 <script>
-/* ===== PDF penuh, ekspor-impor, rekap cepat, kelas & jurusan ===== */
+
 (() => {
   const el = id => document.getElementById(id);
   const ST = ['Berangkat', 'Terlambat', 'Pulang', 'Izin', 'Sakit', 'Alpha'];
@@ -3555,7 +2999,7 @@ body.piket [onclick^="ubah("],body.piket [onclick^="hapus("],body.piket [onclick
     try { await muatPustaka('pdf'); } catch { return Swal.fire('Gagal memuat', 'Cek internet lalu coba lagi.', 'error'); }
     const data = terfilter();
     let d, k = 1;
-    // Diulang dengan huruf lebih kecil sampai seluruh data muat di satu lembar
+
     do {
       d = new jspdf.jsPDF('portrait', 'mm', 'a4');
       d.setFontSize(12);
@@ -3679,7 +3123,7 @@ body.piket [onclick^="ubah("],body.piket [onclick^="hapus("],body.piket [onclick
 @media(max-width:700px){#santri #kotakDaftar video{min-height:300px}}
 </style>
 <script>
-/* ===== Kamera Santri besar + template impor ===== */
+
 (() => {
   const el = id => document.getElementById(id);
   const kotak = document.createElement('div');
@@ -3700,7 +3144,7 @@ body.piket [onclick^="ubah("],body.piket [onclick^="hapus("],body.piket [onclick
   const template = async (nama, judul, petunjuk) => {
     try { await muatPustaka('excel'); } catch { return galat(); }
     const data = XLSX.utils.aoa_to_sheet([judul]);
-    // 200 baris berformat teks agar angka nol di depan NISN dan WA tidak hilang
+
     for (let r = 1; r <= 200; r++) judul.forEach((_, c) => data[XLSX.utils.encode_cell({ r, c })] = { t: 's', v: '', z: '@' });
     data['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: 200, c: judul.length - 1 } });
     data['!cols'] = judul.map((_, c) => ({ wch: c === 1 ? 34 : 18 }));
@@ -3734,7 +3178,7 @@ body.menu-hilang #app .main-content{margin-left:0!important}
 }
 </style>
 <script>
-/* ===== HP: sembunyikan bilah menu dan layar penuh ===== */
+
 (() => {
   const b = Object.assign(document.createElement('button'), { type: 'button', id: 'bPenuh' });
   document.getElementById('app').append(b);
@@ -3756,7 +3200,7 @@ body.menu-hilang #app .main-content{margin-left:0!important}
 })();
 </script>
 <script>
-/* ===== Guru piket: pilih nama dan rekap ===== */
+
 (() => {
   const el = id => document.getElementById(id);
   const tersimpan = () => { try { const x = JSON.parse(sessionStorage.getItem('piket')); return x.tgl === hariIni() ? x.nama : []; } catch { return []; } };
@@ -3768,7 +3212,18 @@ body.menu-hilang #app .main-content{margin-left:0!important}
     if (terbuka) return;
     terbuka = true;
     try {
-      const d = await api('piket_data');
+      const ambil = async () => {
+        const x = await api('piket_data');
+        if (x.sukses) localStorage.setItem('daftarGuru', JSON.stringify(x.guru));
+        return x;
+      };
+      let d;
+      try { const guru = JSON.parse(localStorage.getItem('daftarGuru')); if (guru?.length) d = { sukses: true, guru }; } catch {}
+      if (d) ambil().catch(() => {});
+      else {
+        Swal.fire({ title: 'Menyiapkan…', allowOutsideClick: false, showConfirmButton: false, didOpen: () => Swal.showLoading() });
+        d = await ambil();
+      }
       if (!d.sukses) return Swal.fire('Daftar guru belum bisa dimuat', esc(d.pesan), 'error');
       const opsi = awal => `<option value="">${awal}</option>` + d.guru.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
       const h = await Swal.fire({
@@ -3782,12 +3237,19 @@ body.menu-hilang #app .main-content{margin-left:0!important}
           return [a, b].filter(Boolean);
         }
       });
-      // tertutup oleh notifikasi lain: tampilkan lagi
+
       if (!h.isConfirmed) return void setTimeout(cek, 2000);
-      const j = await api('piket_simpan', { nama: h.value });
-      if (!j.sukses) return Swal.fire('Gagal menyimpan', esc(j.pesan), 'error');
       sessionStorage.setItem('piket', JSON.stringify({ tgl: hariIni(), nama: h.value }));
       el('lPetugas').value = h.value.join(' & ');
+      window.sapa?.(h.value.join(' & '));
+      let j;
+      try { j = await api('piket_simpan', { nama: h.value }); } catch { j = { sukses: false, pesan: 'Cek koneksi internet.' }; }
+      if (!j.sukses) {
+        sessionStorage.removeItem('piket');
+        document.getElementById('sapa')?.remove();
+        await Swal.fire('Gagal menyimpan', esc(j.pesan), 'error');
+        return void setTimeout(cek, 500);
+      }
       muatPiket();
     } catch { galat(); }
     finally { terbuka = false; }
@@ -3828,7 +3290,7 @@ body.menu-hilang #app .main-content{margin-left:0!important}
 </script>
 <style>body.piket [data-h="akun"]{display:none!important}</style>
 <script>
-/* ===== Rekap per kelas, libur, petugas, template, cetak ===== */
+
 (() => {
   const el = id => document.getElementById(id);
   const tombol = (teks, aksi) => Object.assign(document.createElement('button'), { type: 'button', className: 'btn', textContent: teks, onclick: aksi });
@@ -3884,7 +3346,6 @@ body.menu-hilang #app .main-content{margin-left:0!important}
   const dasar = tabelRekap;
   tabelRekap = () => { dasar(); ringkas(); };
 
-  // Hapus kelas
   el('fKelas').append(tombol('Hapus kelas', async () => {
     const k = el('kLama').value;
     if (!k) return Swal.fire('Pilih kelas dulu');
@@ -3892,7 +3353,6 @@ body.menu-hilang #app .main-content{margin-left:0!important}
     if (y.isConfirmed) kirim('hapusKelas', k);
   }));
 
-  // Petugas piket (admin)
   el('rekap').insertAdjacentHTML('beforeend', '<div class="card khusus-admin" id="cGuru"><h3>Atur petugas piket</h3><select id="gLama" class="form-control" aria-label="Nama yang diubah"></select><input id="gBaru" class="form-control" placeholder="Nama dan gelar"></div>');
   let guru = [];
   const muatGuru = async () => {
@@ -3904,7 +3364,6 @@ body.menu-hilang #app .main-content{margin-left:0!important}
   el('gLama').onchange = e => el('gBaru').value = e.target.value;
   document.addEventListener('click', e => { if (e.target.closest('[data-h="rekap"]') && token) muatGuru().catch(() => {}); });
 
-  // Template dan impor
   const template = async (nama, judul, contoh) => {
     try { await muatPustaka('excel'); } catch { return galat(); }
     const wb = XLSX.utils.book_new();
@@ -3939,7 +3398,6 @@ body.menu-hilang #app .main-content{margin-left:0!important}
   pasang('kalender', 'Template agenda', () => template('Agenda', ['Tanggal', 'Jenis', 'Judul'], ['2026-12-26', 'Kegiatan', 'Rapat wali']));
   pasang('akun', 'Template akun', () => template('Akun', ['Username', 'Nama', 'Peran', 'Status', 'Password'], ['piket2', 'Petugas Piket', 'Operator', 'Aktif', 'minimal6huruf']));
 
-  // Cetak lewat dialog browser, cadangan bila unduhan PDF diblokir
   const cetak = () => {
     const w = open('', '_blank');
     if (!w) return Swal.fire('Izinkan pop-up untuk mencetak');
@@ -3950,7 +3408,7 @@ body.menu-hilang #app .main-content{margin-left:0!important}
 })();
 </script>
 <script>
-/* ===== Beranda: kartu bisa diklik, detail nama santri ===== */
+
 (() => {
   const grid = document.querySelector('#beranda .grid-container');
   if (!grid) return;
@@ -4008,7 +3466,7 @@ body.menu-hilang #app .main-content{margin-left:0!important}
 })();
 </script>
 <script>
-/* ===== Kehadiran hari ini dan empat kartu di bawah Absen Sekarang ===== */
+
 (() => {
   const kartu = document.getElementById('isiHari')?.closest('.card');
   const grid = document.querySelector('#beranda .grid-container');
@@ -4033,7 +3491,7 @@ body.menu-hilang #app .main-content{margin-left:0!important}
 @media(max-width:600px){#barisJam{grid-template-columns:1fr}}
 </style>
 <script>
-/* ===== Sapaan piket, notifikasi, tombol rekap, catatan & kalender mini ===== */
+
 (() => {
   const el = id => document.getElementById(id);
   const PESAN = { ubahRekap: 'Absensi diperbarui', hapusRekap: 'Absensi dihapus', simpanAkun: 'Akun tersimpan', hapusAkun: 'Akun dihapus',
@@ -4043,21 +3501,16 @@ body.menu-hilang #app .main-content{margin-left:0!important}
 
   const notifAsli = notif;
   notif = (teks, jenis) => {
-    if (user?.role !== 'Admin' && String(teks).startsWith('Selamat datang')) return; // piket disapa setelah memilih nama
+    if (user?.role !== 'Admin' && String(teks).startsWith('Selamat datang')) return;
     notifAsli(teks, jenis);
   };
   const apiAsli = api;
   api = async (aksi, data) => {
     const j = await apiAsli(aksi, data);
     if (PESAN[aksi]) notif(j.pesan || (j.sukses ? PESAN[aksi] : 'Gagal menyimpan'), j.sukses ? 'sukses' : 'gagal');
-    if (aksi === 'piket_simpan' && j.sukses) {
-      const nama = (data.nama || []).join(' & ');
-      setTimeout(() => window.sapa?.(nama), 300);
-    }
     return j;
   };
 
-  // Kolom Aksi di paling kiri, tombol WA paling depan
   const thAksi = el('thAksiRekap');
   thAksi.parentElement.prepend(thAksi);
   const tabelAsli = tabelRekap;
@@ -4076,7 +3529,6 @@ body.menu-hilang #app .main-content{margin-left:0!important}
   };
   tabelRekap();
 
-  // Catatan mini dan kalender mini di samping jam
   const jam = document.querySelector('#beranda .jamBesar');
   const catat = el('fCatat')?.closest('.card');
   if (!jam || !catat) return;
@@ -4117,7 +3569,6 @@ body.menu-hilang #app .main-content{margin-left:0!important}
 })();
 </script>
 <style>
-/* ===== Rapikan: catatan & kalender mini, tombol rekap ===== */
 #barisJam{grid-template-columns:minmax(0,1fr) 260px;grid-template-rows:auto 1fr;gap:10px}
 #barisJam>.jamBesar{grid-column:1;grid-row:1/span 2}
 #kalMini,#catatMini{grid-column:2;padding:10px 12px}
@@ -4136,7 +3587,6 @@ body.menu-hilang #app .main-content{margin-left:0!important}
 #app:has(#rekap.active) #bGaya,body:has(#rekap.active) #bGaya{display:none}
 </style>
 <style>
-/* ===== Gaya notifikasi, alert, dan tombol kamera ===== */
 #toast-container .pemberitahuan{--c1:#059669;--c2:#10b981;position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;min-width:min(260px,100%);padding:13px 18px 16px 12px;border-radius:16px;border:1px solid #fff4;background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;box-shadow:0 12px 30px #0006;animation:toastMasuk .55s cubic-bezier(.2,1.5,.4,1),toastKeluar .4s ease-in 3.6s forwards}
 #toast-container .pemberitahuan[data-jenis="gagal"]{--c1:#be123c;--c2:#f43f5e}
 #toast-container .pemberitahuan[data-jenis="ingat"]{--c1:#b45309;--c2:#d97706}
@@ -4162,7 +3612,7 @@ body.menu-hilang #app .main-content{margin-left:0!important}
 @media(prefers-reduced-motion:reduce){.pemberitahuan,.pemberitahuan::before,.swal2-popup,.swal2-icon{animation:none!important}}
 </style>
 <script>
-/* ===== Tombol on/off kamera di halaman Pindai dan Santri ===== */
+
 (() => {
   const videos = [$('vPindai'), $('vDaftar')];
   const segarkanTombol = () => videos.forEach(v => {
@@ -4189,7 +3639,6 @@ body.menu-hilang #app .main-content{margin-left:0!important}
   segarkanTombol();
 })();
 
-/* ===== Guru piket ringkas di beranda ===== */
 (() => {
   const kartu = Object.assign(document.createElement('details'), { className: 'card', id: 'piketMini' });
   kartu.innerHTML = '<summary><i class="fa-solid fa-user-check"></i> Guru piket <span id="pmJml"></span></summary><div id="pmDaftar"></div><form id="pmForm"><input class="form-control" id="pmNama" placeholder="Nama guru dan gelar" maxlength="80" required aria-label="Nama guru baru"><button class="btn btn-accent">Tambah</button></form>';
@@ -4225,7 +3674,6 @@ body.menu-hilang #app .main-content{margin-left:0!important}
 })();
 </script>
 <style>
-/* ===== Kalender tertaut, guru piket mini, rapikan HP ===== */
 #kalMini .kisi button{border:0;background:none;color:inherit;font:inherit;padding:2px 0;border-radius:6px;cursor:pointer;position:relative}
 #kalMini .kisi button.merah{color:#f87171}
 #kalMini .kisi button.kini{background:var(--tombol);color:var(--teks-tombol)}
@@ -4267,7 +3715,6 @@ body.menu-hilang #app .main-content{margin-left:0!important}
 }
 </style>
 <style>
-/* ===== Ringkasan grafik dan edit profil sekolah ===== */
 #ringkasTren{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:.78rem;font-weight:700}
 #ringkasTren span{padding:4px 10px;border-radius:99px;background:#8882}
 #ringkasTren .naik{background:#047857;color:#fff}#ringkasTren .turunan{background:#be123c;color:#fff}
@@ -4276,7 +3723,7 @@ body.menu-hilang #app .main-content{margin-left:0!important}
 #sekolah .aksi .ubah{background:#1d4ed8}#sekolah .aksi .buang{background:#be123c}
 </style>
 <script>
-/* ===== Edit dan hapus profil sekolah (khusus Admin) ===== */
+
 (() => {
   const hal = $('sekolah'), tagline = hal.querySelector('.tagline'), teks = hal.querySelector('.profil-text');
   const IKON = { eye: 'Mata', bullseye: 'Sasaran', seedling: 'Tunas', 'people-roof': 'Keluarga', school: 'Sekolah', 'book-open': 'Buku', star: 'Bintang', mosque: 'Masjid' };
@@ -4299,7 +3746,7 @@ body.menu-hilang #app .main-content{margin-left:0!important}
   const simpan = async baru => {
     try {
       const j = await api('pengaturan_simpan', { kunci: 'profilMA', nilai: JSON.stringify(baru) });
-      if (!j.sukses) return Swal.fire('Gagal', j.pesan === 'Pengaturan tidak dikenal' ? 'Perbarui Code.gs lalu deploy versi baru.' : esc(j.pesan), 'error');
+      if (!j.sukses) return Swal.fire('Gagal', j.pesan === 'Pengaturan tidak dikenal' ? 'Profil belum tersimpan: Code.gs di Apps Script masih versi lama.<br><br>Tempel Code.gs terbaru, klik Simpan, lalu <b>Deploy &gt; Kelola deployment &gt; pensil &gt; Versi baru &gt; Deploy</b>.' : esc(j.pesan), 'error');
       profil = baru; gambar();
     } catch { galat(); }
   };
@@ -4340,7 +3787,6 @@ body.menu-hilang #app .main-content{margin-left:0!important}
 })();
 </script>
 <style>
-/* ===== Statistik berwarna dan tombol 3D ===== */
 #rStat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
 #app #rStat>div{position:relative;overflow:hidden;padding:12px 14px;border:0;border-radius:16px;color:#fff;background:linear-gradient(135deg,#2563eb,#1e3a8a);box-shadow:0 6px 14px #0003}
 #app #rStat>div.s1{background:linear-gradient(135deg,#059669,#065f46)}
@@ -4362,7 +3808,7 @@ body .btn:focus-visible,.tabel button:focus-visible{outline:3px solid #f59e0b;ou
 @media(prefers-reduced-motion:reduce){body .btn::after,body .swal2-styled::after{display:none}}
 </style>
 <script>
-/* ===== Tetap di halaman yang sama setelah simpan, ubah, atau hapus ===== */
+
 (() => {
   const baca = k => { try { return sessionStorage.getItem(k); } catch { return null; } };
   const tulis = (k, v) => { try { sessionStorage.setItem(k, v); } catch {} };
@@ -4374,7 +3820,7 @@ body .btn:focus-visible,.tabel button:focus-visible{outline:3px solid #f59e0b;ou
   addEventListener('pagehide', () => { if (sessionStorage.getItem('token')) tulis('posisi', scrollY); });
   if (!token || !user || !halaman) return;
   document.querySelector(`[data-h="${halaman}"]`)?.click();
-  // Posisi gulir dikembalikan setelah data selesai dimuat
+
   const asli = window.terapkanTambahan;
   let sudah = false;
   window.terapkanTambahan = (...a) => {
@@ -4385,7 +3831,6 @@ body .btn:focus-visible,.tabel button:focus-visible{outline:3px solid #f59e0b;ou
 })();
 </script>
 <style>
-/* ===== Refresh tarik ke bawah dan rekap ringkas di HP ===== */
 html,body{overscroll-behavior-y:contain}
 #tarik{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);translate:-50% -90px;z-index:2000;padding:9px 16px;border-radius:99px;background:#1d4ed8;color:#fff;font-size:.8rem;font-weight:700;white-space:nowrap;box-shadow:0 6px 16px #0005;visibility:hidden}
 #menu .segarkan{width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -4405,8 +3850,7 @@ body.piket #json,body.piket #simpanLokal{display:none!important}
 }
 </style>
 <script>
-/* ===== Menu refresh, tarik untuk refresh, cetak satu lembar ===== */
-// Mengecilkan halaman cetak agar muat satu lembar A4 (batas 45% supaya tetap terbaca)
+
 function muatSatuLembar(w) {
   const b = w.document.body, lebar = 733, tinggi = 1050;
   let skala = 1;
@@ -4445,7 +3889,6 @@ function muatSatuLembar(w) {
 })();
 </script>
 <style>
-/* Kamera Pindai: kotak proporsional, bingkai wajah selalu di tengah */
 #kotakPindai{container-type:size;width:100%}
 #kotakPindai:not(.besar):not(:fullscreen){aspect-ratio:4/3}
 #kotakPindai:not(.besar):not(:fullscreen) video{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover}
@@ -4455,7 +3898,6 @@ function muatSatuLembar(w) {
 <style>
 body.piket #kAwal{display:none!important}
 #kInfo{display:none!important}
-/* Statistik beranda bergerak */
 #beranda .card-compact{position:relative;overflow:hidden;padding-bottom:46px;animation:naikKartu .6s both}
 #beranda .card-compact:nth-child(2){animation-delay:.1s}
 #beranda .card-compact:nth-child(3){animation-delay:.2s}
@@ -4467,12 +3909,12 @@ body.piket #kAwal{display:none!important}
 @keyframes naikKartu{from{opacity:0;transform:translateY(18px)}}
 </style>
 <script>
-/* ===== Animasi statistik dan backsound masuk ===== */
+
 (() => {
   document.querySelectorAll('#beranda .card-compact').forEach((kartu, k) => {
     kartu.insertAdjacentHTML('beforeend', '<div class="mini-batang" aria-hidden="true">' + Array.from({ length: 10 }, (_, i) => `<i style="animation-delay:-${((i + k * 3) % 10) * .18}s"></i>`).join('') + '</div>');
   });
-  // Grafik diputar ulang berkala selama terlihat di layar
+
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) setInterval(() => {
     if (document.hidden || !window.Chart?.getChart) return;
     ['gTren', 'gDonat'].forEach(id => {
@@ -4508,7 +3950,6 @@ body.piket #kAwal{display:none!important}
 })();
 </script>
 <style>
-/* ===== Rekap dan daftar kirim WA di HP ===== */
 @media(max-width:768px){
 #rekap .card{min-width:0;max-width:100%}
 #rekap .card:first-child .baris{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -4521,7 +3962,6 @@ body.piket #kAwal{display:none!important}
 #rekap #pIsi th,#rekap #pIsi td{padding:9px 5px!important;white-space:normal;overflow-wrap:anywhere;vertical-align:top}
 #rekap #pIsi table:first-child th:not(:first-child),#rekap #pIsi table:first-child td:not(:first-child){width:22%;text-align:center}
 #rekap #pIsi table:last-child th:first-child{width:36%}
-/* tabel absensi untuk admin menjadi kartu */
 body:not(.piket) #rekap table:has(#tRekap){display:block;white-space:normal}
 body:not(.piket) #rekap table:has(#tRekap) thead{display:none}
 body:not(.piket) #tRekap{display:block}
@@ -4531,7 +3971,6 @@ body:not(.piket) #tRekap td:nth-child(4){order:-1;width:100%;font-size:.95rem;fo
 body:not(.piket) #tRekap td:nth-child(3){display:none}
 body:not(.piket) #tRekap td:nth-child(8)::before{content:"WA: "}
 body:not(.piket) #tRekap td:nth-child(9){width:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-/* santri tidak masuk: kirim WA */
 #manual table:has(#tTidakMasuk){display:block;width:100%;white-space:normal}
 #manual table:has(#tTidakMasuk) thead{display:none}
 #tTidakMasuk{display:block}
@@ -4542,7 +3981,6 @@ body:not(.piket) #tRekap td:nth-child(9){width:100%;display:flex;flex-wrap:wrap;
 #tTidakMasuk td:nth-child(4) .btn{margin:0;white-space:nowrap}
 #tTidakMasuk td[colspan]{grid-column:1/-1}
 }
-/* ===== Statistik bergerak ===== */
 #rStat>div{animation:statMasuk .6s cubic-bezier(.2,.9,.3,1.3) both}
 #rStat>div.s1{animation-delay:.1s}#rStat>div.s2{animation-delay:.2s}#rStat>div.s3{animation-delay:.3s}
 #rStat>div::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff3 50%,transparent 65%);translate:-100% 0;animation:statKilau 3.5s ease-in-out infinite;pointer-events:none}
@@ -4557,7 +3995,7 @@ body:not(.piket) #tRekap td:nth-child(9){width:100%;display:flex;flex-wrap:wrap;
 <script>
 (() => {
   const diam = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Cahaya pada batang, titik berdenyut, dan titik berjalan di garis
+
   window.hidupStat = { id: 'hidupStat', afterDatasetsDraw(ch) {
     if (diam) return;
     const x = ch.ctx, a = ch.chartArea, t = performance.now();
@@ -4594,22 +4032,15 @@ body:not(.piket) #tRekap td:nth-child(9){width:100%;display:flex;flex-wrap:wrap;
   const kanvas = document.getElementById('gBulan');
   if (kanvas && !diam) {
     let tampak = false;
-    const gerak = () => {
-      if (!tampak) return;
-      const c = window.Chart?.getChart(kanvas);
-      if (c && !c.animating && !document.hidden) c.draw();
-      requestAnimationFrame(gerak);
-    };
     new IntersectionObserver(([e]) => {
       const baru = e.isIntersecting && !tampak;
       tampak = e.isIntersecting;
       if (!baru) return;
       const c = window.Chart?.getChart(kanvas);
       if (c) { c.reset(); c.update(); }
-      gerak();
     }).observe(kanvas);
   }
-  // Angka kartu menghitung naik
+
   const kartu = document.getElementById('rStat');
   if (kartu && !diam) new MutationObserver(() => kartu.querySelectorAll('b').forEach(b => {
     const teks = b.textContent, angka = teks.match(/\d+/);
@@ -4625,7 +4056,6 @@ body:not(.piket) #tRekap td:nth-child(9){width:100%;display:flex;flex-wrap:wrap;
 })();
 </script>
 <style>
-/* ===== Rekap siswa pas di layar HP ===== */
 @media(max-width:900px){
 html body #rekap{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-x:hidden}
 html body #rekap *{box-sizing:border-box;min-width:0;max-width:100%}
@@ -4633,18 +4063,15 @@ html body #rekap .card{width:100%;margin-left:0;margin-right:0;padding:12px}
 html body #rekap .grid-container{grid-template-columns:minmax(0,1fr)}
 html body #rekap input,html body #rekap select{width:100%}
 html body #rekap .tabel{overflow-x:hidden}
-/* kehadiran semua kelas: 7 kolom muat tanpa geser */
 html body #rekap #kTabel table{display:table;width:100%!important;table-layout:fixed;white-space:normal;font-size:clamp(.6rem,2.7vw,.8rem)}
 html body #rekap #kTabel th,html body #rekap #kTabel td{padding:6px 1px!important;text-align:center;white-space:normal;overflow-wrap:anywhere;letter-spacing:0;text-transform:none}
 html body #rekap #kTabel th:first-child,html body #rekap #kTabel td:first-child{width:20%;text-align:left}
 html body #rekap #kAksi{display:grid;grid-template-columns:1fr;gap:8px}
 html body #rekap #kAksi>*{width:100%;margin:0;white-space:normal}
-/* kartu data siswa */
 html body #rekap table:has(#tRekap),html body #rekap #tRekap{width:100%!important}
 html body #rekap #tRekap tr{width:100%}
 html body #rekap #tRekap td{white-space:normal;overflow-wrap:anywhere}
 html body #rekap #tRekap .btn{white-space:normal;margin:0}
-/* rekap per bulan */
 html body table:has(#tStat){width:100%!important;min-width:0!important;table-layout:fixed;white-space:normal;font-size:clamp(.56rem,2.5vw,.78rem)}
 html body table:has(#tStat) th,html body table:has(#tStat) td{padding:6px 1px!important;text-align:center;white-space:normal;overflow-wrap:anywhere}
 }
@@ -4656,7 +4083,7 @@ html body table:has(#tStat) th,html body table:has(#tStat) td{padding:6px 1px!im
 #cCepat #cpKirim{width:100%;margin:8px 0 0}
 </style>
 <script>
-/* ===== Absensi cepat: per kelas atau semua kelas ===== */
+
 (() => {
   const el = id => document.getElementById(id);
   const kartu = `<div class="card" id="cCepat"><h3>Absensi cepat</h3>
@@ -4673,13 +4100,12 @@ html body table:has(#tStat) th,html body table:has(#tStat) td{padding:6px 1px!im
   if (atas) atas.insertAdjacentHTML('afterend', kartu); else el('rekap').insertAdjacentHTML('afterbegin', kartu);
   el('cpTgl').value = hariIni();
 
-  // Siswa yang belum punya catatan pada tanggal terpilih
   const sasaran = () => {
     const hari = rekap.filter(r => r.tanggal === el('cpTgl').value);
     const nis = daftar => new Set(daftar.map(r => String(r.nis)));
     const sudah = nis(hari.filter(r => r.status !== 'Belum Absen')), datang = nis(hari.filter(r => r.status === 'Berangkat' || r.status === 'Terlambat')), pulang = nis(hari.filter(r => r.status === 'Pulang'));
     const k = el('cpKelas').value;
-    // Kepulangan: hanya untuk siswa yang sudah hadir dan belum tercatat pulang
+
     const cocok = id => el('cpStatus').value === 'Pulang' ? datang.has(id) && !pulang.has(id) : !sudah.has(id);
     return santri.filter(s => (!k || String(s.kelas) === k) && cocok(String(s.nis)));
   };
@@ -4722,7 +4148,7 @@ html body table:has(#tStat) th,html body table:has(#tStat) td{padding:6px 1px!im
       let berhasil = 0, putus = 0, pesanGagal = '';
       Swal.fire({ title: 'Menyimpan absensi', text: `0 dari ${daftar.length}`, allowOutsideClick: false, allowEscapeKey: false, showConfirmButton: false });
       const notifAsal = notif;
-      notif = () => {}; // tanpa notifikasi satu per satu
+      notif = () => {};
       try {
         for (let i = 0; i < daftar.length && putus < 3; i++) {
           try {
@@ -4747,7 +4173,6 @@ html body table:has(#tStat) th,html body table:has(#tStat) td{padding:6px 1px!im
 })();
 </script>
 <style>
-/* ===== Tabel absensi siswa tetap di dalam kartunya ===== */
 html body #rekap .card.tabel{max-height:none!important;height:auto!important}
 html body #rekap .card.tabel:has(#tRekap){max-height:70vh!important;overflow-y:auto!important}
 @media(max-width:900px){
@@ -4756,7 +4181,6 @@ html body #rekap #tRekap td .redup{font-size:.75rem}
 }
 </style>
 <style>
-/* ===== Sapaan setelah masuk ===== */
 #sapa{position:fixed;inset:0;z-index:5000;display:flex;overflow:auto;padding:20px;background:#04101fd9;animation:spMuncul .4s both}
 #sapa .kotak{position:relative;overflow:hidden;margin:auto;width:min(400px,100%);padding:28px 22px;text-align:center;color:#fff;border:1px solid #fde04766;border-radius:200px 200px 24px 24px;background:linear-gradient(170deg,#0b3d2e,#0f2a4a 75%);box-shadow:0 0 45px #fde04733;animation:spNaik .8s cubic-bezier(.2,.9,.3,1.25) both}
 #sapa .bulan{width:92px;height:92px;margin:6px auto 12px;display:block;filter:drop-shadow(0 0 14px #fde047);animation:spAyun 3s ease-in-out infinite}
@@ -4803,5 +4227,17 @@ window.sapa = nama => {
   tombol.focus({ preventScroll: true });
 };
 </script>
+<style>
+.page-section::before,.page-section::after{will-change:transform}
+button,a,input,select,label{touch-action:manipulation}
+@media(max-width:900px){
+.page-section::before,.page-section::after{animation:none!important;will-change:auto}
+.app-wrapper *{backdrop-filter:none!important}
+}
+@media(max-width:600px){
+#barisJam{grid-template-columns:minmax(0,1fr)!important}
+#barisJam>*{min-width:0}
+}
+</style>
 </body>
 </html>
