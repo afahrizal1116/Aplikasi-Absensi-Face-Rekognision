@@ -9,8 +9,6 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fredoka:wght@500;600;700&family=Comfortaa:wght@500;700&family=Pacifico&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js" defer></script>
 <style>
         :root {
@@ -954,6 +952,23 @@ body #beranda .absen-sekarang{padding:15px;margin-bottom:14px;gap:14px}
 </style>
 </head>
 <body data-theme="hutan" data-latar="aurora">
+<style>
+#muatAwal{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#04101f;color:#fff;font:700 .95rem system-ui,sans-serif;text-align:center;padding:20px}
+#muatAwal i,#memuat i{display:block;width:44px;height:44px;border:4px solid #ffffff33;border-top-color:#fbbf24;border-radius:50%;animation:putarMuat .8s linear infinite}
+#memuat{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:6000;display:flex;align-items:center;gap:10px;padding:9px 16px;border-radius:99px;background:#04101fee;color:#fff;font-size:.8rem;font-weight:700;white-space:nowrap;box-shadow:0 4px 14px #0006;pointer-events:none}
+#memuat[hidden]{display:none}
+#memuat i{width:16px;height:16px;border-width:3px}
+@keyframes putarMuat{to{transform:rotate(360deg)}}
+</style>
+<div id="muatAwal" role="status"><i></i><span>Halaman masih memuat…</span></div>
+<div id="memuat" role="status" hidden><i></i><span></span></div>
+<script>
+setTimeout(() => { const t = document.querySelector('#muatAwal span'); if (t) t.textContent = 'Masih memuat… sinyal sepertinya lemah.'; }, 6000);
+addEventListener('DOMContentLoaded', () => document.getElementById('muatAwal')?.remove());
+</script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
 <div class="custom-cursor-dot" id="cursor-dot"></div><div class="custom-cursor-ring" id="cursor-ring"></div>
 <ul class="app-bg-bubbles"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul>
 <canvas id="langit"></canvas>
@@ -1252,9 +1267,28 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 let token = sessionStorage.getItem('token'), user = JSON.parse(sessionStorage.getItem('user') || 'null');
 let santri = [], rekap = [], grafik = [], kamera, modelSiap = false;
 
+let sedangMuat = 0;
+function tandaMuat(teks, ubah) {
+  sedangMuat += ubah;
+  const kotak = document.getElementById('memuat');
+  if (teks) kotak.lastElementChild.textContent = teks;
+  kotak.hidden = sedangMuat <= 0;
+}
 async function api(aksi, data = {}) {
-  const r = await fetch(API, { method: 'POST', body: JSON.stringify({ aksi, token, ...data }) });
-  const j = await r.json();
+  const tampil = aksi === 'data' || aksi === 'login';
+  if (tampil) tandaMuat(aksi === 'login' ? 'Memeriksa akun…' : 'Memuat data…', 1);
+  const lambat = setTimeout(() => {
+    if (tampil) tandaMuat('Sinyal lemah, masih memuat…', 0);
+    window.notif?.(navigator.onLine ? 'Sinyal lemah, mohon tunggu sebentar.' : 'Tidak ada internet.', 'ingat');
+  }, 7000);
+  let j;
+  try {
+    const r = await fetch(API, { method: 'POST', body: JSON.stringify({ aksi, token, ...data }) });
+    j = await r.json();
+  } finally {
+    clearTimeout(lambat);
+    if (tampil) tandaMuat('', -1);
+  }
   if (j.keluar) { sessionStorage.clear(); localStorage.removeItem('dataAkhir'); await Swal.fire('Sesi habis', j.pesan, 'info'); location.reload(); }
   return j;
 }
@@ -4201,17 +4235,16 @@ html body #rekap #tRekap td .redup{font-size:.75rem}
 #sapa h3{margin:4px 0;font-size:1rem;color:#fff}
 #sapa .nama{font-size:1.15rem;font-weight:800;color:#86efac;overflow-wrap:anywhere}
 #sapa button{position:relative;overflow:hidden;width:100%;min-height:48px;margin-top:12px;padding:12px;border:0;border-radius:12px;font:inherit;font-weight:800;cursor:pointer;color:#1f2937;background:#fde68a}
-#sapa button i{position:absolute;inset:0;background:#fbbf24;transform-origin:left;animation:spIsi 5s linear both}
+#sapa button i{position:absolute;inset:0;background:#fbbf24;transform-origin:left;transform:scaleX(0)}
+#sapa button.jalan i{animation:spIsi 5s linear both}
 #sapa button span{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
-#sapa button b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1f2937;color:#fde047;animation:spDetik 1s ease-out 5}
+#sapa button b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1f2937;color:#fde047;}
+#sapa button.jalan b{animation:spDetik 1s ease-out 5}
 @media(max-width:768px){.muncul{translate:0 10px}.muncul.tampil{translate:0 0;transition:opacity .2s,translate .2s}}
 body:has(#sapa:not(.sapu)) #app *,body:has(#sapa:not(.sapu)) #app *::before,body:has(#sapa:not(.sapu)) #app *::after{animation-play-state:paused!important}
-#sapa.sapu{pointer-events:none;animation:spSapu .75s cubic-bezier(.76,0,.24,1) forwards}
-#sapa.sapu::after{content:'';position:fixed;top:0;bottom:0;left:0;width:90px;background:linear-gradient(90deg,#fff,#fde047 8%,#fbbf2455 35%,transparent);animation:spKuas .75s cubic-bezier(.76,0,.24,1) forwards}
-#sapa.sapu .kotak{animation:spDorong .75s cubic-bezier(.76,0,.24,1) forwards}
-@keyframes spSapu{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 0 100%)}}
-@keyframes spKuas{to{transform:translateX(100vw)}}
-@keyframes spDorong{to{transform:translateX(40px) scale(.96)}}
+#sapa.sapu{pointer-events:none;will-change:transform;animation:spSapu .75s cubic-bezier(.76,0,.24,1) forwards}
+#sapa.sapu::after{content:'';position:fixed;top:0;bottom:0;left:0;width:90px;background:linear-gradient(90deg,#fff,#fde047 8%,#fbbf2455 35%,transparent)}
+@keyframes spSapu{to{transform:translateX(100%)}}
 @media(max-width:600px){
 #sapa .kotak{width:min(310px,100%);padding:18px 16px}
 #sapa .bulan{width:52px;height:52px}
@@ -4244,7 +4277,8 @@ window.sapa = nama => {
     <button type="button"><i></i><span>Bismillah, mulai <b>5</b></span></button></div>`;
   el.querySelector('.nama').textContent = nama;
   document.body.appendChild(el);
-  const tombol = el.querySelector('button'), angka = el.querySelector('b'), selesai = Date.now() + 5000;
+  const tombol = el.querySelector('button'), angka = el.querySelector('b'), dibuka = Date.now();
+  let selesai = 0;
   const tutup = () => {
     clearInterval(hitung);
     if (el.classList.contains('sapu')) return;
@@ -4253,6 +4287,12 @@ window.sapa = nama => {
     setTimeout(() => el.remove(), 750);
   };
   const hitung = setInterval(() => {
+    if (!el.isConnected) return clearInterval(hitung);
+    if (!selesai) {
+      if (!sudahSegar && Date.now() - dibuka < 6000) return;
+      selesai = Date.now() + 5000;
+      tombol.classList.add('jalan');
+    }
     const sisa = Math.ceil((selesai - Date.now()) / 1000);
     if (sisa <= 0 || !el.isConnected) return tutup();
     if (angka.textContent !== String(sisa)) angka.textContent = sisa;
@@ -4281,6 +4321,11 @@ button,a,input,select,label{touch-action:manipulation}
 .muncul.tampil{transition:opacity .5s cubic-bezier(.22,1,.36,1),translate .5s cubic-bezier(.22,1,.36,1)}
 .nav-link,.btn,.card-compact{transition-timing-function:cubic-bezier(.22,1,.36,1)!important}
 .btn:active,.card-compact:active{scale:.97}
+</style>
+<style>
+@media(max-width:768px){
+#app .main-content{padding-left:16px;padding-right:10px}
+}
 </style>
 </body>
 </html>
