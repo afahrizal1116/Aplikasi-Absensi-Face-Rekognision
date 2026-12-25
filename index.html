@@ -1283,8 +1283,8 @@ function tandaMuat(teks, ubah) {
   kotak.hidden = sedangMuat <= 0;
 }
 async function api(aksi, data = {}) {
-  const tampil = aksi === 'data' || aksi === 'login';
-  if (tampil) tandaMuat(aksi === 'login' ? 'Memeriksa Akun…' : 'Memuat Data…', 1);
+  const tampil = aksi === 'login';
+  if (tampil) tandaMuat('Memeriksa Akun…', 1);
   const lambat = setTimeout(() => {
     if (tampil) tandaMuat('Sinyal lemah, masih memuat…', 0);
     window.notif?.(navigator.onLine ? 'Sinyal lemah, mohon tunggu sebentar.' : 'Tidak ada internet.', 'ingat');
@@ -1348,6 +1348,7 @@ async function muat() {
     tampilAwal = false;
     try { localStorage.setItem('dataAkhir', teks); } catch { localStorage.removeItem('dataAkhir'); }
     if (sama) return;
+    while (document.getElementById('sapa')) await new Promise(r => setTimeout(r, 100));
     santri = j.santri; rekap = j.rekap.reverse();
     window.dataTambahan = j; window.terapkanTambahan?.();
   } catch {
@@ -3266,7 +3267,10 @@ body.menu-hilang #app .main-content{margin-left:0!important}
       const opsi = awal => `<option value="">${guru.length ? awal : 'Memuat nama guru…'}</option>` + guru.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
       const isiNama = async () => {
         let d;
+        const tunggu = !guru.length;
+        if (tunggu) tandaMuat('Memuat Data…', 1);
         try { d = await api('piket_data'); } catch { d = { sukses: false }; }
+        finally { if (tunggu) tandaMuat('', -1); }
         if (!el('piket1')) return;
         if (!d.sukses) {
           if (!guru.length) setTimeout(() => { if (el('piket1')) isiNama(); }, 3000);
@@ -4295,8 +4299,8 @@ window.sapa = nama => {
     <button type="button"><i></i><span>Bismillah, mulai <em><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle class="cincin-hitung" cx="20" cy="20" r="17" pathLength="100"/></svg><b>3</b></em></span></button></div>`;
   el.querySelector('.nama').textContent = nama;
   document.body.appendChild(el);
-  const tombol = el.querySelector('button'), angka = el.querySelector('b'), dibuka = Date.now();
-  let selesai = 0;
+  const tombol = el.querySelector('button'), angka = el.querySelector('b'), selesai = Date.now() + 3000;
+  tombol.classList.add('jalan');
   const tutup = () => {
     clearInterval(hitung);
     if (el.classList.contains('sapu')) return;
@@ -4306,11 +4310,6 @@ window.sapa = nama => {
   };
   const hitung = setInterval(() => {
     if (!el.isConnected) return clearInterval(hitung);
-    if (!selesai) {
-      if (!sudahSegar && Date.now() - dibuka < 6000) return;
-      selesai = Date.now() + 3000;
-      tombol.classList.add('jalan');
-    }
     const sisa = Math.ceil((selesai - Date.now()) / 1000);
     if (sisa <= 0 || !el.isConnected) return tutup();
     if (angka.textContent !== String(sisa)) angka.textContent = sisa;
