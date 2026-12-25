@@ -2476,7 +2476,7 @@ body.sisi-ringkas .btn-logout{font-size:0}body.sisi-ringkas .btn-logout i{font-s
 
   if (!diam) (function jalan(t = 0) {
     requestAnimationFrame(jalan);
-    if (t - lalu < 33 || !chart?.ctx || !terlihat(chart.canvas) || $('sapa') || document.hidden || scanAktif || !$('beranda').classList.contains('active')) return;
+    if (t - lalu < 15 || !chart?.ctx || !terlihat(chart.canvas) || $('sapa') || document.hidden || scanAktif || !$('beranda').classList.contains('active')) return;
     lalu = t;
     maju = Math.min(1, (t % 6000) / 4500);
     chart.draw();
@@ -2582,19 +2582,21 @@ body.sisi-hp #menu .nav-link{justify-content:flex-start;padding-left:16px}body.s
   $('gDonat').onpointerleave = $('gDonat').onpointercancel = () => tahan = false;
   (function jalan(t = 0) {
     requestAnimationFrame(jalan);
-    if (t - lalu < 40 || document.hidden || !$('beranda').classList.contains('active')) return;
+    if (t - lalu < 15 || document.hidden || !$('beranda').classList.contains('active')) return;
     lalu = t;
     const w = new Date(Date.now() + 7 * 3600e3);
     const d = w.getUTCSeconds() + (diam ? 0 : w.getUTCMilliseconds() / 1000), m = w.getUTCMinutes() + d / 60, j = w.getUTCHours() % 12 + m / 60;
     for (const [id, a] of [['jJam', j * 30], ['jMenit', m * 6], ['jDetik', d * 6]]) $(id).setAttribute('transform', `rotate(${a} 50 50)`);
     const donat = grafik[1];
-    if (t - laluDonat < 66 || !terlihat($('gDonat')) || $('sapa')) return;
+    const selang = Math.min(50, t - laluDonat);
     laluDonat = t;
-    if (diam || tahan || scanAktif || !donat?.ctx) return;
-    sudut = (sudut + 2) % 360;
+    if (diam || tahan || scanAktif || $('sapa') || !donat?.ctx || !terlihat($('gDonat'))) return;
+    const putar = selang * .024;
+    sudut = (sudut + putar) % 360;
     donat.options.rotation = sudut;
     donat.options.hoverOffset = 18;
-    donat.update('none');
+    for (const busur of donat.getDatasetMeta(0).data) { busur.startAngle += putar * Math.PI / 180; busur.endAngle += putar * Math.PI / 180; }
+    donat.draw();
   })();
 })();
 </script>
@@ -4198,7 +4200,13 @@ html body #rekap #tRekap td .redup{font-size:.75rem}
 #sapa button span{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
 #sapa button b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1f2937;color:#fde047;animation:spDetik 1s ease-out 5}
 @media(max-width:768px){.muncul{translate:0 10px}.muncul.tampil{translate:0 0;transition:opacity .2s,translate .2s}}
-body:has(#sapa) #app *,body:has(#sapa) #app *::before,body:has(#sapa) #app *::after{animation-play-state:paused!important}
+body:has(#sapa:not(.sapu)) #app *,body:has(#sapa:not(.sapu)) #app *::before,body:has(#sapa:not(.sapu)) #app *::after{animation-play-state:paused!important}
+#sapa.sapu{pointer-events:none;animation:spSapu .75s cubic-bezier(.76,0,.24,1) forwards}
+#sapa.sapu::after{content:'';position:fixed;top:0;bottom:0;left:0;width:90px;background:linear-gradient(90deg,#fff,#fde047 8%,#fbbf2455 35%,transparent);animation:spKuas .75s cubic-bezier(.76,0,.24,1) forwards}
+#sapa.sapu .kotak{animation:spDorong .75s cubic-bezier(.76,0,.24,1) forwards}
+@keyframes spSapu{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 0 100%)}}
+@keyframes spKuas{to{transform:translateX(100vw)}}
+@keyframes spDorong{to{transform:translateX(40px) scale(.96)}}
 @media(max-width:600px){
 #sapa .kotak{width:min(310px,100%);padding:18px 16px}
 #sapa .bulan{width:52px;height:52px}
@@ -4232,7 +4240,13 @@ window.sapa = nama => {
   el.querySelector('.nama').textContent = nama;
   document.body.appendChild(el);
   const tombol = el.querySelector('button'), angka = el.querySelector('b'), selesai = Date.now() + 5000;
-  const tutup = () => { clearInterval(hitung); el.remove(); };
+  const tutup = () => {
+    clearInterval(hitung);
+    if (el.classList.contains('sapu')) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return el.remove();
+    el.classList.add('sapu');
+    setTimeout(() => el.remove(), 750);
+  };
   const hitung = setInterval(() => {
     const sisa = Math.ceil((selesai - Date.now()) / 1000);
     if (sisa <= 0 || !el.isConnected) return tutup();
@@ -4255,6 +4269,13 @@ button,a,input,select,label{touch-action:manipulation}
 #barisJam{grid-template-columns:minmax(0,1fr)!important}
 #barisJam>*{min-width:0}
 }
+</style>
+<style>
+.page-section.active{animation:halusMasuk .45s cubic-bezier(.22,1,.36,1) both}
+@keyframes halusMasuk{from{opacity:0;translate:0 14px}}
+.muncul.tampil{transition:opacity .5s cubic-bezier(.22,1,.36,1),translate .5s cubic-bezier(.22,1,.36,1)}
+.nav-link,.btn,.card-compact{transition-timing-function:cubic-bezier(.22,1,.36,1)!important}
+.btn:active,.card-compact:active{scale:.97}
 </style>
 </body>
 </html>
