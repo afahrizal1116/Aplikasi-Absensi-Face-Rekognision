@@ -955,9 +955,17 @@ body #beranda .absen-sekarang{padding:15px;margin-bottom:14px;gap:14px}
 <style>
 #muatAwal{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#04101f;color:#fff;font:700 .95rem system-ui,sans-serif;text-align:center;padding:20px}
 #muatAwal i,#memuat i{display:block;width:44px;height:44px;border:4px solid #ffffff33;border-top-color:#fbbf24;border-radius:50%;animation:putarMuat .8s linear infinite}
-#memuat{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:6000;display:flex;align-items:center;gap:10px;padding:9px 16px;border-radius:99px;background:#04101fee;color:#fff;font-size:.8rem;font-weight:700;white-space:nowrap;box-shadow:0 4px 14px #0006;pointer-events:none}
+#memuat{position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:6000;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:170px;padding:18px 24px;border:1px solid #fde04788;border-radius:18px;background:linear-gradient(160deg,#0b3d2ef2,#0f2a4af2);color:#fff;text-align:center;box-shadow:0 10px 30px #0008;pointer-events:none;animation:munculMuat .25s ease-out both}
 #memuat[hidden]{display:none}
-#memuat i{width:16px;height:16px;border-width:3px}
+#memuat i{position:relative;width:44px;height:44px;border-width:4px;border-color:#ffffff22;border-top-color:#fbbf24;border-bottom-color:#86efac}
+#memuat i::after{content:'';position:absolute;inset:7px;border-radius:50%;border:3px solid transparent;border-left-color:#7dd3fc;border-right-color:#fde047;animation:putarMuat .6s linear infinite reverse}
+#memuat span{font-size:.95rem;font-weight:800;letter-spacing:.04em;max-width:240px;animation:denyutMuat 1.2s ease-in-out infinite}
+body:has(#sapa) #memuat,body:has(.swal2-backdrop-show) #memuat{top:calc(12px + env(safe-area-inset-top,0px));translate:-50% 0;flex-direction:row;min-width:0;padding:8px 16px;border-radius:99px;white-space:nowrap}
+body:has(#sapa) #memuat i,body:has(.swal2-backdrop-show) #memuat i{width:22px;height:22px;border-width:3px}
+body:has(#sapa) #memuat i::after,body:has(.swal2-backdrop-show) #memuat i::after{inset:3px;border-width:2px}
+body:has(#sapa) #memuat span,body:has(.swal2-backdrop-show) #memuat span{font-size:.8rem}
+@keyframes munculMuat{from{opacity:0;scale:.85}}
+@keyframes denyutMuat{50%{opacity:.55}}
 @keyframes putarMuat{to{transform:rotate(360deg)}}
 </style>
 <div id="muatAwal" role="status"><i></i><span>Halaman masih memuat…</span></div>
@@ -1276,7 +1284,7 @@ function tandaMuat(teks, ubah) {
 }
 async function api(aksi, data = {}) {
   const tampil = aksi === 'data' || aksi === 'login';
-  if (tampil) tandaMuat(aksi === 'login' ? 'Memeriksa akun…' : 'Memuat data…', 1);
+  if (tampil) tandaMuat(aksi === 'login' ? 'Memeriksa Akun…' : 'Memuat Data…', 1);
   const lambat = setTimeout(() => {
     if (tampil) tandaMuat('Sinyal lemah, masih memuat…', 0);
     window.notif?.(navigator.onLine ? 'Sinyal lemah, mohon tunggu sebentar.' : 'Tidak ada internet.', 'ingat');
@@ -4236,10 +4244,20 @@ html body #rekap #tRekap td .redup{font-size:.75rem}
 #sapa .nama{font-size:1.15rem;font-weight:800;color:#86efac;overflow-wrap:anywhere}
 #sapa button{position:relative;overflow:hidden;width:100%;min-height:48px;margin-top:12px;padding:12px;border:0;border-radius:12px;font:inherit;font-weight:800;cursor:pointer;color:#1f2937;background:#fde68a}
 #sapa button i{position:absolute;inset:0;background:#fbbf24;transform-origin:left;transform:scaleX(0)}
-#sapa button.jalan i{animation:spIsi 5s linear both}
+#sapa button.jalan i{animation:spIsi 3s linear both}
 #sapa button span{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
 #sapa button b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1f2937;color:#fde047;}
-#sapa button.jalan b{animation:spDetik 1s ease-out 5}
+#sapa button.jalan b{animation:spDetik 1s cubic-bezier(.2,1.6,.4,1) 3}
+#sapa button{min-height:56px;border-radius:99px;box-shadow:0 6px 18px #fbbf2466}
+#sapa button::after{content:'';position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(100deg,transparent,#ffffffb3,transparent);transform:translateX(-120%);animation:spKilat 1.5s ease-in-out infinite}
+#sapa button em{position:relative;display:grid;place-items:center;width:40px;height:40px;font-style:normal}
+#sapa button em svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#sapa button em circle{fill:none;stroke:#1f293733;stroke-width:4}
+#sapa button em .cincin-hitung{stroke:#1f2937;stroke-linecap:round;stroke-dasharray:100}
+#sapa button.jalan .cincin-hitung{animation:spCincin 3s linear both}
+#sapa button em b{position:relative;width:28px;height:28px;font-size:1.05rem}
+@keyframes spCincin{to{stroke-dashoffset:100}}
+@keyframes spKilat{60%,100%{transform:translateX(320%)}}
 @media(max-width:768px){.muncul{translate:0 10px}.muncul.tampil{translate:0 0;transition:opacity .2s,translate .2s}}
 body:has(#sapa:not(.sapu)) #app *,body:has(#sapa:not(.sapu)) #app *::before,body:has(#sapa:not(.sapu)) #app *::after{animation-play-state:paused!important}
 #sapa.sapu{pointer-events:none;will-change:transform;animation:spSapu .75s cubic-bezier(.76,0,.24,1) forwards}
@@ -4274,7 +4292,7 @@ window.sapa = nama => {
     <p class="salam" lang="ar" dir="rtl">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ</p>
     <h3>Assalamu’alaikum warahmatullahi wabarakatuh</h3><p>Selamat ${waktu}, Bapak/Ibu</p><p class="nama"></p>
     <p>Selamat datang di SiAbsen Ku MA Al Ikhlas Berbah. Semoga Allah memudahkan tugas Anda hari ini dan menjadikannya amal ibadah.</p>
-    <button type="button"><i></i><span>Bismillah, mulai <b>5</b></span></button></div>`;
+    <button type="button"><i></i><span>Bismillah, mulai <em><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle class="cincin-hitung" cx="20" cy="20" r="17" pathLength="100"/></svg><b>3</b></em></span></button></div>`;
   el.querySelector('.nama').textContent = nama;
   document.body.appendChild(el);
   const tombol = el.querySelector('button'), angka = el.querySelector('b'), dibuka = Date.now();
@@ -4290,7 +4308,7 @@ window.sapa = nama => {
     if (!el.isConnected) return clearInterval(hitung);
     if (!selesai) {
       if (!sudahSegar && Date.now() - dibuka < 6000) return;
-      selesai = Date.now() + 5000;
+      selesai = Date.now() + 3000;
       tombol.classList.add('jalan');
     }
     const sisa = Math.ceil((selesai - Date.now()) / 1000);
