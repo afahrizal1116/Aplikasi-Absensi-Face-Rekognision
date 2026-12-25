@@ -1283,8 +1283,8 @@ function tandaMuat(teks, ubah) {
   kotak.hidden = sedangMuat <= 0;
 }
 async function api(aksi, data = {}) {
-  const tampil = aksi === 'login';
-  if (tampil) tandaMuat('Memeriksa Akun…', 1);
+  const tampil = aksi === 'data' || aksi === 'login';
+  if (tampil) tandaMuat(aksi === 'login' ? 'Memeriksa Akun…' : 'Memuat Data…', 1);
   const lambat = setTimeout(() => {
     if (tampil) tandaMuat('Sinyal lemah, masih memuat…', 0);
     window.notif?.(navigator.onLine ? 'Sinyal lemah, mohon tunggu sebentar.' : 'Tidak ada internet.', 'ingat');
