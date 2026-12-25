@@ -1447,6 +1447,7 @@ $('fManual').onsubmit = e => {
 
 async function muatModel() {
   try {
+    do await new Promise(r => setTimeout(r, 400)); while (document.querySelector('#sapa, #piket1'));
     if (!window.faceapi) await new Promise(r => addEventListener('DOMContentLoaded', r, { once: true }));
     await Promise.all(['tinyFaceDetector', 'faceLandmark68Net', 'faceRecognitionNet'].map(n => faceapi.nets[n].loadFromUri(MODEL)));
     modelSiap = true; $('model').textContent = 'Model siap';
@@ -2471,7 +2472,7 @@ body.sisi-ringkas .btn-logout{font-size:0}body.sisi-ringkas .btn-logout i{font-s
 
   if (!diam) (function jalan(t = 0) {
     requestAnimationFrame(jalan);
-    if (t - lalu < 33 || !chart?.ctx || !terlihat(chart.canvas) || document.hidden || scanAktif || !$('beranda').classList.contains('active')) return;
+    if (t - lalu < 33 || !chart?.ctx || !terlihat(chart.canvas) || $('sapa') || document.hidden || scanAktif || !$('beranda').classList.contains('active')) return;
     lalu = t;
     maju = Math.min(1, (t % 6000) / 4500);
     chart.draw();
@@ -2583,7 +2584,7 @@ body.sisi-hp #menu .nav-link{justify-content:flex-start;padding-left:16px}body.s
     const d = w.getUTCSeconds() + (diam ? 0 : w.getUTCMilliseconds() / 1000), m = w.getUTCMinutes() + d / 60, j = w.getUTCHours() % 12 + m / 60;
     for (const [id, a] of [['jJam', j * 30], ['jMenit', m * 6], ['jDetik', d * 6]]) $(id).setAttribute('transform', `rotate(${a} 50 50)`);
     const donat = grafik[1];
-    if (t - laluDonat < 66 || !terlihat($('gDonat'))) return;
+    if (t - laluDonat < 66 || !terlihat($('gDonat')) || $('sapa')) return;
     laluDonat = t;
     if (diam || tahan || scanAktif || !donat?.ctx) return;
     sudut = (sudut + 2) % 360;
@@ -4181,11 +4182,11 @@ html body #rekap #tRekap td .redup{font-size:.75rem}
 }
 </style>
 <style>
-#sapa{position:fixed;inset:0;z-index:5000;display:flex;overflow:auto;padding:20px;background:#04101fd9;animation:spMuncul .4s both}
+#sapa{position:fixed;inset:0;z-index:5000;display:flex;overflow:auto;padding:20px;background:#04101fd9;animation:spMuncul .2s both}
 #sapa .kotak{position:relative;overflow:hidden;margin:auto;width:min(400px,100%);padding:28px 22px;text-align:center;color:#fff;border:1px solid #fde04766;border-radius:200px 200px 24px 24px;background:linear-gradient(170deg,#0b3d2e,#0f2a4a 75%);box-shadow:0 0 45px #fde04733;animation:spNaik .8s cubic-bezier(.2,.9,.3,1.25) both}
 #sapa .bulan{width:92px;height:92px;margin:6px auto 12px;display:block;filter:drop-shadow(0 0 14px #fde047);animation:spAyun 3s ease-in-out infinite}
 #sapa .bintang{position:absolute;color:#fde047;animation:spKedip 1.8s ease-in-out infinite;pointer-events:none}
-#sapa .kotak>.isi{animation:spNaik .7s both}
+#sapa .kotak>.isi{animation:spNaik .35s both}
 #sapa p{margin:8px 0;color:#e2e8f0;line-height:1.6}
 #sapa .salam{font-size:1.5rem;direction:rtl;color:#fde047}
 #sapa h3{margin:6px 0;font-size:1.05rem;color:#fff}
@@ -4196,6 +4197,16 @@ html body #rekap #tRekap td .redup{font-size:.75rem}
 @keyframes spAyun{50%{transform:translateY(-8px) rotate(-10deg)}}
 @keyframes spKedip{50%{opacity:.15;transform:scale(.5) rotate(90deg)}}
 @keyframes spDenyut{0%{box-shadow:0 0 0 0 #fbbf2499}100%{box-shadow:0 0 0 14px #fbbf2400}}
+@media(max-width:600px){
+#sapa{padding:14px}
+#sapa .kotak{width:min(320px,100%);padding:18px 16px;border-radius:150px 150px 20px 20px}
+#sapa .bulan{width:64px;height:64px;margin:4px auto 8px}
+#sapa p{margin:5px 0;font-size:.82rem;line-height:1.45}
+#sapa .salam{font-size:1.2rem}
+#sapa h3{font-size:.9rem}
+#sapa .nama{font-size:1.05rem}
+#sapa button{margin-top:8px;padding:11px 24px;min-height:44px;font-size:.88rem}
+}
 @media(prefers-reduced-motion:reduce){#sapa,#sapa *{animation:none!important}}
 </style>
 <script>
@@ -4205,7 +4216,7 @@ window.sapa = nama => {
   const waktu = jam >= 4 && jam < 11 ? 'pagi' : jam >= 11 && jam < 15 ? 'siang' : jam >= 15 && jam < 18 ? 'sore' : 'malam';
   const bintang = [[16,26],[80,22],[9,48],[88,46],[24,12],[70,9],[92,72],[7,78]]
     .map(([x, y], i) => `<span class="bintang" style="left:${x}%;top:${y}%;animation-delay:${i * .23}s">✦</span>`).join('');
-  const baris = (isi, i) => `<div class="isi" style="animation-delay:${.25 + i * .18}s">${isi}</div>`;
+  const baris = (isi, i) => `<div class="isi" style="animation-delay:${.05 + i * .06}s">${isi}</div>`;
   const el = document.createElement('div');
   el.id = 'sapa';
   el.setAttribute('role', 'dialog');
