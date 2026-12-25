@@ -4182,56 +4182,57 @@ html body #rekap #tRekap td .redup{font-size:.75rem}
 }
 </style>
 <style>
-#sapa{position:fixed;inset:0;z-index:5000;display:flex;overflow:auto;padding:20px;background:#04101fd9;animation:spMuncul .2s both}
-#sapa .kotak{position:relative;overflow:hidden;margin:auto;width:min(400px,100%);padding:28px 22px;text-align:center;color:#fff;border:1px solid #fde04766;border-radius:200px 200px 24px 24px;background:linear-gradient(170deg,#0b3d2e,#0f2a4a 75%);box-shadow:0 0 45px #fde04733;animation:spNaik .8s cubic-bezier(.2,.9,.3,1.25) both}
-#sapa .bulan{width:92px;height:92px;margin:6px auto 12px;display:block;filter:drop-shadow(0 0 14px #fde047);animation:spAyun 3s ease-in-out infinite}
-#sapa .bintang{position:absolute;color:#fde047;animation:spKedip 1.8s ease-in-out infinite;pointer-events:none}
-#sapa .kotak>.isi{animation:spNaik .35s both}
-#sapa p{margin:8px 0;color:#e2e8f0;line-height:1.6}
-#sapa .salam{font-size:1.5rem;direction:rtl;color:#fde047}
-#sapa h3{margin:6px 0;font-size:1.05rem;color:#fff}
-#sapa .nama{font-size:1.3rem;font-weight:800;color:#86efac;overflow-wrap:anywhere}
-#sapa button{margin-top:12px;padding:12px 28px;border:0;border-radius:99px;font:inherit;font-weight:800;cursor:pointer;color:#1f2937;background:#fbbf24;animation:spDenyut 1.8s infinite}
-@keyframes spMuncul{from{opacity:0}}
-@keyframes spNaik{from{opacity:0;transform:translateY(40px) scale(.92)}}
-@keyframes spAyun{50%{transform:translateY(-8px) rotate(-10deg)}}
-@keyframes spKedip{50%{opacity:.15;transform:scale(.5) rotate(90deg)}}
-@keyframes spDenyut{0%{box-shadow:0 0 0 0 #fbbf2499}100%{box-shadow:0 0 0 14px #fbbf2400}}
+#sapa{position:fixed;inset:0;z-index:5000;display:flex;overflow:auto;padding:16px;background:#04101fe6;animation:spMuncul .15s both}
+#sapa .kotak{margin:auto;width:min(360px,100%);padding:22px 20px;text-align:center;color:#fff;border:2px solid #fde04788;border-radius:16px;background:linear-gradient(170deg,#0b3d2e,#0f2a4a 75%);animation:spPop .25s ease-out both}
+#sapa .bulan{width:64px;height:64px;margin:0 auto 8px;display:block;animation:spAyun 3s ease-in-out infinite}
+#sapa p{margin:6px 0;color:#e2e8f0;line-height:1.5;font-size:.9rem}
+#sapa .salam{font-size:1.3rem;color:#fde047}
+#sapa h3{margin:4px 0;font-size:1rem;color:#fff}
+#sapa .nama{font-size:1.15rem;font-weight:800;color:#86efac;overflow-wrap:anywhere}
+#sapa button{position:relative;overflow:hidden;width:100%;min-height:48px;margin-top:12px;padding:12px;border:0;border-radius:12px;font:inherit;font-weight:800;cursor:pointer;color:#1f2937;background:#fde68a}
+#sapa button i{position:absolute;inset:0;background:#fbbf24;transform-origin:left;animation:spIsi 3s linear both}
+#sapa button span{position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
+#sapa button b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1f2937;color:#fde047;animation:spDetik 1s ease-out 3}
+body:has(#sapa) #app *,body:has(#sapa) #app *::before,body:has(#sapa) #app *::after{animation-play-state:paused!important}
 @media(max-width:600px){
-#sapa{padding:14px}
-#sapa .kotak{width:min(320px,100%);padding:18px 16px;border-radius:150px 150px 20px 20px}
-#sapa .bulan{width:64px;height:64px;margin:4px auto 8px}
-#sapa p{margin:5px 0;font-size:.82rem;line-height:1.45}
-#sapa .salam{font-size:1.2rem}
-#sapa h3{font-size:.9rem}
-#sapa .nama{font-size:1.05rem}
-#sapa button{margin-top:8px;padding:11px 24px;min-height:44px;font-size:.88rem}
+#sapa .kotak{width:min(310px,100%);padding:18px 16px}
+#sapa .bulan{width:52px;height:52px}
+#sapa p{font-size:.8rem}
+#sapa .salam{font-size:1.15rem}
+#sapa h3{font-size:.88rem}
+#sapa .nama{font-size:1rem}
 }
-@media(prefers-reduced-motion:reduce){#sapa,#sapa *{animation:none!important}}
+@keyframes spMuncul{from{opacity:0}}
+@keyframes spPop{from{opacity:0;transform:scale(.9)}}
+@keyframes spAyun{50%{transform:translateY(-5px) rotate(-8deg)}}
+@keyframes spIsi{from{transform:scaleX(0)}}
+@keyframes spDetik{from{transform:scale(1.35)}}
 </style>
 <script>
 window.sapa = nama => {
   document.getElementById('sapa')?.remove();
   const jam = new Date().getHours();
   const waktu = jam >= 4 && jam < 11 ? 'pagi' : jam >= 11 && jam < 15 ? 'siang' : jam >= 15 && jam < 18 ? 'sore' : 'malam';
-  const bintang = [[16,26],[80,22],[9,48],[88,46],[24,12],[70,9],[92,72],[7,78]]
-    .map(([x, y], i) => `<span class="bintang" style="left:${x}%;top:${y}%;animation-delay:${i * .23}s">✦</span>`).join('');
-  const baris = (isi, i) => `<div class="isi" style="animation-delay:${.05 + i * .06}s">${isi}</div>`;
   const el = document.createElement('div');
   el.id = 'sapa';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', 'Ucapan selamat datang');
-  el.innerHTML = `<div class="kotak">${bintang}
+  el.innerHTML = `<div class="kotak">
     <svg class="bulan" viewBox="0 0 100 100" aria-hidden="true"><path fill="#fde047" d="M62 8a43 43 0 1 0 30 62A36 36 0 0 1 62 8z"/><path fill="#fde047" d="m72 30 4 10 11 1-8 7 3 11-10-6-10 6 3-11-8-7 11-1z"/></svg>
-    ${['<p class="salam" lang="ar">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ</p>',
-      `<h3>Assalamu’alaikum warahmatullahi wabarakatuh</h3><p>Selamat ${waktu}, Bapak/Ibu</p><p class="nama"></p>`,
-      '<p>Selamat datang di SiAbsen Ku MA Al Ikhlas Berbah. Semoga Allah memudahkan tugas Anda hari ini dan menjadikannya amal ibadah.</p>',
-      '<button type="button">Bismillah, mulai</button>'].map(baris).join('')}</div>`;
+    <p class="salam" lang="ar" dir="rtl">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ</p>
+    <h3>Assalamu’alaikum warahmatullahi wabarakatuh</h3><p>Selamat ${waktu}, Bapak/Ibu</p><p class="nama"></p>
+    <p>Selamat datang di SiAbsen Ku MA Al Ikhlas Berbah. Semoga Allah memudahkan tugas Anda hari ini dan menjadikannya amal ibadah.</p>
+    <button type="button"><i></i><span>Bismillah, mulai <b>3</b></span></button></div>`;
   el.querySelector('.nama').textContent = nama;
   document.body.appendChild(el);
-  const tutup = () => el.remove();
-  const tombol = el.querySelector('button');
+  const tombol = el.querySelector('button'), angka = el.querySelector('b'), selesai = Date.now() + 3000;
+  const tutup = () => { clearInterval(hitung); el.remove(); };
+  const hitung = setInterval(() => {
+    const sisa = Math.ceil((selesai - Date.now()) / 1000);
+    if (sisa <= 0 || !el.isConnected) return tutup();
+    if (angka.textContent !== String(sisa)) angka.textContent = sisa;
+  }, 100);
   tombol.onclick = tutup;
   el.onkeydown = e => { if (e.key === 'Escape') tutup(); };
   document.activeElement?.blur();
