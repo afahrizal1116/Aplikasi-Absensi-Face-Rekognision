@@ -1363,20 +1363,23 @@ async function muat() {
   tampilTersimpan();
   try {
     const j = await api('data');
-    if (!j.sukses) return Swal.fire('Gagal', j.pesan, 'error');
+    if (!j.sukses) { Swal.fire('Gagal', j.pesan, 'error'); return false; }
     sudahSegar = true;
     const teks = JSON.stringify(j), sama = tampilAwal && teks === localStorage.getItem('dataAkhir');
     tampilAwal = false;
     try { localStorage.setItem('dataAkhir', teks); } catch { localStorage.removeItem('dataAkhir'); }
-    if (sama) return;
+    if (sama) return true;
     while (document.getElementById('sapa')) await new Promise(r => setTimeout(r, 100));
     santri = j.santri; rekap = j.rekap.reverse();
     window.dataTambahan = j; window.terapkanTambahan?.();
   } catch {
-    rekap = JSON.parse(localStorage.getItem('cadangan') || '[]');
+    if (!sudahSegar) rekap = JSON.parse(localStorage.getItem('cadangan') || '[]');
     galat();
+    render();
+    return false;
   }
   render();
+  return true;
 }
 
 function render() {
@@ -3950,7 +3953,19 @@ function muatSatuLembar(w) {
   b.style.zoom = skala;
 }
 (() => {
-  const muatUlang = () => { sessionStorage.setItem('hal', document.querySelector('section.active')?.id || ''); location.reload(); };
+  let menyegarkan = false;
+  const muatUlang = async () => {
+    if (menyegarkan || !token) return batal();
+    menyegarkan = true;
+    const halamanKini = document.querySelector('section.active')?.id, pilihan = $('mSantri').value, posisi = scrollY;
+    try {
+      if (!await muat()) return;
+      $('mSantri').value = pilihan;
+      if (['rekap', 'akun', 'daftarkelas', 'sekolah'].includes(halamanKini)) document.querySelector(`[data-h="${halamanKini}"]`)?.click();
+      scrollTo(0, posisi);
+      Swal.fire({ icon: 'success', title: 'Halaman di-refresh', text: 'Data sudah diperbarui.', timer: 1800, showConfirmButton: false });
+    } finally { menyegarkan = false; batal(); }
+  };
   const hal = sessionStorage.getItem('hal');
   if (hal && token) { sessionStorage.removeItem('hal'); setTimeout(() => document.querySelector(`[data-h="${hal}"]`)?.click(), 300); }
   const tanda = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'tarik' }));
