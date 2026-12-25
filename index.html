@@ -3219,24 +3219,29 @@ body.menu-hilang #app .main-content{margin-left:0!important}
     if (terbuka) return;
     terbuka = true;
     try {
-      const ambil = async () => {
-        const x = await api('piket_data');
-        if (x.sukses) localStorage.setItem('daftarGuru', JSON.stringify(x.guru));
-        return x;
+      let guru = [];
+      try { guru = JSON.parse(localStorage.getItem('daftarGuru')) || []; } catch {}
+      const opsi = awal => `<option value="">${guru.length ? awal : 'Memuat nama guru…'}</option>` + guru.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+      const isiNama = async () => {
+        let d;
+        try { d = await api('piket_data'); } catch { d = { sukses: false }; }
+        if (!el('piket1')) return;
+        if (!d.sukses) {
+          if (!guru.length) setTimeout(() => { if (el('piket1')) isiNama(); }, 3000);
+          return;
+        }
+        guru = d.guru;
+        localStorage.setItem('daftarGuru', JSON.stringify(guru));
+        ['piket1', 'piket2'].forEach((id, n) => {
+          const pilih = el(id), lama = pilih.value;
+          pilih.innerHTML = opsi('Petugas piket ' + (n + 1));
+          pilih.value = guru.includes(lama) ? lama : '';
+        });
       };
-      let d;
-      try { const guru = JSON.parse(localStorage.getItem('daftarGuru')); if (guru?.length) d = { sukses: true, guru }; } catch {}
-      if (d) ambil().catch(() => {});
-      else {
-        Swal.fire({ title: 'Menyiapkan…', allowOutsideClick: false, showConfirmButton: false, didOpen: () => Swal.showLoading() });
-        d = await ambil();
-      }
-      if (!d.sukses) return Swal.fire('Daftar guru belum bisa dimuat', esc(d.pesan), 'error');
-      const opsi = awal => `<option value="">${awal}</option>` + d.guru.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
       const h = await Swal.fire({
         title: 'Assalamu’alaikum, Bapak/Ibu Guru 🙏',
         html: `<select id="piket1" class="form-control" aria-label="Petugas 1">${opsi('Petugas piket 1')}</select><select id="piket2" class="form-control" aria-label="Petugas 2">${opsi('Petugas piket 2')}</select><p>Selamat bertugas. Mohon berkenan memilih nama petugas piket hari ini. Petugas 2 boleh dikosongkan.</p>`,
-        confirmButtonText: 'Masuk ke beranda', allowOutsideClick: false, allowEscapeKey: false,
+        confirmButtonText: 'Masuk ke beranda', allowOutsideClick: false, allowEscapeKey: false, didOpen: () => { isiNama(); },
         preConfirm: () => {
           const a = el('piket1').value, b = el('piket2').value;
           if (!a) return Swal.showValidationMessage('Pilih nama petugas 1');
