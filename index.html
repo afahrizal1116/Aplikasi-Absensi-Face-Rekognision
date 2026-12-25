@@ -3310,13 +3310,13 @@ body.menu-hilang #app .main-content{margin-left:0!important}
     } catch { galat(); }
   };
 
-  el('rekap').insertAdjacentHTML('afterbegin', '<div class="card tabel"><h3>Kehadiran semua kelas hari ini</h3><p id="kStatus"></p><div id="kTabel"></div><div class="baris" id="kAksi"></div></div>');
+  el('rekap').insertAdjacentHTML('afterbegin', '<div class="card tabel"><h3>Kehadiran semua kelas hari ini</h3><p id="kHari"></p><div id="kTabel"></div><div class="baris" id="kAksi"></div></div>');
   const agendaHari = () => (window.dataTambahan?.agenda || []).filter(a => a.tgl === hariIni());
   const libur = kelas => agendaHari().find(a => kelas ? a.id === `libur|${a.tgl}|${kelas}` : a.jenis === 'Libur');
   const daftarKelas = () => [...new Set(santri.map(s => s.kelas))].filter(Boolean).sort();
   const ringkas = () => {
     const jumat = new Date(hariIni() + 'T00:00:00Z').getUTCDay() === 5, semua = libur();
-    el('kStatus').textContent = jumat ? 'Hari Jumat libur, absensi dikosongkan.' : semua ? `Libur semua kelas: ${semua.judul}` : '';
+    el('kHari').textContent = jumat ? 'Hari Jumat libur, absensi dikosongkan.' : semua ? `Libur semua kelas: ${semua.judul}` : '';
     const kini = rekap.filter(r => r.tanggal === hariIni());
     const baris = daftarKelas().map(k => {
       const siswa = santri.filter(s => s.kelas === k), n = [0, 0, 0, 0, 0];
@@ -3459,11 +3459,11 @@ body.menu-hilang #app .main-content{margin-left:0!important}
   const nama = document.createElement('div');
   nama.style.cssText = 'font-size:.8rem;margin-top:6px';
   kartu[2]?.append(nama);
-  grid.insertAdjacentHTML('afterend', '<div class="card tabel"><h3>Sering datang tepat waktu bulan ini</h3><div id="sPagi"></div></div><div class="card tabel"><h3>Perlu pembinaan bulan ini</h3><div id="sTelat"></div></div>');
+  grid.insertAdjacentHTML('afterend', '<div class="card tabel"><h3>Sering datang tepat waktu bulan ini</h3><div id="sPagi"></div></div><div class="card tabel"><h3>Perlu pembinaan bulan ini</h3><div id="sBina"></div></div>');
   const isi = () => {
     nama.textContent = bina().slice(0, 3).map(x => `${x.nama} (${x.telat}× telat, ${x.alpha}× alpha)`).join(', ');
     document.getElementById('sPagi').innerHTML = tabel(['Nama', 'Kelas', 'Tepat waktu'], sering('pagi').slice(0, 5).map(x => [x.nama, x.kelas, x.pagi]));
-    document.getElementById('sTelat').innerHTML = tabel(['Nama', 'Kelas', 'Terlambat', 'Alpha'], bina().slice(0, 5).map(x => [x.nama, x.kelas, x.telat, x.alpha]));
+    document.getElementById('sBina').innerHTML = tabel(['Nama', 'Kelas', 'Terlambat', 'Alpha'], bina().slice(0, 5).map(x => [x.nama, x.kelas, x.telat, x.alpha]));
   };
   const dasar = tabelRekap;
   tabelRekap = () => { dasar(); isi(); };
