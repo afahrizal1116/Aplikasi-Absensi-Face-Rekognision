@@ -980,6 +980,16 @@ html body .popPiket .swal2-confirm{border-radius:99px!important;padding:13px 28p
 @keyframes pkDenyut{50%{transform:scale(1.05)}}
 @media(prefers-reduced-motion:reduce){html body .popPiket,html body .popPiket *,html body .popPiket .swal2-title::before{animation:none!important}}
 </style>
+<style>
+/* Jarak tombol WA, edit, hapus */
+html body #tRekap td.c-aksi{white-space:nowrap;padding-right:14px}
+html body #tRekap td.c-aksi>*{margin:3px 10px 3px 0!important;vertical-align:middle}
+html body #tRekap td.c-aksi>:last-child{margin-right:0!important}
+@media(max-width:768px){
+  html body #tRekap td.c-aksi>*{margin-right:8px!important}
+  html body.piket #tRekap td.c-aksi{white-space:normal}
+}
+</style>
 </head>
 <body data-theme="hutan" data-latar="aurora">
 <style>
@@ -4506,7 +4516,7 @@ body.piket #rekap #tRekap td.c-aksi>.ubahSt{display:inline-block!important}
       if (!r || !nm || !aksi) return;
       const wajah = r.metode === 'Wajah', ket = wajah ? 'Absen wajah' : 'Tanpa absen wajah';
       nm.insertAdjacentHTML('beforeend', `<i class="fa-solid ${wajah ? 'fa-face-smile' : 'fa-keyboard'} ikonAbsen" title="${ket}" role="img" aria-label="${ket}"></i><small class="stKecil">${esc(r.status)}</small>`);
-      if (BISA.includes(r.status) && (user?.role === 'Admin' || r.tanggal === hariIni()))
+      if (user?.role !== 'Admin' && BISA.includes(r.status) && r.tanggal === hariIni())
         aksi.insertAdjacentHTML('beforeend', `<a href="#" class="ubahSt" data-ubahst="${i}" title="Ubah status" aria-label="Ubah status ${esc(r.nama)}"><i class="fa-solid fa-pen"></i></a>`);
     });
   };
