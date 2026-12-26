@@ -4642,5 +4642,64 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
   isi.prepend(b);
 })();
 </script>
+<!-- ===== TAMBAHAN: bunyi setelah refresh + peta di Tentang MA ===== -->
+<script>
+(() => {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  const PEMICU = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+  let ctx, menunggu = false;
+
+  const mainkan = () => {
+    if (!menunggu || ctx.state !== 'running') return;
+    menunggu = false;
+    PEMICU.forEach(e => removeEventListener(e, coba, true));
+    // Tiga nada pendek: do - mi - sol
+    [523.25, 659.25, 783.99].forEach((nada, i) => {
+      const t = ctx.currentTime + .05 + i * .16, o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = nada;
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(.18, t + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, t + .5);
+      o.connect(g).connect(ctx.destination);
+      o.start(t); o.stop(t + .55);
+    });
+  };
+  const coba = () => { ctx.resume().then(mainkan).catch(() => {}); };
+  const bunyi = () => {
+    ctx = ctx || new Ctx();
+    menunggu = true;
+    PEMICU.forEach(e => addEventListener(e, coba, true));
+    coba();
+  };
+
+  // Refresh dari browser
+  if (performance.getEntriesByType('navigation')[0]?.type === 'reload') bunyi();
+
+  // Refresh dengan tarik layar ke bawah
+  const fireAsli = Swal.fire.bind(Swal);
+  Swal.fire = (...a) => {
+    if (a[0]?.title === 'Halaman di-refresh') bunyi();
+    return fireAsli(...a);
+  };
+})();
+</script>
+<script>
+(() => {
+  const kartu = document.querySelector('#sekolah .card');
+  if (!kartu) return;
+  const titik = '-7.8177043,110.4840401';
+  const tautan = 'https://www.google.com/maps/search/?api=1&query=-7.8177043%2C110.4840401&query_place_id=ChIJ3avyj3pRei4RRLsSMlG2h_w';
+  kartu.insertAdjacentHTML('beforeend', `
+    <div class="info-box" style="margin-top:4px">
+      <i class="fa-solid fa-location-dot"></i>
+      <h4>Alamat lengkap</h4>
+      <p style="margin:6px 0 12px;line-height:1.6">MA Al Ikhlas Berbah<br>Jlatren, Jogotirto, Kec. Berbah, Kabupaten Sleman,<br>Daerah Istimewa Yogyakarta 55792</p>
+      <iframe title="Peta lokasi MA Al Ikhlas Berbah" src="https://maps.google.com/maps?q=${titik}&z=17&hl=id&output=embed" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" style="display:block;width:100%;height:320px;border:0;border-radius:12px;margin-bottom:12px"></iframe>
+      <a class="btn btn-accent" href="${tautan}" target="_blank" rel="noopener" style="text-decoration:none">Buka di Google Maps</a>
+    </div>`);
+})();
+</script>
+<!-- ===== AKHIR TAMBAHAN ===== -->
 </body>
 </html>
