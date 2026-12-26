@@ -1085,7 +1085,7 @@ addEventListener('DOMContentLoaded', () => document.getElementById('muatAwal')?.
       <div class="card"><h3>7 hari tercatat terakhir</h3><canvas id="gTren"></canvas></div>
       <div class="card"><h3>Komposisi status</h3><canvas id="gDonat"></canvas></div>
     </div>
-    <div class="card"><h3><i class="fa-solid fa-trophy"></i> Paling tepat waktu bulan ini</h3><div id="peringkat"></div></div>
+    <div class="card"><h3><i class="fa-solid fa-trophy"></i> Paling tepat waktu minggu ini</h3><div id="peringkat"></div></div>
     <div class="card" id="rekapBulan">
       <div class="baris" style="justify-content:space-between"><h3>Rekap per bulan</h3><input class="form-control" type="month" id="bulan" aria-label="Bulan" style="width:auto"></div>
       <div class="tabel"><table><thead><tr><th>Nama</th><th>Kelas</th><th>Berangkat</th><th>Terlambat</th><th>Pulang</th><th>Izin</th><th>Sakit</th><th>Alpha</th></tr></thead><tbody id="tBulan"></tbody></table></div>
@@ -1754,12 +1754,25 @@ if (token && user) masuk();
   window.gambarKalender = kalender;
   kalender();
 
+  // Minggu madrasah mulai Sabtu (Jumat libur). Urutan: hari tepat waktu terbanyak, lalu rata-rata jam tercepat
+  window.juaraMinggu = () => {
+    const t = new Date(hariIni() + 'T00:00:00Z');
+    t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 1) % 7);
+    const awal = t.toISOString().slice(0, 10);
+    const detik = w => { const [j, m, d] = String(w).split(':').map(Number); return j * 3600 + m * 60 + (d || 0); };
+    return santri.map(x => {
+      const hari = {};
+      for (const r of rekap) if (r.nis === x.nis && r.status === 'Berangkat' && r.tanggal >= awal && r.tanggal <= hariIni())
+        hari[r.tanggal] = Math.min(hari[r.tanggal] ?? 86400, detik(r.waktu));
+      const jam = Object.values(hari);
+      return { s: x, n: jam.length, rata: jam.reduce((a, c) => a + c, 0) / jam.length };
+    }).filter(x => x.n).sort((a, b) => b.n - a.n || a.rata - b.rata).slice(0, 3);
+  };
   function peringkat() {
-    const bulan = hariIni().slice(0, 7);
-    const data = santri.map(s => ({ s, n: rekap.filter(r => r.nis === s.nis && r.status === 'Berangkat' && r.tanggal.startsWith(bulan)).length }))
-      .filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 5);
-    $('peringkat').innerHTML = data.map((x, i) => `<div class="baris-juara"><span>${i + 1}. ${esc(x.s.nama)} (${esc(x.s.kelas)})</span><b>${x.n} hari</b></div>`).join('') || '<p class="redup">Belum ada kehadiran tepat waktu bulan ini.</p>';
+    const jam = d => new Date(Math.round(d) * 1000).toISOString().slice(11, 16);
+    $('peringkat').innerHTML = window.juaraMinggu().map((x, i) => `<div class="baris-juara"><span>${['🥇', '🥈', '🥉'][i]} Juara ${i + 1}: ${esc(x.s.nama)} (${esc(x.s.kelas)})</span><b>${x.n} hari, rata-rata ${jam(x.rata)}</b></div>`).join('') || '<p class="redup">Belum ada kehadiran tepat waktu minggu ini.</p>';
   }
+  window.gambarJuara = peringkat;
   const renderLama = render;
   render = () => { renderLama(); peringkat(); };
   peringkat();
@@ -1925,7 +1938,8 @@ if (token && user) masuk();
 const catatan = [];
 let belumDibaca = 0;
 function notif(pesan, jenis = 'sukses') {
-  catatan.unshift({ pesan, jam: jamKini().slice(0, 5) });
+  if (catatan[0]?.pesan === pesan && Date.now() - catatan[0].t < 5000) return;
+  catatan.unshift({ pesan, t: Date.now(), jam: jamKini().slice(0, 5) });
   catatan.length = Math.min(catatan.length, 30);
   belumDibaca++;
   $('jmlNotif').textContent = belumDibaca;
@@ -1936,8 +1950,12 @@ function notif(pesan, jenis = 'sukses') {
   t.className = 'pemberitahuan';
   t.dataset.jenis = jenis;
   t.textContent = pesan;
-  $('toast-container').appendChild(t);
-  setTimeout(() => t.remove(), 4000);
+  setTimeout(() => {
+    if (window.Swal?.isVisible() && Swal.getPopup()?.textContent.includes(String(pesan))) return;
+    $('toast-container').appendChild(t);
+    window.kling?.();
+    setTimeout(() => t.remove(), 4000);
+  }, 150);
 }
 document.addEventListener('click', e => {
   if (e.target.closest('#bLonceng')) { $('lonceng').classList.toggle('buka'); belumDibaca = 0; $('jmlNotif').hidden = true; }
@@ -2066,7 +2084,14 @@ api = async (aksi, data) => {
         ucap(j.sukses ? 'Terima kasih, ' + s.nama : j.pesan);
         tampilkan(s, mode, j.pesan);
         if (j.sukses) rekap.unshift({ baris: 0, tanggal: hariIni(), waktu: jamKini(), nis: s.nis, nama: s.nama, kelas: s.kelas, status: mode, wa: s.wa, keterangan: $('ketWajah').value || '-', statusWa: 'BELUM', metode: 'Wajah' });
-        await jeda(2500);
+        const ke = j.sukses && mode === 'Berangkat' ? window.juaraMinggu().findIndex(x => x.s.nis === s.nis) : -1;
+        if (j.sukses) window.gambarJuara();
+        if (ke < 0) await jeda(2500);
+        else {
+          ucap(`Selamat ${s.nama}, juara ${ke + 1}`);
+          window.kling?.();
+          await Swal.fire({ title: `${['🥇', '🥈', '🥉'][ke]} Juara ${ke + 1}`, html: `<b>${esc(s.nama)}</b><br>Kelas ${esc(s.kelas)}<p>Selamat! Terima kasih sudah datang tepat waktu. Pertahankan, ya.</p>`, timer: 3000, timerProgressBar: true, showConfirmButton: false, allowOutsideClick: false });
+        }
         ucap('Silakan santri berikutnya');
         await jeda(800);
       } catch (err) {
@@ -2884,7 +2909,7 @@ body.sisi-ringkas #bTema span{display:none}
       const tanpaJam = ABSEN.includes(r.status);
       if (tanpaJam) baris.cells[1].textContent = '-';
       const sel = baris.cells[8] || baris.insertCell();
-      sel.insertAdjacentHTML('beforeend', ' ' + tombolWa(r.wa, pesan(r, r.status, r.tanggal, tanpaJam ? '' : r.waktu, r.keterangan), `data-rekap="${i}"`));
+      sel.insertAdjacentHTML('beforeend', ' ' + (r.statusWa === 'TERKIRIM' ? '<span class="redup terkirim">✓ Terkirim</span>' : tombolWa(r.wa, pesan(r, r.status, r.tanggal, tanpaJam ? '' : r.waktu, r.keterangan), `data-rekap="${i}"`)));
     });
   };
 
@@ -3332,6 +3357,7 @@ body.menu-hilang #app .main-content{margin-left:0!important}
       if (!h.isConfirmed) return void setTimeout(cek, 2000);
       sessionStorage.setItem('piket', JSON.stringify({ tgl: hariIni(), nama: h.value }));
       el('lPetugas').value = h.value.join(' & ');
+      window.backsound?.();
       window.sapa?.(h.value.join(' & '));
       let j;
       try { j = await api('piket_simpan', { nama: h.value }); } catch { j = { sukses: false, pesan: 'Cek koneksi internet.' }; }
@@ -3349,7 +3375,7 @@ body.menu-hilang #app .main-content{margin-left:0!important}
   const masukAsli = masuk;
   masuk = () => { masukAsli(); cek(); };
 
-  el('rekap').insertAdjacentHTML('beforeend', `<div class="card tabel"><h3>Rekap guru piket</h3>
+  el('rekap').insertAdjacentHTML('beforeend', `<div class="card tabel"><h3>Petugas piket</h3>
     <div class="baris"><input type="month" id="pBulan" class="form-control" style="width:auto;margin:0" aria-label="Bulan piket">
     <button type="button" class="btn" id="pExcel">Excel piket</button><button type="button" class="btn" id="pGanti">Ganti petugas</button></div>
     <div id="pIsi"></div></div>`);
@@ -3360,8 +3386,7 @@ body.menu-hilang #app .main-content{margin-left:0!important}
     try {
       data = await api('piket_data', { bulan: el('pBulan').value });
       if (!data.sukses) return el('pIsi').textContent = data.pesan;
-      el('pIsi').innerHTML = tabel(['Nama guru', 'Piket', 'Tidak piket'], data.baris.map(b => [b.nama, b.piket, b.tidak]))
-        + tabel(['Tanggal', 'Petugas'], data.harian.map(h => [h.tanggal, h.petugas.join(' & ') || 'Belum ada petugas']));
+      el('pIsi').innerHTML = tabel(['Tanggal', 'Petugas'], data.harian.map(h => [h.tanggal, h.petugas.join(' & ') || 'Belum ada petugas']));
     } catch { el('pIsi').textContent = 'Rekap piket belum bisa dimuat.'; }
   };
   el('pBulan').onchange = muatPiket;
@@ -3963,7 +3988,7 @@ function muatSatuLembar(w) {
       $('mSantri').value = pilihan;
       if (['rekap', 'akun', 'daftarkelas', 'sekolah'].includes(halamanKini)) document.querySelector(`[data-h="${halamanKini}"]`)?.click();
       scrollTo(0, posisi);
-      Swal.fire({ icon: 'success', title: 'Halaman di-refresh', text: 'Data sudah diperbarui.', timer: 1800, showConfirmButton: false });
+      Swal.fire({ icon: 'success', title: 'Halaman di-refresh', text: 'Data sudah diperbarui.', timer: 800, showConfirmButton: false });
     } finally { menyegarkan = false; batal(); }
   };
   const hal = sessionStorage.getItem('hal');
@@ -4044,10 +4069,27 @@ body.piket #kAwal{display:none!important}
       o.start(t); o.stop(t + .75);
     });
   };
+  window.backsound = () => { siapkan(); backsound(); };
+  // Bunyi "kling" singkat untuk notifikasi; ikut saklar suara, tidak dobel
+  let klingAkhir = 0;
+  window.kling = () => {
+    siapkan();
+    if (!audio || document.getElementById('suara')?.checked === false || Date.now() - klingAkhir < 700) return;
+    klingAkhir = Date.now();
+    [1318.5, 1975.5].forEach((nada, i) => {
+      const t = audio.currentTime + i * .09, o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = nada;
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(.2, t + .01);
+      g.gain.exponentialRampToValueAtTime(.0001, t + .45);
+      o.connect(g).connect(audio.destination);
+      o.start(t); o.stop(t + .5);
+    });
+  };
   const apiDulu = api;
   api = async (aksi, data) => {
     const j = await apiDulu(aksi, data);
-    if (j.sukses && ((aksi === 'login' && j.user?.role === 'Admin') || aksi === 'piket_simpan')) setTimeout(backsound, 300);
+    if (j.sukses && ((aksi === 'login' && j.user?.role === 'Admin') )) backsound();
     return j;
   };
 })();
@@ -4389,5 +4431,81 @@ button,a,input,select,label{touch-action:manipulation}
 #app .main-content{padding-left:16px;padding-right:10px}
 }
 </style>
+<style>
+#tRekap .ikonAbsen{margin-left:5px;font-size:.75em;opacity:.7}
+#tRekap .stKecil{display:none;font-weight:400;font-size:.7rem;opacity:.75}
+#tRekap .ubahSt{margin-left:6px;padding:4px 7px;border:1px solid #8886;border-radius:6px;color:inherit;text-decoration:none;font-size:.75rem}
+#tRekap .terkirim{font-size:.75rem;white-space:nowrap}
+body.piket #tRekap .stKecil{display:block}
+body.piket #rekap #tRekap td.c-aksi>.ubahSt{display:inline-block!important}
+#pdfKelas{font-size:.72rem;padding:5px 10px}
+</style>
+<script>
+(() => {
+  // Permintaan data piket yang bersamaan cukup dikirim sekali
+  const apiAwal = api, antre = {};
+  api = (aksi, data) => {
+    if (aksi !== 'piket_data') return apiAwal(aksi, data);
+    const k = data?.bulan || '';
+    return antre[k] ||= apiAwal(aksi, data).finally(() => delete antre[k]);
+  };
+
+  const BISA = ['Berangkat', 'Terlambat', 'Izin', 'Sakit', 'Alpha'];
+  const tabelSebelum = tabelRekap;
+  tabelRekap = () => {
+    tabelSebelum();
+    const data = terfilter();
+    [...$('tRekap').rows].forEach((baris, i) => {
+      const r = data[i], nm = baris.querySelector('.c-nama'), aksi = baris.querySelector('.c-aksi');
+      if (!r || !nm || !aksi) return;
+      const wajah = r.metode === 'Wajah', ket = wajah ? 'Absen wajah' : 'Tanpa absen wajah';
+      nm.insertAdjacentHTML('beforeend', `<i class="fa-solid ${wajah ? 'fa-face-smile' : 'fa-keyboard'} ikonAbsen" title="${ket}" role="img" aria-label="${ket}"></i><small class="stKecil">${esc(r.status)}</small>`);
+      if (BISA.includes(r.status) && (user?.role === 'Admin' || r.tanggal === hariIni()))
+        aksi.insertAdjacentHTML('beforeend', `<a href="#" class="ubahSt" data-ubahst="${i}" title="Ubah status" aria-label="Ubah status ${esc(r.nama)}"><i class="fa-solid fa-pen"></i></a>`);
+    });
+  };
+
+  $('tRekap').addEventListener('click', async e => {
+    const a = e.target.closest('[data-ubahst]');
+    if (!a) return;
+    e.preventDefault();
+    const r = terfilter()[a.dataset.ubahst];
+    const h = await Swal.fire({ title: esc(r.nama), input: 'radio',
+      inputOptions: { Berangkat: 'Hadir', Sakit: 'Sakit', Izin: 'Izin', Alpha: 'Alpha' },
+      inputValue: r.status === 'Terlambat' ? 'Berangkat' : r.status,
+      showCancelButton: true, confirmButtonText: 'Simpan', cancelButtonText: 'Batal' });
+    if (!h.isConfirmed || !h.value || h.value === r.status) return;
+    const status = h.value, waktu = status !== 'Berangkat' ? '-' : r.waktu && r.waktu !== '-' ? r.waktu : jamKini();
+    try {
+      const j = await api('ubahRekap', { status, tanggal: r.tanggal, waktu, keterangan: r.keterangan,
+        lama: { nis: r.nis, tanggal: r.tanggal, status: r.status, waktu: r.waktu } });
+      if (!j.sukses) { await Swal.fire('Gagal', esc(j.pesan), 'error'); return muat(); }
+      Object.assign(r, { status, waktu, statusWa: 'BELUM' });
+      render();
+    } catch { galat(); }
+  });
+
+  $('kAksi').append(Object.assign(document.createElement('button'), { type: 'button', id: 'pdfKelas', className: 'btn',
+    innerHTML: '<i class="fa-solid fa-file-pdf"></i> PDF',
+    onclick: async () => {
+      const t = document.querySelector('#kTabel table');
+      if (!t) return Swal.fire('Hari libur', 'Tidak ada data untuk dicetak.', 'info');
+      try { await muatPustaka('pdf'); } catch { return galat(); }
+      const d = new jspdf.jsPDF('portrait', 'mm', 'a4');
+      d.setFontSize(12);
+      d.text('Kehadiran Semua Kelas ' + hariIni(), 105, 12, { align: 'center' });
+      d.autoTable({ html: t, startY: 17, theme: 'grid', styles: { fontSize: 9, halign: 'center' } });
+      d.save('Kehadiran_Kelas_' + hariIni() + '.pdf');
+    } }));
+  tabelRekap();
+})();
+</script>
+<script>
+(() => {
+  const kartu = id => document.getElementById(id)?.closest('.card');
+  [kartu('sPagi'), kartu('sBina'), document.getElementById('piketMini'), kartu('peringkat')]
+    .forEach(k => k && document.getElementById('beranda').append(k));
+})();
+</script>
 </body>
 </html>
