@@ -3,6 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// Semua HP (posisi tegak) memakai lebar tampilan yang sama. Angka besar = tampilan makin kecil.
+(() => {
+  const LEBAR_HP = 470, meta = document.querySelector('meta[name="viewport"]');
+  const atur = () => {
+    const hp = Math.min(screen.width, screen.height) < 600 && matchMedia('(orientation: portrait)').matches;
+    meta.content = (hp ? 'width=' + LEBAR_HP : 'width=device-width, initial-scale=1') + ', viewport-fit=cover';
+  };
+  atur();
+  matchMedia('(orientation: portrait)').addEventListener('change', atur);
+})();
+</script>
+<style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <title>SiAbsen Ku — MA Al Ikhlas Berbah</title>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
@@ -1817,7 +1830,7 @@ if (token && user) masuk();
   render = () => { renderLama(); peringkat(); };
   peringkat();
 
-  let z = Number(localStorage.getItem('ukuran')) || 100;
+  let z = Math.min(screen.width, screen.height) < 600 ? 100 : Number(localStorage.getItem('ukuran')) || 100;
   const ukuran = n => { z = Math.min(130, Math.max(80, n)); document.querySelector('.main-content').style.zoom = z / 100; $('zNormal').textContent = z + '%'; localStorage.setItem('ukuran', z); };
   $('zKecil').onclick = () => ukuran(z - 10);
   $('zBesar').onclick = () => ukuran(z + 10);
