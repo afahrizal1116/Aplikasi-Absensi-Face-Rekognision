@@ -950,6 +950,36 @@ body #beranda .absen-sekarang{padding:15px;margin-bottom:14px;gap:14px}
 #beranda .pintas i{width:36px;height:36px;font-size:1rem;margin-bottom:4px}
 #beranda canvas{max-height:220px}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Warna tetap, tidak ikut tema, supaya selalu terbaca */
+html body .swal2-popup.popStatus{background:#fff!important;color:#0f172a!important;border-radius:18px;width:min(330px,94vw)}
+html body .popStatus .swal2-title{color:#0f172a!important;-webkit-text-fill-color:#0f172a;font-size:1.05rem}
+html body .popStatus .swal2-radio{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;background:none!important;color:#0f172a!important;margin:12px}
+html body .popStatus .swal2-radio label{margin:0!important;padding:12px 8px;justify-content:center;gap:7px;border:2px solid;border-radius:12px;cursor:pointer;font-weight:700}
+html body .popStatus .swal2-radio label span{color:inherit!important;-webkit-text-fill-color:currentColor;margin:0;font-size:.95rem}
+html body .popStatus .swal2-radio label:nth-child(1){color:#166534;background:#dcfce7}
+html body .popStatus .swal2-radio label:nth-child(2){color:#92400e;background:#fef3c7}
+html body .popStatus .swal2-radio label:nth-child(3){color:#1e40af;background:#dbeafe}
+html body .popStatus .swal2-radio label:nth-child(4){color:#991b1b;background:#fee2e2}
+html body .popStatus .swal2-radio label:has(:checked){box-shadow:0 0 0 3px #0f172a}
+html body .popStatus .swal2-actions button{color:#fff!important}
+html body .popStatus .swal2-confirm{background:#15803d!important}
+html body .popStatus .swal2-cancel{background:#475569!important}
+html body .swal2-popup.popPiket{width:min(360px,94vw);border-radius:28px;border:3px solid #fde047;background:linear-gradient(150deg,#065f46,#0e7490 55%,#4338ca)!important;color:#fff!important;font-family:Quicksand,sans-serif;animation:pkMasuk .7s cubic-bezier(.2,1.5,.4,1)}
+html body .popPiket .swal2-title{font-family:'Baloo 2',cursive;font-size:1.4rem;line-height:1.25;color:#fde047!important;-webkit-text-fill-color:#fde047}
+html body .popPiket .swal2-title::before{content:'👋';display:block;font-size:2.8rem;transform-origin:70% 80%;animation:pkLambai 1.6s ease-in-out infinite}
+html body .popPiket p{color:#e0f2fe!important;font-weight:500;font-size:.85rem;line-height:1.5}
+html body .popPiket select.form-control{width:100%;margin:6px 0;padding:13px 16px;border:2px solid #fff9;border-radius:99px;background:#fff!important;color:#0f172a!important;font:700 .9rem Quicksand,sans-serif;animation:pkNaik .5s .25s both}
+html body .popPiket select.form-control+select{animation-delay:.4s}
+html body .popPiket select option{color:#0f172a;background:#fff}
+html body .popPiket .swal2-confirm{border-radius:99px!important;padding:13px 28px;background:#fde047!important;color:#1f2937!important;font-family:'Baloo 2',cursive;font-size:1.05rem;animation:pkDenyut 1.8s 1s infinite}
+@keyframes pkMasuk{from{opacity:0;transform:translateY(60px) scale(.7) rotate(-4deg)}}
+@keyframes pkNaik{from{opacity:0;transform:translateX(-30px)}}
+@keyframes pkLambai{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(18deg)}20%,40%{transform:rotate(-10deg)}}
+@keyframes pkDenyut{50%{transform:scale(1.05)}}
+@media(prefers-reduced-motion:reduce){html body .popPiket,html body .popPiket *,html body .popPiket .swal2-title::before{animation:none!important}}
+</style>
 </head>
 <body data-theme="hutan" data-latar="aurora">
 <style>
@@ -1953,7 +1983,7 @@ function notif(pesan, jenis = 'sukses') {
   setTimeout(() => {
     if (window.Swal?.isVisible() && Swal.getPopup()?.textContent.includes(String(pesan))) return;
     $('toast-container').appendChild(t);
-    window.kling?.();
+    window.kling?.(pesan, jenis);
     setTimeout(() => t.remove(), 4000);
   }, 150);
 }
@@ -3345,7 +3375,7 @@ body.menu-hilang #app .main-content{margin-left:0!important}
       const h = await Swal.fire({
         title: 'Assalamu’alaikum, Bapak/Ibu Guru 🙏',
         html: `<select id="piket1" class="form-control" aria-label="Petugas 1">${opsi('Petugas piket 1')}</select><select id="piket2" class="form-control" aria-label="Petugas 2">${opsi('Petugas piket 2')}</select><p>Selamat bertugas. Mohon berkenan memilih nama petugas piket hari ini. Petugas 2 boleh dikosongkan.</p>`,
-        confirmButtonText: 'Masuk ke beranda', allowOutsideClick: false, allowEscapeKey: false, didOpen: () => { isiNama(); },
+        confirmButtonText: 'Masuk ke beranda ✨', customClass: { popup: 'popPiket' }, allowOutsideClick: false, allowEscapeKey: false, didOpen: () => { isiNama(); },
         preConfirm: () => {
           const a = el('piket1').value, b = el('piket2').value;
           if (!a) return Swal.showValidationMessage('Pilih nama petugas 1');
@@ -4072,18 +4102,34 @@ body.piket #kAwal{display:none!important}
   window.backsound = () => { siapkan(); backsound(); };
   // Bunyi "kling" singkat untuk notifikasi; ikut saklar suara, tidak dobel
   let klingAkhir = 0;
-  window.kling = () => {
+  // [nada, jeda antar nada, bentuk gelombang]
+  const BUNYI = {
+    kling: [[1318.5, 1975.5], .09, 'sine'],
+    simpan: [[784, 1046.5, 1318.5], .08, 'sine'],
+    hapus: [[660, 440], .1, 'triangle'],
+    sinyal: [[520, 520, 520], .18, 'square'],
+    putus: [[494, 370, 247], .16, 'sawtooth'],
+    sambung: [[523, 784, 1046.5], .11, 'triangle'],
+    gagal: [[311, 233], .17, 'square'],
+    ingat: [[880, 698], .16, 'triangle']
+  };
+  window.kling = (pesan = '', jenis = '') => {
     siapkan();
     if (!audio || document.getElementById('suara')?.checked === false || Date.now() - klingAkhir < 700) return;
     klingAkhir = Date.now();
-    [1318.5, 1975.5].forEach((nada, i) => {
-      const t = audio.currentTime + i * .09, o = audio.createOscillator(), g = audio.createGain();
-      o.frequency.value = nada;
+    const p = String(pesan);
+    const tipe = /sinyal lemah/i.test(p) ? 'sinyal' : /terputus|tidak ada internet/i.test(p) ? 'putus' : /tersambung/i.test(p) ? 'sambung'
+      : jenis === 'gagal' ? 'gagal' : jenis === 'ingat' ? 'ingat' : /hapus/i.test(p) ? 'hapus' : /simpan|perbarui|tandai/i.test(p) ? 'simpan' : 'kling';
+    const [nada, jeda, bentuk] = BUNYI[tipe], keras = bentuk === 'sine' || bentuk === 'triangle' ? .2 : .07;
+    nada.forEach((f, i) => {
+      const t = audio.currentTime + i * jeda, o = audio.createOscillator(), g = audio.createGain();
+      o.type = bentuk;
+      o.frequency.value = f;
       g.gain.setValueAtTime(.0001, t);
-      g.gain.exponentialRampToValueAtTime(.2, t + .01);
-      g.gain.exponentialRampToValueAtTime(.0001, t + .45);
+      g.gain.exponentialRampToValueAtTime(keras, t + .01);
+      g.gain.exponentialRampToValueAtTime(.0001, t + (i === nada.length - 1 ? .4 : jeda));
       o.connect(g).connect(audio.destination);
-      o.start(t); o.stop(t + .5);
+      o.start(t); o.stop(t + .45);
     });
   };
   const apiDulu = api;
@@ -4470,7 +4516,7 @@ body.piket #rekap #tRekap td.c-aksi>.ubahSt{display:inline-block!important}
     if (!a) return;
     e.preventDefault();
     const r = terfilter()[a.dataset.ubahst];
-    const h = await Swal.fire({ title: esc(r.nama), input: 'radio',
+    const h = await Swal.fire({ title: esc(r.nama), input: 'radio', customClass: { popup: 'popStatus' },
       inputOptions: { Berangkat: 'Hadir', Sakit: 'Sakit', Izin: 'Izin', Alpha: 'Alpha' },
       inputValue: r.status === 'Terlambat' ? 'Berangkat' : r.status,
       showCancelButton: true, confirmButtonText: 'Simpan', cancelButtonText: 'Batal' });
