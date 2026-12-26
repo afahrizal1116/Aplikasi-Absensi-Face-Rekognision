@@ -4576,5 +4576,28 @@ body.piket #rekap #tRekap td.c-aksi>.ubahSt{display:inline-block!important}
     .forEach(k => k && document.getElementById('beranda').append(k));
 })();
 </script>
+<style>
+/* Penyesuaian ukuran khusus HP */
+@media(max-width:768px){
+html{font-size:16.2px}
+body{--sidebar-width:62px}
+#app .main-content{margin-left:62px}
+#menu .sidebar-header i{font-size:1.75rem}
+#menu .nav-link{padding:13px 0;font-size:.9rem}
+#menu .nav-link i{font-size:1.25rem}
+#menu .btn-logout i,#menu #bSisi i{font-size:1.1rem}
+#menu #bSisi{width:42px;height:36px}
+body.sisi-hp #menu{width:228px}
+}
+@media(max-width:600px){
+#sapa .kotak{width:min(342px,100%);padding:22px 18px}
+#sapa .bulan{width:60px;height:60px}
+#sapa p{font-size:.88rem}
+#sapa .salam{font-size:1.3rem}
+#sapa h3{font-size:.96rem}
+#sapa .nama{font-size:1.12rem}
+#login .login-sambut h1{font-size:1.75rem}
+}
+</style>
 </body>
 </html>
