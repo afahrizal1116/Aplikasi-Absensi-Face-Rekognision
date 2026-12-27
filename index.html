@@ -1093,6 +1093,7 @@ addEventListener('DOMContentLoaded', () => document.getElementById('muatAwal')?.
       <label class="baris" style="color:#555;margin-bottom:12px"><input type="checkbox" id="ingat"> Ingat username saya</label>
       <button type="submit" class="btn btn-block btn-accent"><i class="fa-solid fa-right-to-bracket"></i> Masuk</button>
     </form>
+    <div style="text-align:center;margin-top:12px"><button type="button" id="bSidikMasuk" title="Masuk dengan sidik jari" aria-label="Masuk dengan sidik jari"><i class="fa-solid fa-fingerprint"></i></button></div>
     <div style="text-align:center;margin-top:15px"><a class="login-forgot-btn" onclick="Swal.fire('Lupa password?','Hubungi admin madrasah. Password diatur di tab Akun_Admin pada spreadsheet.','info')"><i class="fa-solid fa-key"></i> Lupa password?</a></div>
     </div>
   </div>
@@ -1100,10 +1101,10 @@ addEventListener('DOMContentLoaded', () => document.getElementById('muatAwal')?.
 <div id="app" class="app-wrapper" style="display:none">
 <aside class="sidebar" id="menu">
   <div class="sidebar-header"><i class="fa-solid fa-mosque animated-bell-icon"></i><h3>MA Al Ikhlas</h3><p id="siapa"></p></div>
-  <ul class="nav-menu"><li class="nav-item"><a class="nav-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a></li><li class="nav-item"><a class="nav-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a></li><li class="nav-item"><a class="nav-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Manual</span></a></li><li class="nav-item"><a class="nav-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Santri</span></a></li><li class="nav-item"><a class="nav-link" data-h="daftarkelas"><i class="fa-solid fa-chalkboard-user"></i><span>Daftar Kelas</span></a></li><li class="nav-item"><a class="nav-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap</span></a></li><li class="nav-item"><a class="nav-link" data-h="kalender"><i class="fa-solid fa-calendar-days"></i><span>Kalender</span></a></li><li class="nav-item"><a class="nav-link" data-h="laporan"><i class="fa-solid fa-file-signature"></i><span>Laporan &amp; Kartu</span></a></li><li class="nav-item"><a class="nav-link" data-h="akun"><i class="fa-solid fa-users-gear"></i><span>Akun petugas</span></a></li><li class="nav-item"><a class="nav-link" data-h="sekolah"><i class="fa-solid fa-school"></i><span>Tentang MA</span></a></li><li class="nav-item"><a class="nav-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></li></ul>
+  <ul class="nav-menu"><li class="nav-item"><a class="nav-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a></li><li class="nav-item"><a class="nav-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a></li><li class="nav-item"><a class="nav-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Manual</span></a></li><li class="nav-item"><a class="nav-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Santri</span></a></li><li class="nav-item"><a class="nav-link" data-h="daftarkelas"><i class="fa-solid fa-chalkboard-user"></i><span>Daftar Kelas</span></a></li><li class="nav-item"><a class="nav-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap</span></a></li><li class="nav-item"><a class="nav-link" data-h="kalender"><i class="fa-solid fa-calendar-days"></i><span>Kalender</span></a></li><li class="nav-item"><a class="nav-link" data-h="laporan"><i class="fa-solid fa-file-signature"></i><span>Laporan &amp; Kartu</span></a></li><li class="nav-item"><a class="nav-link" data-h="akun"><i class="fa-solid fa-users-gear"></i><span>Akun petugas</span></a></li><li class="nav-item"><a class="nav-link" data-h="sidik"><i class="fa-solid fa-fingerprint"></i><span>Sidik jari</span></a></li><li class="nav-item"><a class="nav-link" data-h="sekolah"><i class="fa-solid fa-school"></i><span>Tentang MA</span></a></li><li class="nav-item"><a class="nav-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></li></ul>
   <div class="sidebar-footer"><button class="btn-logout" id="keluar"><i class="fa-solid fa-power-off"></i> Keluar</button></div>
 </aside>
-<nav class="mobile-nav"><a class="mobile-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a><a class="mobile-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a><a class="mobile-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Manual</span></a><a class="mobile-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Santri</span></a><a class="mobile-link" data-h="daftarkelas"><i class="fa-solid fa-chalkboard-user"></i><span>Kelas</span></a><a class="mobile-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap</span></a><a class="mobile-link" data-h="kalender"><i class="fa-solid fa-calendar-days"></i><span>Kalender</span></a><a class="mobile-link" data-h="laporan"><i class="fa-solid fa-file-signature"></i><span>Laporan</span></a><a class="mobile-link" data-h="akun"><i class="fa-solid fa-users-gear"></i><span>Akun</span></a><a class="mobile-link" data-h="sekolah"><i class="fa-solid fa-school"></i><span>Tentang MA</span></a><a class="mobile-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></nav>
+<nav class="mobile-nav"><a class="mobile-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a><a class="mobile-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a><a class="mobile-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Manual</span></a><a class="mobile-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Santri</span></a><a class="mobile-link" data-h="daftarkelas"><i class="fa-solid fa-chalkboard-user"></i><span>Kelas</span></a><a class="mobile-link" data-h="sidik"><i class="fa-solid fa-fingerprint"></i><span>Sidik</span></a><a class="mobile-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap</span></a><a class="mobile-link" data-h="kalender"><i class="fa-solid fa-calendar-days"></i><span>Kalender</span></a><a class="mobile-link" data-h="laporan"><i class="fa-solid fa-file-signature"></i><span>Laporan</span></a><a class="mobile-link" data-h="akun"><i class="fa-solid fa-users-gear"></i><span>Akun</span></a><a class="mobile-link" data-h="sekolah"><i class="fa-solid fa-school"></i><span>Tentang MA</span></a><a class="mobile-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></nav>
 <main class="main-content">
   <header class="top-header">
     <div class="header-title"><h1 class="animated-dashboard-title" id="judul">Beranda</h1><p>SiAbsen Ku MA Al Ikhlas Berbah</p></div>
@@ -1307,6 +1308,7 @@ addEventListener('DOMContentLoaded', () => document.getElementById('muatAwal')?.
       </div>
       <p class="profil-text">SiAbsen Ku mengenali wajah langsung di browser, menyimpan data ke Google Sheets, dan membantu madrasah mengabari orang tua.</p>
       <div class="vimi-box"><h4><i class="fa-solid fa-right-to-bracket"></i> Masuk dan hak akses</h4><ul><li>Masuk dengan username dan password petugas. Sesi berlaku 2 jam, lalu login ulang.</li><li>Admin dapat menambah, mengubah, dan menghapus data.</li><li>Piket dapat menambah siswa baru dan mencatat absensi, tanpa mengubah atau menghapus data.</li></ul></div>
+<div class="vimi-box"><h4><i class="fa-solid fa-fingerprint"></i> Masuk dengan sidik jari</h4><ul><li>Masuk dulu dengan username dan password, buka menu Sidik jari, isi nama perangkat, lalu tekan Daftarkan sidik jari. Berlaku untuk Admin dan petugas piket.</li><li>Berikutnya cukup tekan ikon sidik jari kecil di halaman login.</li><li>Tes sidik jari dipakai untuk memastikan data masih cocok.</li><li>Tiap HP atau laptop didaftarkan sendiri. Jari tambahan didaftarkan lewat pengaturan HP.</li><li>Siapa pun yang sidik jari atau kunci layarnya bisa membuka HP itu dapat masuk ke akun Anda, jadi jangan daftarkan HP pinjaman atau HP bersama.</li><li>HP hilang atau ganti: hapus datanya di menu Sidik jari (Admin bisa menghapus milik siapa saja).</li></ul></div>
 <div class="vimi-box"><h4><i class="fa-solid fa-id-card"></i> Santri dan wajah</h4><ul><li>Buka menu Santri, isi NISN, nama, kelas, dan nomor WA orang tua.</li><li>Rekam wajah di tempat terang, wajah menghadap kamera, satu orang saja.</li><li>Impor Excel memakai kolom NISN, Nama, Kelas, WA.</li></ul></div>
 <div class="vimi-box"><h4><i class="fa-solid fa-camera"></i> Pindai wajah</h4><ul><li>Tekan Mulai scan otomatis lalu ikuti perintah di layar.</li><li>Tombol di pojok kanan atas memperbesar kamera. Tekan lagi untuk mengecilkan.</li><li>Status mengikuti jam berangkat, batas terlambat, dan jam pulang.</li></ul></div>
 <div class="vimi-box"><h4><i class="fa-solid fa-pen"></i> Input manual</h4><ul><li>Pilih santri, status, dan tanggal. Izin, Sakit, dan Alpha tidak memakai jam.</li></ul></div>
@@ -1346,6 +1348,24 @@ addEventListener('DOMContentLoaded', () => document.getElementById('muatAwal')?.
       <h3><i class="fa-solid fa-id-badge"></i> Kartu profil santri</h3>
       <input id="kCari" class="form-control" placeholder="Cari nama, NISN, atau kelas">
       <div class="kartu-santri" id="kDaftar"></div>
+    </div>
+  </section>
+  <section id="sidik" class="page-section">
+    <div class="card">
+      <h3><i class="fa-solid fa-fingerprint"></i> Daftar sidik jari</h3>
+      <p class="redup">Daftarkan di HP atau laptop yang akan dipakai masuk. Satu akun bisa punya beberapa data (maksimal 10).</p>
+      <label for="sLabel">Nama perangkat</label>
+      <input id="sLabel" class="form-control" maxlength="40" placeholder="Contoh: HP Bu Ani">
+      <button type="button" class="btn btn-accent" id="bSidikDaftar"><i class="fa-solid fa-plus"></i> Daftarkan sidik jari</button>
+    </div>
+    <div class="card">
+      <h3><i class="fa-solid fa-circle-check"></i> Pengecekan</h3>
+      <ul id="sStatus" style="list-style:none;padding:0;margin:0 0 12px"></ul>
+      <button type="button" class="btn btn-accent" id="bSidikCek"><i class="fa-solid fa-fingerprint"></i> Tes sidik jari</button>
+    </div>
+    <div class="card tabel">
+      <h3><i class="fa-solid fa-table-list"></i> Data terdaftar</h3>
+      <table><thead><tr><th>Nama</th><th>Perangkat</th><th>Terdaftar</th><th>Terakhir dipakai</th><th>Aksi</th></tr></thead><tbody id="tSidik"></tbody></table>
     </div>
   </section>
   <section id="akun" class="page-section">
@@ -4718,5 +4738,133 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
 })();
 </script>
 <!-- ===== AKHIR TAMBAHAN ===== -->
+<style>
+#bSidikMasuk{width:46px;height:46px;border-radius:50%;border:2px solid var(--primary-color);background:#fff;color:var(--primary-color);font-size:1.35rem;cursor:pointer}
+#sidik .card{margin-bottom:14px}#sidik p,#sidik label,#sStatus{margin-top:8px;display:block}
+</style>
+<script>
+(() => {
+  MOTIVASI.sidik = 'Jaga akunmu, amanah dimulai dari hal kecil.';
+  const keTeks = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const keByte = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const didukung = () => window.isSecureContext && !!window.PublicKeyCredential;
+  const beri = (ikon, judul, pesan) => { notif(judul + ': ' + pesan, ikon === 'success' ? 'sukses' : 'gagal'); return Swal.fire(judul, pesan, ikon); };
+  const tunggu = judul => Swal.fire({ title: judul, didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+
+  // Kode sekali pakai disiapkan lebih dulu supaya jendela sidik jari cepat muncul
+  let siap = null, waktuSiap = 0;
+  const siapkan = () => {
+    waktuSiap = Date.now();
+    siap = api('sidik_tantangan').then(j => { if (!j.sukses) throw new Error(j.pesan); return j.tantangan; });
+    siap.catch(() => { siap = null; });
+    return siap;
+  };
+  const tantangan = async () => {
+    const p = siap && Date.now() - waktuSiap < 480000 ? siap : siapkan();
+    const t = await p;
+    siap = null;
+    return keByte(t);
+  };
+  const pesanGalat = e => ({
+    NotAllowedError: 'Dibatalkan atau waktu habis.',
+    SecurityError: 'Alamat web ini tidak bisa memakai sidik jari.',
+    NotSupportedError: 'Perangkat ini tidak mendukung.'
+  })[e.name] || e.message || 'Cek internet dan deployment Apps Script.';
+  const bisa = () => {
+    if (didukung()) return true;
+    beri('warning', 'Tidak didukung', 'Buka lewat alamat HTTPS dengan Chrome, Edge, atau Safari terbaru.');
+    return false;
+  };
+
+  async function pindai(aksi) {
+    const c = await navigator.credentials.get({ publicKey: {
+      challenge: await tantangan(), userVerification: 'required', timeout: 60000 } });
+    tunggu('Memeriksa…');
+    return api(aksi, { id: c.id, klien: keTeks(c.response.clientDataJSON),
+      auth: keTeks(c.response.authenticatorData), tanda: keTeks(c.response.signature) });
+  }
+
+  $('bSidikMasuk').onclick = async () => {
+    if (!bisa()) return;
+    try {
+      const j = await pindai('sidik_masuk');
+      if (!j.sukses) return beri('error', 'Login gagal', j.pesan);
+      token = j.token; user = j.user;
+      sessionStorage.setItem('token', token);
+      sessionStorage.setItem('user', JSON.stringify(user));
+      Swal.close(); masuk();
+      notif('Masuk dengan sidik jari: ' + user.nama);
+    } catch (e) { beri('error', 'Login gagal', pesanGalat(e)); }
+  };
+
+  let daftar = [];
+  const tampil = () => {
+    $('tSidik').innerHTML = daftar.map((d, i) => `<tr><td>${esc(d.nama)}</td><td>${esc(d.label)}</td><td>${esc(d.dibuat)}</td><td>${esc(d.dipakai)}</td><td><button type="button" class="btn" style="background:#dc2626!important;color:#fff!important" data-sidik="${i}" aria-label="Hapus"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('')
+      || '<tr><td colspan="5" class="redup">Belum ada sidik jari terdaftar.</td></tr>';
+  };
+  async function buka() {
+    const ada = didukung() && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(() => false);
+    const baris = (ok, ya, tidak) => `<li>${ok ? '✅ ' + ya : '⚠️ ' + tidak}</li>`;
+    $('sStatus').innerHTML = baris(window.isSecureContext, 'Alamat web aman (HTTPS)', 'Harus dibuka lewat HTTPS') +
+      baris(!!window.PublicKeyCredential, 'Browser mendukung', 'Browser tidak mendukung') +
+      baris(ada, 'Perangkat punya sidik jari atau kunci layar', 'Sidik jari atau kunci layar belum aktif di perangkat');
+    $('tSidik').innerHTML = '<tr><td colspan="5" class="redup">Memuat…</td></tr>';
+    siapkan();
+    try {
+      const j = await api('sidik_list');
+      if (!j.sukses) throw new Error(j.pesan);
+      daftar = j.daftar; tampil();
+    } catch (e) { $('tSidik').innerHTML = '<tr><td colspan="5">Gagal memuat data.</td></tr>'; beri('error', 'Gagal memuat', pesanGalat(e)); }
+  }
+  document.querySelectorAll('[data-h="sidik"]').forEach(b => b.addEventListener('click', buka));
+
+  $('bSidikDaftar').onclick = async () => {
+    if (!bisa()) return;
+    const label = $('sLabel').value.trim();
+    if (!label) return beri('warning', 'Belum lengkap', 'Isi nama perangkat dulu.');
+    try {
+      const c = await navigator.credentials.create({ publicKey: {
+        challenge: await tantangan(),
+        rp: { name: 'SiAbsen Ku' },
+        user: { id: crypto.getRandomValues(new Uint8Array(32)), name: user.username + ' (' + label + ')', displayName: user.nama },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'required', userVerification: 'required' },
+        timeout: 60000 } });
+      tunggu('Menyimpan…');
+      const r = c.response;
+      const j = await api('sidik_daftar', { id: c.id, label, klien: keTeks(r.clientDataJSON),
+        auth: keTeks(r.getAuthenticatorData()), kunci: keTeks(r.getPublicKey()), alg: r.getPublicKeyAlgorithm() });
+      if (!j.sukses) return beri('error', 'Gagal mendaftar', j.pesan);
+      daftar = j.daftar; tampil(); $('sLabel').value = ''; siapkan();
+      beri('success', 'Berhasil', j.pesan);
+    } catch (e) { beri('error', 'Gagal mendaftar', pesanGalat(e)); }
+  };
+
+  $('bSidikCek').onclick = async () => {
+    if (!bisa()) return;
+    try {
+      const j = await pindai('sidik_cek');
+      await beri(j.sukses ? 'success' : 'error', j.sukses ? 'Sidik jari cocok' : 'Tidak cocok', j.pesan);
+      buka();
+    } catch (e) { beri('error', 'Tes gagal', pesanGalat(e)); }
+  };
+
+  $('tSidik').onclick = async e => {
+    const b = e.target.closest('[data-sidik]');
+    if (!b) return;
+    const d = daftar[b.dataset.sidik];
+    const ya = await Swal.fire({ title: 'Hapus sidik jari?', text: d.label + ' milik ' + d.nama, icon: 'warning', showCancelButton: true, confirmButtonText: 'Hapus', cancelButtonText: 'Batal' });
+    if (!ya.isConfirmed) return;
+    tunggu('Menghapus…');
+    try {
+      const j = await api('sidik_hapus', { id: d.id });
+      if (!j.sukses) return beri('error', 'Gagal', j.pesan);
+      daftar = j.daftar; tampil(); beri('success', 'Terhapus', j.pesan);
+    } catch (err) { beri('error', 'Gagal', pesanGalat(err)); }
+  };
+
+  if (didukung() && !token) siapkan();
+})();
+</script>
 </body>
 </html>
