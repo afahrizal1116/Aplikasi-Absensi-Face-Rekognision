@@ -1017,22 +1017,19 @@ html body #tRekap td.c-aksi>:last-child{margin-right:0!important}
 }
 </style>
 <style id="kotakRGB">
-/* Bentuk kotak ala SiTaruna + garis RGB. Hapus blok ini untuk kembali ke tampilan lama. */
+/* Bentuk kotak ala SiTaruna + garis sidebar RGB. Hapus blok ini untuk kembali ke tampilan lama. */
 @property --h{syntax:'<number>';inherits:true;initial-value:45}
 :root{animation:putarRGB 10s steps(120) infinite}
 @keyframes putarRGB{to{--h:405}}
 html body :is(.card,.info-box,.vimi-box,.kartu-kelas,.kartu-santri,.profil,.absen-sekarang,.dashboard-hero-banner,.top-header,.pintas button,.ringkas-stat div,.ubin,.panel-waktu,.hasil,#ringkasGaya,.login-card):not(#_):not(#_){
   border-radius:6px 28px!important;
-  border-style:solid!important;
-  border-width:3px 2px 2px!important;
-  border-color:hsl(var(--h) 95% 58%) hsl(calc(var(--h) + 90) 95% 58%) hsl(calc(var(--h) + 180) 95% 58%) hsl(calc(var(--h) + 270) 95% 58%)!important;
-  box-shadow:0 0 14px hsl(var(--h) 95% 55% / .35)!important;
+  border-top:3px solid #d4a537!important;
 }
 html body .sidebar:not(#_){
   border-right:4px solid!important;
   border-image:linear-gradient(180deg,hsl(var(--h) 95% 58%),hsl(calc(var(--h) + 90) 95% 58%),hsl(calc(var(--h) + 180) 95% 58%),hsl(calc(var(--h) + 270) 95% 58%),hsl(var(--h) 95% 58%)) 1!important;
 }
-html body .mobile-nav:not(#_){border-radius:22px 22px 0 0!important;border-top:3px solid hsl(var(--h) 95% 58%)!important}
+html body .mobile-nav:not(#_){border-radius:22px 22px 0 0!important;border-top:3px solid #d4a537!important}
 @media(prefers-reduced-motion:reduce){:root{animation:none}}
 @media print{.card{box-shadow:none!important}}
 </style>
