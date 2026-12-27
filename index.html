@@ -33,9 +33,9 @@
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fredoka:wght@500;600;700&family=Comfortaa:wght@500;700&family=Pacifico&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js" defer></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fredoka:wght@500;600;700&family=Comfortaa:wght@500;700&family=Pacifico&family=Quicksand:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
 <style>
         :root {
             --primary-color: #1b3b6f;
@@ -976,7 +976,7 @@ body #beranda .absen-sekarang{padding:15px;margin-bottom:14px;gap:14px}
 #beranda .pintas i{width:36px;height:36px;font-size:1rem;margin-bottom:4px}
 #beranda canvas{max-height:220px}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Quicksand:wght@500;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Warna tetap, tidak ikut tema, supaya selalu terbaca */
 html body .swal2-popup.popStatus{background:#fff!important;color:#0f172a!important;border-radius:18px;width:min(330px,94vw)}
@@ -1448,7 +1448,7 @@ function masuk() {
   $('app').style.display = 'flex';
   $('siapa').textContent = user.nama + ' (' + user.role + ')';
   $('mTgl').value = hariIni(); $('mJam').value = jamKini();
-  muat(); muatModel();
+  muat().finally(muatModel);
 }
 
 let sudahSegar = false, tampilAwal = false;
@@ -1622,7 +1622,7 @@ async function muatModel() {
   try {
     do await new Promise(r => setTimeout(r, 400)); while (document.querySelector('#sapa, #piket1'));
     if (!$('pindai')?.classList.contains('active')) await new Promise(r => setTimeout(r, 1500));
-    if (!window.faceapi) await new Promise(r => addEventListener('DOMContentLoaded', r, { once: true }));
+    if (!window.faceapi) await new Promise((ok, gagal) => { const e = document.createElement('script'); e.src = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js'; e.onload = ok; e.onerror = () => { e.remove(); gagal(); }; document.head.appendChild(e); });
     await Promise.all(['tinyFaceDetector', 'faceLandmark68Net', 'faceRecognitionNet'].map(n => faceapi.nets[n].loadFromUri(MODEL)));
     modelSiap = true; $('model').textContent = 'Model siap';
   } catch { $('model').textContent = 'Model gagal dimuat, muat ulang halaman'; }
@@ -4925,5 +4925,10 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
   document.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => setTimeout(pasang, 300)));
 })();
 </script>
+<style>
+/* Kotak login sedikit lebih kecil */
+html body #login .login-card{zoom:.88}
+@media(max-width:600px){html body #login .login-card{zoom:.92}}
+</style>
 </body>
 </html>
