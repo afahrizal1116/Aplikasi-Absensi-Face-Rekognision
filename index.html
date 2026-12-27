@@ -1019,18 +1019,18 @@ html body #tRekap td.c-aksi>:last-child{margin-right:0!important}
 <style id="kotakRGB">
 /* Bentuk kotak ala SiTaruna + garis sidebar RGB. Hapus blok ini untuk kembali ke tampilan lama. */
 @property --h{syntax:'<number>';inherits:true;initial-value:45}
-:root{animation:putarRGB 10s steps(120) infinite}
-@keyframes putarRGB{to{--h:405}}
+@keyframes putarRGB{to{filter:hue-rotate(360deg)}}
 html body :is(.card,.info-box,.vimi-box,.kartu-kelas,.kartu-santri,.profil,.absen-sekarang,.dashboard-hero-banner,.top-header,.pintas button,.ringkas-stat div,.ubin,.panel-waktu,.hasil,#ringkasGaya,.login-card):not(#_):not(#_){
   border-radius:6px 28px!important;
   border-top:3px solid #d4a537!important;
 }
-html body .sidebar:not(#_){
-  border-right:4px solid!important;
-  border-image:linear-gradient(180deg,hsl(var(--h) 95% 58%),hsl(calc(var(--h) + 90) 95% 58%),hsl(calc(var(--h) + 180) 95% 58%),hsl(calc(var(--h) + 270) 95% 58%),hsl(var(--h) 95% 58%)) 1!important;
-}
+html body .sidebar:not(#_){border-right:0!important}
+html body .sidebar:not(#_)::after{content:'';position:absolute;top:0;bottom:0;right:0;width:4px;z-index:5;pointer-events:none;
+  background:linear-gradient(180deg,hsl(45 95% 58%),hsl(135 95% 58%),hsl(225 95% 58%),hsl(315 95% 58%),hsl(45 95% 58%));
+  animation:putarRGB 10s linear infinite;will-change:filter}
 html body .mobile-nav:not(#_){border-radius:22px 22px 0 0!important;border-top:3px solid #d4a537!important}
-@media(prefers-reduced-motion:reduce){:root{animation:none}}
+@media(prefers-reduced-motion:reduce){.sidebar::after{animation:none!important}}
+html.hemat .sidebar::after{animation:none!important}
 @media print{.card{box-shadow:none!important}}
 </style>
 </head>
@@ -1717,14 +1717,15 @@ const bintang = Array.from({ length: 30 }, () => [Math.random(), Math.random(), 
 setInterval(() => { warnaLangit = getComputedStyle(document.body).getPropertyValue('--accent-color'); }, 1000);
 (function langit(t = 0) {
   requestAnimationFrame(langit);
-  if (t - bingkaiLalu < 40 || scanAktif || document.hidden || ringan.matches) return;
+  if (t - bingkaiLalu < 15 || scanAktif || document.hidden || ringan.matches) return;
+  const laju = Math.min(3, (t - bingkaiLalu) / 40);
   bingkaiLalu = t;
   g.clearRect(0, 0, c.width, c.height);
   g.fillStyle = g.strokeStyle = warnaLangit;
   bintang.forEach(([x, y, r], i) => { g.globalAlpha = .4 + .4 * Math.sin(t / 700 + i); g.beginPath(); g.arc(x * c.width, y * c.height, r, 0, 7); g.fill(); });
-  if (Math.random() < .02 && meteor.length < 3) meteor.push({ x: Math.random() * c.width * 1.3, y: -20 });
+  if (Math.random() < .02 * laju && meteor.length < 3) meteor.push({ x: Math.random() * c.width * 1.3, y: -20 });
   g.globalAlpha = .7; g.lineWidth = 2;
-  meteor = meteor.filter(m => { g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(m.x + 70, m.y - 70); g.stroke(); m.x -= 12; m.y += 12; return m.y < c.height + 80; });
+  meteor = meteor.filter(m => { g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(m.x + 70, m.y - 70); g.stroke(); m.x -= 12 * laju; m.y += 12 * laju; return m.y < c.height + 80; });
 })();
 
 const KUTIPAN = ['Disiplin hari ini adalah bekal untuk esok.', 'Ilmu dicari dengan sabar, adab dijaga dengan ikhlas.', 'Datang tepat waktu adalah cara menghargai ilmu.', 'Langkah kecil yang istiqamah membawa hasil besar.', 'Guru yang hadir sepenuh hati menumbuhkan santri yang bersemangat.'];
@@ -1782,7 +1783,11 @@ if (token && user) masuk();
   const halus = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches;
   const titik = $('cursor-dot'), cincin = $('cursor-ring');
 
-  addEventListener('mousemove', e => { for (const el of [titik, cincin]) { el.style.left = e.clientX + 'px'; el.style.top = e.clientY + 'px'; } });
+  let kx = 0, ky = 0, antreKursor = 0;
+  addEventListener('mousemove', e => {
+    kx = e.clientX; ky = e.clientY;
+    antreKursor ||= requestAnimationFrame(() => { antreKursor = 0; for (const el of [titik, cincin]) el.style.translate = `${kx}px ${ky}px`; });
+  }, { passive: true });
   if (halus) {
 
     document.querySelectorAll('.btn').forEach(b => {
@@ -2702,16 +2707,16 @@ body.sisi-hp #menu .nav-link{justify-content:flex-start;padding-left:16px}body.s
 #siluet svg{position:absolute;bottom:0;left:0;width:100%;height:36vh;opacity:.17;fill:currentColor}
 #siluet i{position:absolute;font-style:normal;opacity:.35;animation:terbang 28s linear infinite}
 #siluet b{position:absolute;bottom:-10px;width:7px;height:7px;border-radius:50%;background:currentColor;opacity:0;animation:naik 12s linear infinite}
-@keyframes terbang{from{left:-8%;translate:0 0}50%{translate:0 -30px}to{left:108%;translate:0 0}}
+@keyframes terbang{from{left:0;translate:-8vw 0}50%{left:0;translate:50vw -30px}to{left:0;translate:108vw 0}}
 @keyframes naik{20%{opacity:.6}to{translate:30px -90vh;opacity:0}}
 #app .btn,#app .pintas button,#app .tabel button,#app .absen-sekarang,#app .kal button,#app .profil,#keAtas,#bGaya{transition:scale .2s cubic-bezier(.34,1.8,.64,1),translate .25s,box-shadow .25s,filter .2s,opacity .2s,visibility .2s}
 #app .btn:hover,#app .pintas button:hover,#app .tabel button:hover,#app .profil:hover,#keAtas:hover,#bGaya:hover{translate:0 -4px;box-shadow:0 8px 20px color-mix(in srgb,var(--secondary-color) 45%,transparent)!important}
 #app .btn:active,#app .pintas button:active,#app .tabel button:active,#app .absen-sekarang:active,#app .kal button:active,#bGaya:active{scale:.9}
 #app .btn::after{transition:left .6s}
 #app .absen-sekarang{position:relative;overflow:hidden;animation:denyut 2.2s infinite}
-#app .absen-sekarang::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-30%;background:#ffffff40;transform:skewX(-20deg);animation:kilau 3.5s infinite}
+#app .absen-sekarang::after{content:"";position:absolute;top:0;bottom:0;width:100%;left:0;pointer-events:none;background:linear-gradient(#ffffff40,#ffffff40) left/60px 100% no-repeat;transform:skewX(-20deg);animation:kilau 3.5s infinite}
 @keyframes denyut{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--secondary-color) 20%,transparent)}}
-@keyframes kilau{60%,100%{left:130%}}
+@keyframes kilau{from{translate:-30% 0}60%,100%{translate:130% 0}}
 #app .card{transition:translate .3s,box-shadow .3s,transform .12s,opacity .6s}
 #app .card:hover{translate:0 -4px;box-shadow:0 14px 30px #0004,0 0 0 2px color-mix(in srgb,var(--secondary-color) 55%,transparent)}
 #app .page-section.active>*{animation:masuk .6s cubic-bezier(.34,1.5,.64,1) backwards}
@@ -4551,7 +4556,9 @@ button,a,input,select,label{touch-action:manipulation}
 }
 </style>
 <style>
-#tRekap .ikonAbsen{margin-left:5px;font-size:.75em;opacity:.7}
+#tRekap .ikonAbsen,.ketAbsen .ikonAbsen{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:5px;border-radius:50%;background:#64748b;color:#fff!important;font-size:10px;vertical-align:middle}
+#tRekap .ikonAbsen.wajah,.ketAbsen .ikonAbsen.wajah{background:#16a34a}
+.ketAbsen{font-size:.72rem;margin:0 0 6px;display:flex;gap:12px;flex-wrap:wrap}
 #tRekap .stKecil{display:none;font-weight:400;font-size:.7rem;opacity:.75}
 #tRekap .ubahSt{margin-left:6px;padding:4px 7px;border:1px solid #8886;border-radius:6px;color:inherit;text-decoration:none;font-size:.75rem}
 #tRekap .terkirim{font-size:.75rem;white-space:nowrap}
@@ -4577,8 +4584,9 @@ body.piket #rekap #tRekap td.c-aksi>.ubahSt{display:inline-block!important}
     [...$('tRekap').rows].forEach((baris, i) => {
       const r = data[i], nm = baris.querySelector('.c-nama'), aksi = baris.querySelector('.c-aksi');
       if (!r || !nm || !aksi) return;
-      const wajah = r.metode === 'Wajah', ket = wajah ? 'Absen wajah' : 'Tanpa absen wajah';
-      nm.insertAdjacentHTML('beforeend', `<i class="fa-solid ${wajah ? 'fa-face-smile' : 'fa-keyboard'} ikonAbsen" title="${ket}" role="img" aria-label="${ket}"></i><small class="stKecil">${esc(r.status)}</small>`);
+      const wajah = r.metode === 'Wajah', ket = wajah ? 'Absen pakai wajah' : 'Absen tanpa wajah';
+      const ikon = r.status === 'Belum Absen' ? '' : `<i class="fa-solid ${wajah ? 'fa-face-smile' : 'fa-pen'} ikonAbsen${wajah ? ' wajah' : ''}" title="${ket}" role="img" aria-label="${ket}"></i>`;
+      nm.insertAdjacentHTML('beforeend', `${ikon}<small class="stKecil">${esc(r.status)}</small>`);
       if (user?.role !== 'Admin' && BISA.includes(r.status) && r.tanggal === hariIni())
         aksi.insertAdjacentHTML('beforeend', `<a href="#" class="ubahSt" data-ubahst="${i}" title="Ubah status" aria-label="Ubah status ${esc(r.nama)}"><i class="fa-solid fa-pen"></i></a>`);
     });
@@ -4864,6 +4872,57 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
   };
 
   if (didukung() && !token) siapkan();
+})();
+</script>
+<script>
+(() => {
+  // Keterangan ikon di atas tabel Sudah absen
+  $('tRekap').closest('table').insertAdjacentHTML('beforebegin', '<p class="ketAbsen"><span><i class="fa-solid fa-face-smile ikonAbsen wajah"></i> Pakai wajah</span><span><i class="fa-solid fa-pen ikonAbsen"></i> Tanpa wajah</span></p>');
+  // Pencarian dan pilih tanggal memakai tabel terbaru (ikon tetap tampil)
+  $('cari').oninput = $('fTgl').onchange = () => tabelRekap();
+  tabelRekap();
+
+  // PDF kehadiran guru piket, A4: halaman diisi penuh dulu baru pindah
+  $('pExcel').after(Object.assign(document.createElement('button'), {
+    type: 'button', className: 'btn', id: 'pPdf', innerHTML: '<i class="fa-solid fa-file-pdf"></i> PDF piket',
+    onclick: async () => {
+      let data;
+      try {
+        await muatPustaka('pdf');
+        data = await api('piket_data', { bulan: $('pBulan').value });
+      } catch { return galat(); }
+      if (!data.sukses) return Swal.fire('Gagal', data.pesan, 'error');
+      if (!data.harian.length) return Swal.fire('Belum ada data', 'Belum ada catatan piket pada bulan ini.', 'info');
+      const bulan = new Date(data.bulan + '-01T00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      const d = new jspdf.jsPDF('portrait', 'mm', 'a4');
+      d.setFontSize(13);
+      d.text('Kehadiran Guru Piket MA Al Ikhlas Berbah', 105, 14, { align: 'center' });
+      d.setFontSize(10);
+      d.text('Bulan ' + bulan, 105, 20, { align: 'center' });
+      const gaya = { theme: 'grid', rowPageBreak: 'avoid', margin: { top: 12, bottom: 12, left: 12, right: 12 },
+        styles: { fontSize: 9, cellPadding: 1.6, textColor: 0, lineColor: 120, lineWidth: .2 }, headStyles: { fillColor: [4, 120, 87], textColor: 255 } };
+      d.autoTable({ ...gaya, startY: 25, head: [['No', 'Nama guru', 'Tanggal piket', 'Jumlah hadir']],
+        body: data.baris.map((g, i) => [i + 1, g.nama, data.harian.filter(h => h.petugas.includes(g.nama)).map(h => +h.tanggal.slice(8)).join(', ') || '-', g.piket]),
+        columnStyles: { 0: { cellWidth: 10, halign: 'center' }, 1: { cellWidth: 60 }, 3: { cellWidth: 22, halign: 'center' } } });
+      d.autoTable({ ...gaya, startY: d.lastAutoTable.finalY + 6, head: [['Tanggal', 'Petugas piket', 'Jumlah']],
+        body: data.harian.map(h => [new Date(h.tanggal + 'T00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }), h.petugas.join(' & ') || 'Belum ada petugas', h.petugas.length]),
+        columnStyles: { 0: { cellWidth: 45 }, 2: { cellWidth: 20, halign: 'center' } } });
+      d.save('Kehadiran_Piket_' + data.bulan + '.pdf');
+      notif('PDF kehadiran piket diunduh');
+    }
+  }));
+})();
+</script>
+<style>
+.diam,.diam *,.diam::before,.diam::after,.diam *::before,.diam *::after{animation-play-state:paused!important}
+</style>
+<script>
+(() => {
+  if (!window.IntersectionObserver) return;
+  const lihat = new IntersectionObserver(l => l.forEach(x => x.target.classList.toggle('diam', !x.isIntersecting)), { rootMargin: '120px' });
+  const pasang = () => document.querySelectorAll('.page-section .card, .dashboard-hero-banner, .absen-sekarang').forEach(k => lihat.observe(k));
+  pasang();
+  document.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => setTimeout(pasang, 300)));
 })();
 </script>
 </body>
