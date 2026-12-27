@@ -1392,10 +1392,7 @@ function dataSelesai() {
   kotak.lastElementChild.textContent = 'Data Selesai Dimuat';
   kotak.classList.add('beres');
   kotak.hidden = false;
-  jedaBeres = setTimeout(() => {
-    kotak.lastElementChild.textContent = 'Server Terhubung';
-    jedaBeres = setTimeout(() => { kotak.hidden = true; kotak.classList.remove('beres'); }, 1600);
-  }, 1200);
+  jedaBeres = setTimeout(() => { kotak.hidden = true; kotak.classList.remove('beres'); }, 800);
 }
 function tandaMuat(teks, ubah) {
   sedangMuat += ubah;
@@ -1403,19 +1400,32 @@ function tandaMuat(teks, ubah) {
   clearTimeout(jedaBeres);
   kotak.classList.remove('beres');
   if (teks) kotak.lastElementChild.textContent = teks;
+  kotak.classList.toggle('ringkas', santri.length > 0);
   kotak.hidden = sedangMuat <= 0;
 }
 async function api(aksi, data = {}) {
   const tampil = aksi === 'data' || aksi === 'login';
-  if (tampil) tandaMuat(aksi === 'login' ? 'Memeriksa Akun…' : 'Memuat Data…', 1);
+  if (tampil) tandaMuat(aksi === 'login' ? 'Memeriksa Akun…' : santri.length ? 'Memperbarui data…' : 'Memuat Data…', 1);
   const lambat = setTimeout(() => {
     if (tampil) tandaMuat('Sinyal lemah, masih memuat…', 0);
     window.notif?.(navigator.onLine ? 'Sinyal lemah, mohon tunggu sebentar.' : 'Tidak ada internet.', 'ingat');
   }, 7000);
   let j;
   try {
-    const r = await fetch(API, { method: 'POST', body: JSON.stringify({ aksi, token, ...data }) });
-    j = await r.json();
+    const isi = JSON.stringify({ aksi, token, ...data });
+    const batas = aksi === 'data' ? [20000, 35000] : [0]; // data absen tidak pernah dikirim ulang
+    for (let i = 0; ; i++) {
+      const henti = batas[i] ? new AbortController() : null;
+      const jam = henti && setTimeout(() => henti.abort(), batas[i]);
+      try {
+        const r = await fetch(API, { method: 'POST', body: isi, signal: henti?.signal });
+        j = await r.json();
+        break;
+      } catch (e) {
+        if (i >= batas.length - 1 || !navigator.onLine) throw e;
+        tandaMuat('Mencoba lagi…', 0);
+      } finally { clearTimeout(jam); }
+    }
   } finally {
     clearTimeout(lambat);
     if (tampil) tandaMuat('', -1);
@@ -1448,7 +1458,8 @@ function masuk() {
   $('app').style.display = 'flex';
   $('siapa').textContent = user.nama + ' (' + user.role + ')';
   $('mTgl').value = hariIni(); $('mJam').value = jamKini();
-  muat().finally(muatModel);
+  // Model wajah mulai dimuat setelah data selesai, paling lambat 4 detik
+  Promise.race([muat(), new Promise(r => setTimeout(r, 4000))]).finally(muatModel);
 }
 
 let sudahSegar = false, tampilAwal = false;
@@ -1476,8 +1487,9 @@ async function muat() {
     santri = j.santri; rekap = j.rekap.reverse();
     window.dataTambahan = j; window.terapkanTambahan?.();
   } catch {
-    if (!sudahSegar) rekap = JSON.parse(localStorage.getItem('cadangan') || '[]');
-    galat();
+    if (!sudahSegar && !santri.length) rekap = JSON.parse(localStorage.getItem('cadangan') || '[]');
+    if (santri.length) window.notif?.('Jaringan jelek, sementara memakai data tersimpan.', 'ingat');
+    else galat();
     render();
     return false;
   }
@@ -4927,34 +4939,30 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
 </script>
 <style>
 /* Kotak login sedikit lebih kecil */
-/* Tulisan halaman login diperbesar */
-html body #login .login-card h1,html body #login .login-card h2{font-size:2.3rem!important}
-html body #login .login-sambut p{font-size:1.15rem!important}
-html body #login .login-sambut small{font-size:1rem!important}
-html body #login #fLogin label,html body #login #fLogin label i{font-size:1.15rem!important}
-html body #login #fLogin .form-control{font-size:1.15rem!important}
-html body #login #fLogin .btn{font-size:1.15rem!important}
-html body #login .login-quote-box,html body #login .login-quote-box span{font-size:1.02rem!important}
-html body #login .login-forgot-btn{font-size:1.08rem!important}
-html body #login .login-card p{font-size:1.08rem!important}
-@media(min-width:601px){
-html body #login .login-sambut h1{font-size:2.6rem!important}
-html body #login .login-sambut p{font-size:1.32rem!important}
-html body #login .login-sambut small{font-size:1.15rem!important}
-}
+/* Tulisan halaman login: sedang, tidak mepet */
+html body #login #fLogin label,html body #login #fLogin .form-control,html body #login #fLogin .btn{font-size:1.02rem!important}
+html body #login #fLogin .form-group{margin-bottom:14px!important}
+html body #login .login-card{zoom:.94}
 @media(max-width:600px){
-html body #login .login-sambut{padding-top:8px!important;padding-bottom:8px!important}
+html body #login .login-card{zoom:.96}
+html body #login .login-sambut{padding-top:12px!important;padding-bottom:12px!important}
 html body #login .login-sambut i{display:none!important}
-html body #login .login-sambut h1{font-size:1.7rem!important;margin:0!important}
-html body #login .login-sambut p{margin:2px 0!important}
-html body #login .login-isi{padding-top:10px!important;padding-bottom:10px!important}
-html body #login .login-isi h2,html body #login .login-isi h1{font-size:1.9rem!important;margin:0!important}
-html body #login .login-quote-box{margin:6px 0!important;padding:6px 8px!important}
-html body #login #fLogin .form-group{margin-bottom:8px!important}
+html body #login .login-isi{padding:16px 22px!important}
+html body #login #fLogin .form-group{margin-bottom:11px!important}
 html body #login #bSidikMasuk{width:42px;height:42px}
 }
-html body #login .login-card{zoom:.88}
-@media(max-width:600px){html body #login .login-card{zoom:.92}}
 </style>
+<style>
+#memuat i,#memuat i::after{will-change:transform}
+html body #memuat.ringkas{top:calc(12px + env(safe-area-inset-top,0px));translate:-50% 0;flex-direction:row;min-width:0;padding:8px 16px;border-radius:99px;white-space:nowrap;pointer-events:none}
+html body #memuat.ringkas i{width:22px;height:22px;border-width:3px}
+html body #memuat.ringkas i::after{inset:3px;border-width:2px}
+html body #memuat.ringkas span{font-size:.8rem}
+html body #memuat.ringkas.beres i::after{inset:auto;border:0}
+</style>
+<script>
+// Sinyal kembali: data yang belum sempat diperbarui langsung diambil
+addEventListener('online', () => { if (token && !sudahSegar && !sedangMuat) muat(); });
+</script>
 </body>
 </html>
