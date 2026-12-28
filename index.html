@@ -2048,7 +2048,7 @@ if (token && user) masuk();
     t.textContent = [o.title, o.text].filter(Boolean).join(': ');
     document.getElementById('toast-container').appendChild(t);
     setTimeout(() => t.remove(), 4000);
-    Swal.close();
+    if (Swal.isLoading()) Swal.close();
     return Promise.resolve({ isConfirmed: true });
   };
 })();
@@ -4102,12 +4102,12 @@ function muatSatuLembar(w) {
   const muatUlang = async () => {
     if (menyegarkan || !token) return batal();
     menyegarkan = true;
-    const halamanKini = document.querySelector('section.active')?.id, pilihan = $('mSantri').value, posisi = scrollY;
+    const halamanKini = document.querySelector('section.active')?.id, pilihan = $('mSantri').value;
     try {
       if (!await muat()) return;
+      const pindah = document.querySelector('section.active')?.id !== halamanKini;
       $('mSantri').value = pilihan;
-      if (['rekap', 'akun', 'daftarkelas', 'sekolah'].includes(halamanKini)) document.querySelector(`[data-h="${halamanKini}"]`)?.click();
-      scrollTo(0, posisi);
+      if (!pindah && ['rekap', 'akun', 'daftarkelas', 'sekolah'].includes(halamanKini)) document.querySelector(`[data-h="${halamanKini}"]`)?.click();
       Swal.fire({ icon: 'success', title: 'Halaman di-refresh', text: 'Data sudah diperbarui.', timer: 800, showConfirmButton: false });
     } finally { menyegarkan = false; batal(); }
   };
@@ -4427,7 +4427,7 @@ html body table:has(#tStat) th,html body table:has(#tStat) td{padding:6px 1px!im
         return Swal.fire('Tersimpan', esc(j.pesan), 'success');
       }
       let berhasil = 0, putus = 0, pesanGagal = '';
-      Swal.fire({ title: 'Menyimpan absensi', text: `0 dari ${daftar.length}`, allowOutsideClick: false, allowEscapeKey: false, showConfirmButton: false });
+      window.statusSimpan(`Menyimpan absensi 0 dari ${daftar.length}`);
       const notifAsal = notif;
       notif = () => {};
       try {
@@ -4437,10 +4437,9 @@ html body table:has(#tStat) th,html body table:has(#tStat) td{padding:6px 1px!im
             putus = 0;
             if (j.sukses) berhasil++; else pesanGagal = j.pesan;
           } catch { putus++; pesanGagal = 'Koneksi terputus.'; }
-          const boks = Swal.getHtmlContainer();
-          if (boks) boks.textContent = `${i + 1} dari ${daftar.length}`;
+          window.statusSimpan(`Menyimpan absensi ${i + 1} dari ${daftar.length}`);
         }
-      } finally { notif = notifAsal; }
+      } finally { notif = notifAsal; window.statusSimpan(''); }
       await muat();
       const gagal = daftar.length - berhasil;
       Swal.fire(gagal ? 'Sebagian belum tersimpan' : 'Tersimpan', esc(`${berhasil} siswa tersimpan${gagal ? `, ${gagal} belum. ${pesanGagal}` : '.'}`), gagal ? 'warning' : 'success');
@@ -4963,6 +4962,52 @@ html body #memuat.ringkas.beres i::after{inset:auto;border:0}
 <script>
 // Sinyal kembali: data yang belum sempat diperbarui langsung diambil
 addEventListener('online', () => { if (token && !sudahSegar && !sedangMuat) muat(); });
+</script>
+<script>
+// Simpan dan muat di latar belakang
+(() => {
+  const pil = document.body.appendChild(document.createElement('div'));
+  pil.setAttribute('role', 'status');
+  pil.style.cssText = 'position:fixed;left:50%;translate:-50% 0;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6500;padding:8px 16px;border-radius:99px;background:#1d4ed8;color:#fff;font:700 .8rem system-ui,sans-serif;white-space:nowrap;pointer-events:none';
+  pil.hidden = true;
+  let khusus = '';
+  const antre = new Map();
+  const gambar = () => {
+    pil.textContent = khusus || (antre.size ? 'Menyimpan…' : '');
+    pil.hidden = !pil.textContent;
+  };
+  window.statusSimpan = teks => { khusus = teks; gambar(); };
+
+  const apiSebelum = api;
+  api = (aksi, data) => {
+    if (/_data$/.test(aksi) || !/simpan|hapus|ubah|absen|tandaWa|kirim|tambah|edit|impor/i.test(aksi)) return apiSebelum(aksi, data);
+    const kunci = aksi + JSON.stringify(data || {});
+    if (antre.has(kunci)) return antre.get(kunci); // ketukan ganda tidak dikirim dua kali
+    const janji = apiSebelum(aksi, data).finally(() => { antre.delete(kunci); gambar(); });
+    antre.set(kunci, janji);
+    gambar();
+    return janji;
+  };
+
+  // Jendela tunggu "Menyimpan" dan "Mengirim" tidak lagi menutup layar
+  const fireSebelum = Swal.fire.bind(Swal);
+  Swal.fire = (...a) => /^(Menyimpan|Mengirim)…$/.test(a[0]?.title || '')
+    ? Promise.resolve({}) : fireSebelum(...a);
+
+  // Muat data tidak dobel; permintaan saat masih memuat diulang satu kali sesudahnya
+  const muatSebelum = muat;
+  let jalan = null, lagi = false;
+  muat = () => {
+    if (jalan) { lagi = true; return jalan; }
+    return jalan = (async () => {
+      let hasil;
+      do { lagi = false; hasil = await muatSebelum(); } while (lagi);
+      return hasil;
+    })().finally(() => { jalan = null; });
+  };
+
+  addEventListener('beforeunload', e => { if (antre.size || khusus) { e.preventDefault(); e.returnValue = ''; } });
+})();
 </script>
 </body>
 </html>
