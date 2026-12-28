@@ -5009,5 +5009,71 @@ addEventListener('online', () => { if (token && !sudahSegar && !sedangMuat) muat
   addEventListener('beforeunload', e => { if (antre.size || khusus) { e.preventDefault(); e.returnValue = ''; } });
 })();
 </script>
+<script>
+// Gambar ulang data ditunda sampai layar tidak sedang disentuh, agar tidak tersendat
+(() => {
+  let sentuh = 0, antre = 0;
+  for (const e of ['pointerdown', 'touchmove', 'wheel', 'keydown']) addEventListener(e, () => sentuh = Date.now(), { passive: true, capture: true });
+  if (window.Chart) Chart.defaults.animation = false;
+  const renderPenuh = render;
+  const kerjakan = () => {
+    if (Date.now() - sentuh < 350) return antre = setTimeout(kerjakan, 150);
+    antre = 0;
+    const pilihan = $('mSantri').value;
+    renderPenuh();
+    $('mSantri').value = pilihan;
+  };
+  render = () => { if (!antre) antre = setTimeout(kerjakan, 30); };
+})();
+</script>
+<!-- ANIMASI LOGIN -->
+<style>
+#login .login-sambut{position:relative;overflow:hidden}
+#login .login-sambut>:not(.al){position:relative;z-index:1}
+#login .al{position:absolute;pointer-events:none}
+#login .al-gelembung{bottom:-30px;border-radius:50%;border:2px solid #ffffff55;background:#ffffff14;animation:alNaik linear infinite}
+#login .al-masjid{left:0;right:0;bottom:0;height:120px;width:100%;fill:#7dd3fc;opacity:.2}
+#login .al-bulan{top:22px;right:28px;font-size:2.2rem;color:#fde047;animation:alApung 4s ease-in-out infinite}
+#login .al-bintang{color:#fde047;animation:alKedip 2s ease-in-out infinite}
+#login .al-santri{bottom:6px;left:-50px;width:34px;animation:alLayar 16s linear infinite}
+#login .al-santri svg{display:block;width:100%;animation:alJalan .6s ease-in-out infinite}
+@keyframes alKedip{50%{opacity:.15;scale:.6}}
+@keyframes alJalan{50%{translate:0 -4px;rotate:4deg}}
+#login#login#login .login-card{border-radius:14px!important}
+#login .login-card{animation:alMasuk .8s cubic-bezier(.2,.9,.3,1.2) both}
+#login .login-sambut>i{animation:alApung 3s ease-in-out infinite}
+#login .login-sambut h1{animation:alApung 4s ease-in-out -1s infinite}
+#login button[type=submit]{position:relative;overflow:hidden}
+#login button[type=submit]::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#ffffff88,transparent);animation:alKilau 2.8s ease-in-out infinite}
+@keyframes alNaik{to{transform:translate(30px,-900px);opacity:0}}
+@keyframes alOmbak{to{transform:translateX(-50%)}}
+@keyframes alLayar{to{left:110%}}
+@keyframes alMasuk{from{opacity:0;transform:translateY(40px) scale(.94)}}
+@keyframes alApung{50%{translate:0 -8px}}
+@keyframes alKilau{60%,100%{left:130%}}
+html.hemat #login .al{display:none}
+html.hemat #login *,html.hemat #login button::after{animation:none!important}
+@media(prefers-reduced-motion:reduce){#login .al{display:none}#login *,#login button::after{animation:none!important}}
+</style>
+<script>
+(() => {
+  const panel = document.querySelector('#login .login-sambut');
+  if (!panel) return;
+  const tambah = (kelas, gaya = '', isi = '') => {
+    const d = document.createElement('div');
+    d.className = 'al ' + kelas; d.style.cssText = gaya; d.innerHTML = isi;
+    d.setAttribute('aria-hidden', 'true');
+    panel.append(d);
+  };
+  [[8, 18, 9, 0], [22, 10, 7, 2], [40, 26, 12, 4], [58, 12, 8, 1], [72, 20, 11, 6], [88, 14, 10, 3]]
+    .forEach(([x, u, lama, tunda]) => tambah('al-gelembung', `left:${x}%;width:${u}px;height:${u}px;animation-duration:${lama}s;animation-delay:-${tunda}s`));
+  panel.insertAdjacentHTML('beforeend', '<svg class="al al-masjid" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M40 120V30l8-16 8 16v90ZM344 120V30l8-16 8 16v90ZM90 120V85h55C130 50 185 45 200 15c15 30 70 35 55 70h55v35Z"/></svg>');
+  tambah('al-bulan', '', '☾');
+  [[12, 8], [30, 16], [55, 6], [70, 24], [90, 34]].forEach(([x, y], i) => tambah('al-bintang', `left:${x}%;top:${y}%;animation-delay:-${i * .4}s`, '✦'));
+  // Tiga santri berpeci, bersarung, membawa kitab
+  ['#16a34a', '#0ea5e9', '#f59e0b'].forEach((sarung, i) => tambah('al-santri', `animation-delay:-${i * 2.2}s`,
+    `<svg viewBox="0 0 34 60"><rect x="9" y="2" width="16" height="8" rx="3" fill="#111"/><circle cx="17" cy="15" r="7" fill="#f1c27d"/><path d="M7 40V28q10-9 20 0v12Z" fill="#fff"/><path d="M8 39h18l2 17H6Z" fill="${sarung}"/><rect x="19" y="29" width="10" height="12" rx="1" fill="#7c2d12"/><path d="M10 56h5v3h-6ZM20 56h5l1 3h-6Z" fill="#f1c27d"/></svg>`));
+})();
+</script>
 </body>
 </html>
