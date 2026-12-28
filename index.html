@@ -5076,8 +5076,43 @@ html.hemat #login *,html.hemat #login button::after{animation:none!important}
 })();
 </script>
 <style>
-/* Kartu login lebih kecil di laptop */
-@media(min-width:701px){html body #login#login#login .login-card{zoom:.82}}
+/* Login: sudut rapi dan pas satu layar */
+html body #login.login-overlay{padding:0!important;overflow-x:hidden;overflow-y:auto}
+html body #login#login#login .login-card{border:0!important;border-radius:48px!important;overflow:hidden!important;max-height:none!important;margin:auto;flex:none}
+html body #login .login-quote-box{min-height:3.2em}
+@media(max-width:700px){
+html body #login#login#login .login-card{border-radius:32px!important;width:min(400px,94vw)}
+html body #login .login-sambut{padding:14px 16px 46px!important;gap:2px!important}
+html body #login .login-sambut>i:not(.al){display:none}
+html body #login .login-sambut h1{font-size:1.6rem;margin:0}
+html body #login .login-sambut p{margin:0;font-size:.85rem}
+html body #login .login-isi{padding:10px 20px 14px!important}
+html body #login .login-isi h2{margin:4px 0}
+html body #login .form-group{margin-bottom:8px}
+html body #login .al-santri{width:24px}
+html body #login .al-masjid{height:60px}
+}
 </style>
+<script>
+(() => {
+  const layar = document.getElementById('login'), kartu = layar?.querySelector('.login-card');
+  if (!kartu) return;
+  let lebar = 0, tinggi = 0;
+  const pas = () => {
+    // keyboard HP hanya memendekkan layar: ukuran jangan ikut mengecil
+    if (innerWidth === lebar && innerHeight < tinggi && document.activeElement?.matches('#user,#pass')) return;
+    lebar = innerWidth; tinggi = innerHeight;
+    kartu.style.zoom = 1;
+    if (!kartu.offsetHeight) return;
+    const batas = innerWidth > 700 ? .82 : 1;
+    kartu.style.zoom = Math.min(batas, (innerHeight - 24) / kartu.offsetHeight, (innerWidth - 16) / kartu.offsetWidth);
+  };
+  addEventListener('resize', pas);
+  addEventListener('load', pas);
+  document.fonts?.ready.then(pas);
+  setTimeout(pas, 1200);
+  pas();
+})();
+</script>
 </body>
 </html>
