@@ -1434,6 +1434,8 @@ function tandaMuat(teks, ubah) {
 }
 async function api(aksi, data = {}) {
   const tampil = aksi === 'data' || aksi === 'login';
+  const tulis = /simpan|hapus|^ubahRekap$|^absen$|^kelas_(wali|impor)$|^libur$|^guru_kelola$/.test(aksi);
+  if (tulis) tandaMuat('Menyimpan data…', 1);
   if (tampil) tandaMuat(aksi === 'login' ? 'Memeriksa Akun…' : 'Memuat Data…', 1);
   const lambat = setTimeout(() => {
     if (tampil) tandaMuat('Sinyal lemah, masih memuat…', 0);
@@ -1446,6 +1448,7 @@ async function api(aksi, data = {}) {
   } finally {
     clearTimeout(lambat);
     if (tampil) tandaMuat('', -1);
+    if (tulis) tandaMuat('', -1);
   }
   if (aksi === 'data' && j.sukses) dataSelesai();
   if (j.keluar) { sessionStorage.clear(); localStorage.removeItem('dataAkhir'); await Swal.fire('Sesi habis', j.pesan, 'info'); location.reload(); }
@@ -1636,8 +1639,7 @@ $('cari').oninput = $('fTgl').onchange = tabelRekap;
 async function absen(data) {
   try {
     const j = await api('absen', data);
-    await Swal.fire(j.sukses ? 'Tercatat' : 'Perhatian', j.pesan, j.sukses ? 'success' : 'warning');
-    if (j.sukses) muat();
+    if (j.sukses) muat(); else Swal.fire('Perhatian', j.pesan, 'warning');
   } catch { galat(); }
 }
 $('fManual').onsubmit = e => {
@@ -1698,7 +1700,8 @@ async function simpanSantri(pakaiWajah) {
     d.polaWajah2 = d.polaWajah;
     d.polaWajah = rekam1.pola;
   }
-  try { const j = await api('simpanSantri', d); if (j.sukses) tahapRekam(null); await Swal.fire(j.sukses ? 'Tersimpan' : 'Gagal', j.pesan, j.sukses ? 'success' : 'error'); muat(); }
+  tahapRekam(null);
+  try { const j = await api('simpanSantri', d); if (!j.sukses) return Swal.fire('Gagal', d.nama + ': ' + j.pesan, 'error'); muat(); }
   catch { galat(); }
 }
 $('bRekam').onclick = () => simpanSantri(true);
@@ -2323,7 +2326,7 @@ api = async (aksi, data) => {
   async function kirimData(aksi, data) {
     try {
       const j = await api(aksi, data);
-      await Swal.fire(j.sukses ? 'Berhasil' : 'Gagal', j.pesan, j.sukses ? 'success' : 'error');
+      if (!j.sukses) Swal.fire('Gagal', j.pesan, 'error'); else if (!['simpanSantri', 'hapusSantri', 'absen'].includes(aksi)) notif(j.pesan);
       return j;
     } catch { galat(); return {}; }
   }
@@ -2469,11 +2472,11 @@ api = async (aksi, data) => {
     gambar();
   }
   async function kirimKelas(aksi, data) {
-    Swal.fire({ title: 'Menyimpan…', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
     try {
       const j = await api(aksi, data);
-      await Swal.fire(j.sukses ? 'Berhasil' : 'Gagal', j.sukses ? j.pesan : j.pesan + (j.pesan === 'Aksi tidak dikenal' ? '. Perbarui kode Apps Script lalu deploy versi baru.' : ''), j.sukses ? 'success' : 'error');
-      if (j.sukses) { await ambil(); muat(); }
+      if (!j.sukses) return Swal.fire('Gagal', j.pesan + (j.pesan === 'Aksi tidak dikenal' ? '. Perbarui kode Apps Script lalu deploy versi baru.' : ''), 'error');
+      notif(j.pesan);
+      ambil(); muat();
     } catch { galat(); }
   }
 
@@ -3290,12 +3293,13 @@ body.piket [onclick^="ubah("],body.piket [onclick^="hapus("],body.piket [onclick
           .map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k.toLowerCase().replace(/[^a-z]/g, ''), String(v).trim()])))
           .filter(r => Object.values(r).some(Boolean));
         let ok = 0; const gagal = [];
-        Swal.fire({ title: 'Mengimpor…', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-        for (const [i, r] of baris.entries()) {
-          Swal.getTitle().textContent = `Mengimpor ${i + 1} dari ${baris.length}`;
+        tandaMuat('Mengimpor…', 1);
+        try { for (const [i, r] of baris.entries()) {
+          tandaMuat(`Mengimpor ${i + 1} dari ${baris.length}`, 0);
           const j = await kirim(r);
           j.sukses ? ok++ : gagal.push(`Baris ${i + 2}: ${j.pesan}`);
         }
+        } finally { tandaMuat('', -1); }
         await muat();
         Swal.fire('Impor selesai', `${ok} berhasil, ${gagal.length} gagal<br><small>${gagal.slice(0, 5).map(esc).join('<br>')}</small>`, 'info');
       } catch { galat(); }
@@ -3354,8 +3358,11 @@ body.piket [onclick^="ubah("],body.piket [onclick^="hapus("],body.piket [onclick
     e.preventDefault();
     try {
       const j = await api('pengaturan_simpan', { kunci: 'ubahKelas', nilai: JSON.stringify({ lama: el('kLama').value, baru: el('kBaru').value.trim(), jurusan: el('kJurusan').value.trim(), wali: el('kWali').value.trim() }) });
-      await Swal.fire(j.sukses ? 'Tersimpan' : 'Gagal', j.pesan, j.sukses ? 'success' : 'error');
-      if (j.sukses) location.reload();
+      if (!j.sukses) return Swal.fire('Gagal', j.pesan, 'error');
+      notif(j.pesan);
+      el('fKelas').reset();
+      await muat(); isiKelas();
+      if (el('daftarkelas').classList.contains('active')) document.querySelector('.nav-link[data-h="daftarkelas"]').click();
     } catch { galat(); }
   };
 })();
@@ -3568,8 +3575,9 @@ body.menu-hilang #app .main-content{margin-left:0!important}
   const kirim = async (kunci, nilai) => {
     try {
       const j = await api('pengaturan_simpan', { kunci, nilai });
-      await Swal.fire(j.sukses ? 'Tersimpan' : 'Gagal', esc(j.pesan), j.sukses ? 'success' : 'error');
-      if (j.sukses) location.reload();
+      if (!j.sukses) return Swal.fire('Gagal', esc(j.pesan), 'error');
+      notif(j.pesan);
+      muat();
     } catch { galat(); }
   };
 
@@ -5594,6 +5602,12 @@ html body:is([data-theme="laut"],[data-theme="default"]) .main-content .card{bor
 html body:is([data-theme="laut"],[data-theme="default"]) .mobile-nav{border-top-color:var(--judul)!important}
 html body:is([data-theme="laut"],[data-theme="default"]) :is(#beranda .dashboard-hero-banner,.absen-sekarang){background:linear-gradient(120deg,#0f315c,#1a5591)!important;color:#fff!important;opacity:1}
 html body:is([data-theme="laut"],[data-theme="default"]) :is(.dashboard-hero-banner,.absen-sekarang) *{color:#fff!important}
+</style>
+<style>
+html body #memuat{top:calc(10px + env(safe-area-inset-top,0px))!important;translate:-50% 0!important;flex-direction:row;min-width:0;padding:7px 14px;border-radius:99px;white-space:nowrap;pointer-events:none}
+html body #memuat i{width:18px;height:18px;border-width:2px}
+html body #memuat i::after{inset:3px;border-width:2px}
+html body #memuat span{font-size:.78rem}
 </style>
 </body>
 </html>
