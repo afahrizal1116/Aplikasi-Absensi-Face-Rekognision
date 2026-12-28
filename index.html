@@ -3380,7 +3380,15 @@ body.piket [onclick^="ubah("],body.piket [onclick^="hapus("],body.piket [onclick
   kotak.insertAdjacentHTML('beforeend', '<button type="button" id="bBesarDaftar" aria-label="Layar penuh" title="Layar penuh"><i class="fa-solid fa-expand"></i></button>');
   const tombol = el('bBesarDaftar');
   const ikon = besar => tombol.firstElementChild.className = 'fa-solid ' + (besar ? 'fa-compress' : 'fa-expand');
-  tombol.onclick = () => ikon(kotak.classList.toggle('besar'));
+  const tanda = document.createComment('kamera');
+  tombol.onclick = () => {
+    const besar = !kotak.classList.contains('besar');
+    if (besar) { kotak.before(tanda); document.body.append(kotak); } else tanda.replaceWith(kotak);
+    kotak.classList.toggle('besar', besar);
+    ikon(besar);
+    el('vDaftar').play().catch(() => {});
+  };
+  document.addEventListener('click', e => { if (e.target.closest('[data-h]') && kotak.classList.contains('besar')) tombol.click(); });
   kotak.append(el('bRekam').parentElement);
   el('bRekam').parentElement.id = 'aksiWajah';
 
@@ -4692,7 +4700,7 @@ ${gigi(340, 50, 30, 'putar')}${gigi(374, 92, 21, 'balik')}
   // Istilah tampilan khusus SMK
   const ganti = t => t.replace(/\b(Santri|Murid|Murid)\b/g, 'Murid').replace(/\b(santri|murid|murid)\b/g, 'murid').replace(/\bSekolah\b/g, 'Madrasah').replace(/\bsekolah\b/g, 'madrasah');
   const jalan = n => {
-    if (n.nodeType === 3) { const b = ganti(n.data); if (b !== n.data) n.data = b; }
+    if (n.nodeType === 3) { if (/^(SCRIPT|STYLE)$/.test(n.parentNode?.tagName)) return; const b = ganti(n.data); if (b !== n.data) n.data = b; }
     else if (n.nodeType === 1 && !/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(n.tagName)) n.childNodes.forEach(jalan);
   };
   jalan(document.body);
@@ -5569,6 +5577,23 @@ html body[data-theme="default"]{--primary-color:#173a63;--secondary-color:#1e5a9
 #santri #kotakDaftar.besar{display:flex;flex-direction:column}
 #santri #kotakDaftar.besar video{flex:1;min-height:0;height:auto!important}
 #santri #kotakDaftar.besar #aksiWajah{padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+</style>
+<style>
+/* kamera layar penuh di atas semua isi halaman */
+html body #kotakDaftar.besar{position:fixed!important;inset:0;z-index:1050;width:100%;height:100dvh;max-width:none;margin:0;background:#000;display:flex;flex-direction:column}
+html body #kotakDaftar.besar video{flex:1;min-height:0;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;object-fit:contain;margin:0;border:0;border-radius:0}
+html body #kotakDaftar.besar #bBesarDaftar{background:#ffffff38;border:1px solid #fff9}
+html body #kotakDaftar.besar #aksiWajah{justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+/* Laut: biru tua */
+html body[data-theme="laut"]{--primary-color:#082447;--secondary-color:#8fd3ff;--accent-color:#8fd3ff;--bg-color:#0a2444;--card-bg:#10365f;--sisi:#061a33;--text-color:#f2f8ff;--text-muted:#c5dbf2;--judul:#9bd8ff;--tombol:#8fd3ff;--teks-tombol:#062a4a;--bg-gradient:linear-gradient(-45deg,#0a2444,#124a78);background:linear-gradient(160deg,#08203e,#134a78) fixed}
+/* Biru: putih kebiruan dengan sidebar biru tua */
+html body[data-theme="default"]{--primary-color:#0f315c;--secondary-color:#1a5591;--accent-color:#1a5591;--card-bg:#fff;--sisi:#0f315c;--tombol:#1a5591;--teks-tombol:#fff}
+/* warna seragam untuk kedua tema biru */
+html body:is([data-theme="laut"],[data-theme="default"]) #menu.sidebar,html body:is([data-theme="laut"],[data-theme="default"]) .mobile-nav{background:var(--sisi)!important}
+html body:is([data-theme="laut"],[data-theme="default"]) .main-content .card{border-top-color:var(--judul)!important}
+html body:is([data-theme="laut"],[data-theme="default"]) .mobile-nav{border-top-color:var(--judul)!important}
+html body:is([data-theme="laut"],[data-theme="default"]) :is(#beranda .dashboard-hero-banner,.absen-sekarang){background:linear-gradient(120deg,#0f315c,#1a5591)!important;color:#fff!important;opacity:1}
+html body:is([data-theme="laut"],[data-theme="default"]) :is(.dashboard-hero-banner,.absen-sekarang) *{color:#fff!important}
 </style>
 </body>
 </html>
