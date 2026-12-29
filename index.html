@@ -1268,6 +1268,7 @@ addEventListener('DOMContentLoaded', () => document.getElementById('muatAwal')?.
         <button type="button" class="btn btn-accent" id="gPdfHari"><i class="fa-solid fa-file-pdf"></i> PDF harian</button>
       </div>
       <table><thead><tr><th>No</th><th>Nama Guru</th><th>Status</th><th>Keterangan</th><th>Hapus</th><th>Jam mengajar</th></tr></thead><tbody id="gHarian"></tbody></table>
+      <div id="gTukar" hidden></div>
     </div>
     <div class="card khusus-admin tabel">
       <h3><i class="fa-solid fa-table"></i> Rekap bulanan guru</h3>
@@ -4900,6 +4901,40 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
     .map(([a, b]) => a === b ? a : a + '–' + b).join(', ');
   const angkaJam = teks => String(teks || '').split(',').filter(x => x !== '').map(Number);
 
+  const tglPendek = t => new Date(t + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
+  // Dua sisi pertukaran: siapa menggantikan siapa, kapan, jam berapa
+  const sisiTukar = () => (data.tukar || []).flatMap(t => [{ id: t.id, tgl: t.tglA, jam: t.jamA, asal: t.a, ganti: t.b }, { id: t.id, tgl: t.tglB, jam: t.jamB, asal: t.b, ganti: t.a }]).sort((x, y) => x.tgl.localeCompare(y.tgl));
+  const kalimat = x => `${tglPendek(x.tgl)}, jam ${ringkasJam(angkaJam(x.jam))}: <b>${esc(x.ganti)}</b> menggantikan <b>${esc(x.asal)}</b>`;
+  function gambarTukar() {
+    const semua = sisiTukar();
+    $('gTukar').hidden = !semua.length;
+    $('gTukar').innerHTML = '<b>Pengingat tukar jam</b>' + (data.tukar || []).map(t => `<div class="tk">${semua.filter(x => x.id === t.id).map(x => `<p class="${x.tgl === data.tanggal ? 'kini' : ''}">${x.tgl === data.tanggal ? '<em>Tanggal ini</em> ' : ''}${kalimat(x)}</p>`).join('')}<button type="button" class="btn" data-th="${esc(t.id)}">Hapus tukar</button></div>`).join('');
+    $('gHarian').querySelectorAll('tr[data-nama]').forEach(tr => {
+      const punya = semua.filter(x => (x.asal === tr.dataset.nama || x.ganti === tr.dataset.nama) && (x.tgl >= data.tanggal));
+      if (punya.length) tr.querySelector('.gj').insertAdjacentHTML('afterbegin', punya.map(x => `<p class="tanda${x.tgl === data.tanggal ? ' kini' : ''}">⇄ ${kalimat(x)}</p>`).join(''));
+    });
+    const kini = semua.filter(x => x.tgl === data.tanggal);
+    if (kini.length && sudahIngat !== data.tanggal && (sudahIngat = data.tanggal)) notif(`Ada ${kini.length} jam tukar pada ${tglPendek(data.tanggal)}`, 'ingat');
+  }
+  let sudahIngat;
+  async function formTukar(tr) {
+    const nama = tr.dataset.nama;
+    const h = await Swal.fire({ title: 'Tukar jam', showCancelButton: true, confirmButtonText: 'Simpan', cancelButtonText: 'Batal',
+      html: `<div style="text-align:left"><p><b>${esc(nama)}</b></p>
+        <label>Tanggal jam saya<input type="date" id="tkTglA" class="form-control" value="${data.tanggal}"></label>
+        <label>Jam ke yang ditukar<input id="tkJamA" class="form-control" placeholder="misalnya 3-4" value="${esc(tr.dataset.jam || '')}"></label>
+        <label>Tukar dengan<select id="tkGuru" class="form-control"><option value="">Pilih guru</option>${data.guru.filter(n => n !== nama).map(n => `<option>${esc(n)}</option>`).join('')}</select></label>
+        <label>Tanggal jam guru tersebut<input type="date" id="tkTglB" class="form-control"></label>
+        <label>Jam ke guru tersebut<input id="tkJamB" class="form-control" placeholder="misalnya 5-6"></label></div>`,
+      preConfirm: () => {
+        const x = { a: nama, b: $('tkGuru').value, tglA: $('tkTglA').value, jamA: $('tkJamA').value, tglB: $('tkTglB').value, jamB: $('tkJamB').value };
+        return Object.values(x).every(Boolean) ? x : Swal.showValidationMessage('Lengkapi semua isian');
+      } });
+    if (!h.isConfirmed) return;
+    if (berubah) await simpan();
+    kirim('tukar_simpan', { ...h.value, tanggal: data.tanggal });
+  }
+
   function gambarHarian() {
     const kunci = bolehUbah() ? '' : 'disabled';
     $('gHarian').innerHTML = data.harian.map((h, i) => `<tr data-nama="${esc(h.nama)}" data-jam="${esc(h.jam || '')}"><td>${i + 1}</td><td>${esc(h.nama)}</td>
@@ -4908,6 +4943,7 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
       <td>${h.status && !kunci ? `<button type="button" class="btn" data-gh="${esc(h.nama)}" aria-label="Hapus absensi"><i class="fa-solid fa-trash"></i></button>` : ''}</td>
       <td class="gj"><small>Jam ke: <b>${ringkasJam(angkaJam(h.jam)) || '-'}</b></small><div>${[...Array(13).keys()].map(n => `<button type="button" data-jamke="${n}" aria-pressed="${angkaJam(h.jam).includes(n)}" ${kunci}>${n}</button>`).join('')}</div>${kunci ? '' : '<button type="button" class="btn" data-tukar>Tukar jam</button>'}</td></tr>`).join('');
     $('gSemua').disabled = $('gSimpan').disabled = !!kunci;
+    gambarTukar();
     berubah = false;
   }
 
@@ -4978,26 +5014,19 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
       return;
     }
     const t = e.target.closest('[data-tukar]');
-    if (t) {
-      const tr = t.closest('tr');
-      if (!tr.querySelector('select').value) return Swal.fire('Status belum dipilih', 'Pilih status guru ini dulu.', 'warning');
-      const h = await Swal.fire({ title: 'Tukar jam', showCancelButton: true, confirmButtonText: 'Simpan', cancelButtonText: 'Batal',
-        html: `<p>${esc(tr.dataset.nama)}</p><select id="tkGuru" class="form-control" aria-label="Guru pengganti"><option value="">Tukar dengan guru…</option>${data.guru.filter(n => n !== tr.dataset.nama).map(n => `<option>${esc(n)}</option>`).join('')}</select><label>Tanggal pengganti<input type="date" id="tkTgl" class="form-control"></label><input id="tkJam" class="form-control" placeholder="Jam ke, misalnya 3-4" aria-label="Jam yang ditukar">`,
-        preConfirm: () => {
-          const guru = $('tkGuru').value, tgl = $('tkTgl').value, jam = $('tkJam').value.trim();
-          if (!guru || !tgl || !jam) return Swal.showValidationMessage('Lengkapi guru, tanggal, dan jam');
-          return `Tukar jam ${jam} dengan ${guru}, diganti ${tanggalId(tgl, { day: 'numeric', month: 'short', year: 'numeric' })}`;
-        } });
-      if (!h.isConfirmed || !tr.isConnected) return;
-      const isiKet = tr.querySelector('input');
-      isiKet.value = [isiKet.value.trim(), h.value].filter(Boolean).join('; ');
-      jadwal();
-      return;
-    }
+    if (t) return formTukar(t.closest('tr'));
     const b = e.target.closest('[data-gh]');
     if (!b) return;
     const yakin = await Swal.fire({ title: 'Hapus absensi?', text: b.dataset.gh, icon: 'warning', showCancelButton: true, confirmButtonText: 'Hapus', cancelButtonText: 'Batal' });
     if (yakin.isConfirmed) kirim('guru_hapus', { tanggal: data.tanggal, nama: b.dataset.gh });
+  };
+  $('gTukar').onclick = async e => {
+    const b = e.target.closest('[data-th]');
+    if (!b) return;
+    const y = await Swal.fire({ title: 'Hapus tukar jam?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Hapus', cancelButtonText: 'Batal' });
+    if (!y.isConfirmed) return;
+    if (berubah) await simpan();
+    kirim('tukar_hapus', { id: b.dataset.th, tanggal: data.tanggal });
   };
   $('gSemua').onclick = () => {
     $('gHarian').querySelectorAll('select').forEach(x => { if (!x.value) x.value = 'Hadir'; });
@@ -5038,6 +5067,7 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
     cetak('Rekapitulasi Absensi Guru', 'Bulan ' + tanggalId(data.bulan + '-01', { month: 'long', year: 'numeric' }), tabelBulanGuru());
   };
 
+  $('gHarian').closest('table').before($('gTukar'));
   window.cetakGuru = cetak;
   const rincianJam = () => `<table><thead><tr><th>No</th><th>Nama Guru</th><th>Tanggal</th><th>Jam ke</th><th>Jumlah jam</th><th>Keterangan</th></tr></thead>${data.baris.map((b, i) => {
     const r = (data.detail || []).filter(d => d.nama === b.nama && d.status === 'Hadir' && String(d.jam));
@@ -5912,6 +5942,13 @@ html body #rekapguru #pIsi :is(th,td){padding:5px 3px!important;text-align:left!
 html body #rekapguru #pIsi table :is(th,td):first-child{width:27%!important;padding-left:0!important}
 html body #rekapguru #pIsi table :is(th,td):last-child{width:auto!important}
 }
+</style>
+<style>
+#gTukar{margin-top:12px;padding:10px;border:2px dashed var(--accent-color,#2563eb);border-radius:12px;font-size:.78rem}
+#gTukar .tk{margin-top:8px}#gTukar p,#rekapguru .tanda{margin:3px 0;line-height:1.4}
+#rekapguru .tanda{padding:5px 8px;border-left:4px solid var(--accent-color,#2563eb);font-size:.74rem}
+#rekapguru p.kini{background:#f59e0b33;border-radius:6px}
+html body #gTukar .btn{padding:4px 10px!important;min-height:0;margin:2px 0!important;font-size:.7rem}
 </style>
 </body>
 </html>
