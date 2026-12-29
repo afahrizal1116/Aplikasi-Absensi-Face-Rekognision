@@ -2443,6 +2443,7 @@ api = async (aksi, data) => {
       const isi = murid.filter(s => s.kelas === k).sort((a, b) => a.nama.localeCompare(b.nama));
       const tampil = isi.filter(s => (s.nama + ' ' + s.nis).toLowerCase().includes(cari));
       return `<div class="card kartu-kelas"><h3><i class="fa-solid fa-chalkboard-user"></i> Kelas ${esc(k)}</h3>${admin() ? `<button type="button" class="btn pucat" data-edit="${esc(k)}"><i class="fa-solid fa-pen"></i> Edit kelas</button>` : ''}
+        <p>Jurusan: <b>${esc(jurusanKelas(k) || 'Belum diisi')}</b></p>
         <p>Wali kelas: <b>${esc(wali[k] || 'Belum diisi')}</b> ${admin() ? `<button type="button" class="btn pucat" data-wali="${esc(k)}"><i class="fa-solid fa-pen"></i> Ubah</button>` : ''}</p>
         <p class="redup">${isi.length} murid (L: ${isi.filter(s => s.jk === 'L').length}, P: ${isi.filter(s => s.jk === 'P').length})</p>
         <div class="tabel"><table><thead><tr><th>No</th><th>NISN</th><th>Nama</th><th>L/P</th><th>WA orang tua</th>${admin() ? '<th>Aksi</th>' : ''}</tr></thead><tbody>${tampil.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.nis)}</td><td><span class="avatar ${s.jk === 'P' ? 'p' : ''}">${esc(s.nama.charAt(0))}</span>${esc(s.nama)}</td><td>${esc(s.jk)}</td><td>${esc(s.wa)}</td>${admin() ? `<td><button type="button" class="btn pucat" data-ubahmurid="${esc(s.nis)}" aria-label="Edit"><i class="fa-solid fa-pen"></i></button> <button type="button" class="btn pucat" data-hapusmurid="${esc(s.nis)}" aria-label="Hapus"><i class="fa-solid fa-trash"></i></button></td>` : ''}</tr>`).join('') || '<tr><td colspan="6">Tidak ada murid.</td></tr>'}</tbody></table></div></div>`;
@@ -2471,12 +2472,15 @@ api = async (aksi, data) => {
     } catch (e) { tersambung = false; alasan = 'server tidak bisa dihubungi'; }
     gambar();
   }
+  const jurusanKelas = k => { try { return JSON.parse(window.dataTambahan.pengaturan.jurusan)[k] || ''; } catch { return ''; } };
+
   async function kirimKelas(aksi, data) {
     try {
       const j = await api(aksi, data);
       if (!j.sukses) return Swal.fire('Gagal', j.pesan + (j.pesan === 'Aksi tidak dikenal' ? '. Perbarui kode Apps Script lalu deploy versi baru.' : ''), 'error');
       notif(j.pesan);
-      ambil(); muat();
+      if (j.pengaturan) window.dataTambahan = { ...window.dataTambahan, pengaturan: j.pengaturan };
+      await ambil(); muat();
     } catch { galat(); }
   }
 
@@ -2498,14 +2502,24 @@ api = async (aksi, data) => {
     if (!b) return;
     const d = b.dataset;
     if (d.edit !== undefined) {
-      const f = document.getElementById('kLama');
-      if (![...f.options].some(o => o.value === d.edit)) f.add(new Option(d.edit, d.edit));
-      f.value = d.edit;
-      let jur = ''; try { jur = JSON.parse(window.dataTambahan.pengaturan.jurusan)[d.edit] || ''; } catch {}
-      document.getElementById('kBaru').value = d.edit;
-      document.getElementById('kJurusan').value = jur;
-      document.getElementById('kWali').value = wali[d.edit] || '';
-      document.getElementById('fKelas').scrollIntoView({ behavior: 'smooth' });
+      const k = d.edit;
+      const isian = (id, label, v) => `<label>${label}<input id="${id}" class="form-control" value="${esc(v || '')}"></label>`;
+      const r = await Swal.fire({
+        title: 'Edit kelas ' + esc(k),
+        html: isian('eNama', 'Nama kelas', k) + isian('eJur', 'Jurusan', jurusanKelas(k)) + isian('eWali', 'Wali kelas', wali[k]),
+        showCancelButton: true, showDenyButton: true, confirmButtonText: 'Simpan', denyButtonText: 'Hapus kelas', cancelButtonText: 'Batal',
+        preConfirm: () => {
+          const x = { lama: k, baru: $('eNama').value.trim(), jurusan: $('eJur').value.trim(), wali: $('eWali').value.trim() };
+          return x.baru ? x : Swal.showValidationMessage('Nama kelas wajib diisi');
+        }
+      });
+      if (r.isConfirmed) {
+        if (pilihan === k) pilihan = r.value.baru;
+        kirimKelas('pengaturan_simpan', { kunci: 'ubahKelas', nilai: JSON.stringify(r.value) });
+      } else if (r.isDenied) {
+        const y = await Swal.fire({ title: `Hapus kelas ${esc(k)}?`, text: 'Murid di kelas ini menjadi tanpa kelas dan tidak tampil di daftar kelas. Pindahkan dulu jika perlu.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Hapus', cancelButtonText: 'Batal' });
+        if (y.isConfirmed) { pilihan = 'Semua'; kirimKelas('pengaturan_simpan', { kunci: 'hapusKelas', nilai: k }); }
+      }
     } else if (d.wali !== undefined) {
       const h = await Swal.fire({ title: 'Wali kelas ' + d.wali, input: 'text', inputValue: wali[d.wali] || '', showCancelButton: true, confirmButtonText: 'Simpan', cancelButtonText: 'Batal' });
       if (h.isConfirmed) kirimKelas('kelas_wali', { kelas: d.wali, wali: h.value.trim() });
