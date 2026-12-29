@@ -1099,7 +1099,7 @@ addEventListener('DOMContentLoaded', () => document.getElementById('muatAwal')?.
       <label class="baris" style="color:#555;margin-bottom:12px"><input type="checkbox" id="ingat"> Ingat username saya</label>
       <button type="submit" class="btn btn-block btn-accent"><i class="fa-solid fa-right-to-bracket"></i> Masuk</button>
     </form>
-    <div style="text-align:center;margin-top:12px"><button type="button" id="bSidikMasuk" title="Masuk dengan sidik jari" aria-label="Masuk dengan sidik jari"><i class="fa-solid fa-fingerprint"></i></button></div>
+    <div style="text-align:center;margin-top:12px"><button type="button" id="bSidikMasuk" title="Masuk dengan sidik jari atau wajah" aria-label="Masuk dengan sidik jari atau wajah"><i class="fa-solid fa-fingerprint"></i></button> <button type="button" id="bWajahMasuk" title="Masuk dengan Face ID / wajah" aria-label="Masuk dengan Face ID atau wajah" onclick="document.getElementById('bSidikMasuk').click()"><i class="fa-solid fa-face-smile"></i></button></div>
     <div style="text-align:center;margin-top:15px"><a class="login-forgot-btn" onclick="Swal.fire('Lupa password?','Hubungi admin madrasah. Password diatur di tab Akun_Admin pada spreadsheet.','info')"><i class="fa-solid fa-key"></i> Lupa password?</a></div>
     </div>
   </div>
@@ -1107,7 +1107,7 @@ addEventListener('DOMContentLoaded', () => document.getElementById('muatAwal')?.
 <div id="app" class="app-wrapper" style="display:none">
 <aside class="sidebar" id="menu">
   <div class="sidebar-header"><i class="fa-solid fa-mosque animated-bell-icon"></i><h3>MA Al Ikhlas</h3><p id="siapa"></p></div>
-  <ul class="nav-menu"><li class="nav-item"><a class="nav-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a></li><li class="nav-item"><a class="nav-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a></li><li class="nav-item"><a class="nav-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Absen Manual</span></a></li><li class="nav-item"><a class="nav-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Data Murid</span></a></li><li class="nav-item"><a class="nav-link" data-h="daftarkelas"><i class="fa-solid fa-chalkboard-user"></i><span>Daftar Kelas</span></a></li><li class="nav-item"><a class="nav-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap Murid</span></a></li><li class="nav-item"><a class="nav-link" data-h="rekapguru"><i class="fa-solid fa-user-check"></i><span>Rekap Guru</span></a></li><li class="nav-item"><a class="nav-link" data-h="kalender"><i class="fa-solid fa-calendar-days"></i><span>Kalender</span></a></li><li class="nav-item"><a class="nav-link" data-h="laporan"><i class="fa-solid fa-file-signature"></i><span>Laporan &amp; Kartu</span></a></li><li class="nav-item"><a class="nav-link" data-h="akun"><i class="fa-solid fa-users-gear"></i><span>Akun petugas</span></a></li><li class="nav-item"><a class="nav-link" data-h="sidik"><i class="fa-solid fa-fingerprint"></i><span>Sidik jari</span></a></li><li class="nav-item"><a class="nav-link" data-h="sekolah"><i class="fa-solid fa-school"></i><span>Tentang MA</span></a></li><li class="nav-item"><a class="nav-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></li></ul>
+  <ul class="nav-menu"><li class="nav-item"><a class="nav-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a></li><li class="nav-item"><a class="nav-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a></li><li class="nav-item"><a class="nav-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Absen Manual</span></a></li><li class="nav-item"><a class="nav-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Data Murid</span></a></li><li class="nav-item"><a class="nav-link" data-h="daftarkelas"><i class="fa-solid fa-chalkboard-user"></i><span>Daftar Kelas</span></a></li><li class="nav-item"><a class="nav-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap Murid</span></a></li><li class="nav-item"><a class="nav-link" data-h="rekapguru"><i class="fa-solid fa-user-check"></i><span>Rekap Guru</span></a></li><li class="nav-item"><a class="nav-link" data-h="kalender"><i class="fa-solid fa-calendar-days"></i><span>Kalender</span></a></li><li class="nav-item"><a class="nav-link" data-h="laporan"><i class="fa-solid fa-file-signature"></i><span>Laporan &amp; Kartu</span></a></li><li class="nav-item"><a class="nav-link" data-h="akun"><i class="fa-solid fa-users-gear"></i><span>Akun petugas</span></a></li><li class="nav-item"><a class="nav-link" data-h="sidik"><i class="fa-solid fa-fingerprint"></i><span>Sidik jari atau wajah</span></a></li><li class="nav-item"><a class="nav-link" data-h="sekolah"><i class="fa-solid fa-school"></i><span>Tentang MA</span></a></li><li class="nav-item"><a class="nav-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></li></ul>
   <div class="sidebar-footer"><button class="btn-logout" id="keluar"><i class="fa-solid fa-power-off"></i> Keluar</button></div>
 </aside>
 <nav class="mobile-nav"><a class="mobile-link active" data-h="beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a><a class="mobile-link" data-h="pindai"><i class="fa-solid fa-camera"></i><span>Pindai</span></a><a class="mobile-link" data-h="manual"><i class="fa-solid fa-pen"></i><span>Absen Manual</span></a><a class="mobile-link" data-h="santri"><i class="fa-solid fa-id-card"></i><span>Data Murid</span></a><a class="mobile-link" data-h="daftarkelas"><i class="fa-solid fa-chalkboard-user"></i><span>Kelas</span></a><a class="mobile-link" data-h="rekap"><i class="fa-solid fa-table"></i><span>Rekap Murid</span></a><a class="mobile-link" data-h="rekapguru"><i class="fa-solid fa-user-check"></i><span>Rekap Guru</span></a><a class="mobile-link" data-h="kalender"><i class="fa-solid fa-calendar-days"></i><span>Kalender</span></a><a class="mobile-link" data-h="laporan"><i class="fa-solid fa-file-signature"></i><span>Laporan</span></a><a class="mobile-link" data-h="akun"><i class="fa-solid fa-users-gear"></i><span>Akun</span></a><a class="mobile-link" data-h="sidik"><i class="fa-solid fa-fingerprint"></i><span>Sidik</span></a><a class="mobile-link" data-h="sekolah"><i class="fa-solid fa-school"></i><span>Tentang MA</span></a><a class="mobile-link" data-h="tentang"><i class="fa-solid fa-circle-info"></i><span>Aplikasi</span></a></nav>
@@ -1267,7 +1267,7 @@ addEventListener('DOMContentLoaded', () => document.getElementById('muatAwal')?.
         <button type="button" class="btn btn-accent" id="gSimpan"><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
         <button type="button" class="btn btn-accent" id="gPdfHari"><i class="fa-solid fa-file-pdf"></i> PDF harian</button>
       </div>
-      <table><thead><tr><th>No</th><th>Nama Guru</th><th>Status</th><th>Keterangan</th><th>Hapus</th></tr></thead><tbody id="gHarian"></tbody></table>
+      <table><thead><tr><th>No</th><th>Nama Guru</th><th>Status</th><th>Keterangan</th><th>Hapus</th><th>Jam mengajar</th></tr></thead><tbody id="gHarian"></tbody></table>
     </div>
     <div class="card khusus-admin tabel">
       <h3><i class="fa-solid fa-table"></i> Rekap bulanan guru</h3>
@@ -1334,7 +1334,7 @@ addEventListener('DOMContentLoaded', () => document.getElementById('muatAwal')?.
       </div>
       <p class="profil-text">SiAbsen Ku mengenali wajah langsung di browser, menyimpan data ke Google Sheets, dan membantu madrasah mengabari orang tua.</p>
       <div class="vimi-box"><h4><i class="fa-solid fa-right-to-bracket"></i> Masuk dan hak akses</h4><ul><li>Masuk dengan username dan password petugas. Sesi berlaku 2 jam, lalu login ulang.</li><li>Admin dapat menambah, mengubah, dan menghapus data.</li><li>Piket dapat menambah murid baru dan mencatat absensi, tanpa mengubah atau menghapus data.</li></ul></div>
-<div class="vimi-box"><h4><i class="fa-solid fa-fingerprint"></i> Masuk dengan sidik jari</h4><ul><li>Masuk dulu dengan username dan password, buka menu Sidik jari, isi nama perangkat, lalu tekan Daftarkan sidik jari. Berlaku untuk Admin dan petugas piket.</li><li>Berikutnya cukup tekan ikon sidik jari kecil di halaman login.</li><li>Tes sidik jari dipakai untuk memastikan data masih cocok.</li><li>Tiap HP atau laptop didaftarkan sendiri. Jari tambahan didaftarkan lewat pengaturan HP.</li><li>Siapa pun yang sidik jari atau kunci layarnya bisa membuka HP itu dapat masuk ke akun Anda, jadi jangan daftarkan HP pinjaman atau HP bersama.</li><li>HP hilang atau ganti: hapus datanya di menu Sidik jari (Admin bisa menghapus milik siapa saja).</li></ul></div>
+<div class="vimi-box"><h4><i class="fa-solid fa-fingerprint"></i> Masuk dengan sidik jari atau wajah</h4><ul><li>Masuk dulu dengan username dan password, buka menu Sidik jari atau wajah, isi nama perangkat, lalu tekan Daftarkan sidik jari atau wajah. Berlaku untuk Admin dan petugas piket.</li><li>Berikutnya cukup tekan ikon sidik jari atau wajah kecil di halaman login.</li><li>Tes sidik jari atau wajah dipakai untuk memastikan data masih cocok.</li><li>Tiap HP atau laptop didaftarkan sendiri. Jari tambahan didaftarkan lewat pengaturan HP.</li><li>Siapa pun yang sidik jari atau kunci layarnya bisa membuka HP itu dapat masuk ke akun Anda, jadi jangan daftarkan HP pinjaman atau HP bersama.</li><li>HP hilang atau ganti: hapus datanya di menu Sidik jari atau wajah (Admin bisa menghapus milik siapa saja).</li></ul></div>
 <div class="vimi-box"><h4><i class="fa-solid fa-id-card"></i> Santri dan wajah</h4><ul><li>Buka menu Santri, isi NISN, nama, kelas, dan nomor WA orang tua.</li><li>Rekam wajah di tempat terang, wajah menghadap kamera, satu orang saja.</li><li>Impor Excel memakai kolom NISN, Nama, Kelas, WA.</li></ul></div>
 <div class="vimi-box"><h4><i class="fa-solid fa-camera"></i> Pindai wajah</h4><ul><li>Tekan Mulai scan otomatis lalu ikuti perintah di layar.</li><li>Tombol di pojok kanan atas memperbesar kamera. Tekan lagi untuk mengecilkan.</li><li>Status mengikuti jam berangkat, batas terlambat, dan jam pulang.</li></ul></div>
 <div class="vimi-box"><h4><i class="fa-solid fa-pen"></i> Input manual</h4><ul><li>Pilih santri, status, dan tanggal. Izin, Sakit, dan Alpha tidak memakai jam.</li></ul></div>
@@ -1378,16 +1378,16 @@ addEventListener('DOMContentLoaded', () => document.getElementById('muatAwal')?.
   </section>
   <section id="sidik" class="page-section">
     <div class="card">
-      <h3><i class="fa-solid fa-fingerprint"></i> Daftar sidik jari</h3>
+      <h3><i class="fa-solid fa-fingerprint"></i> Daftar sidik jari atau wajah</h3>
       <p class="redup">Daftarkan di HP atau laptop yang akan dipakai masuk. Satu akun bisa punya beberapa data (maksimal 10).</p>
       <label for="sLabel">Nama perangkat</label>
       <input id="sLabel" class="form-control" maxlength="40" placeholder="Contoh: HP Bu Ani">
-      <button type="button" class="btn btn-accent" id="bSidikDaftar"><i class="fa-solid fa-plus"></i> Daftarkan sidik jari</button>
+      <button type="button" class="btn btn-accent" id="bSidikDaftar"><i class="fa-solid fa-plus"></i> Daftarkan sidik jari atau wajah</button>
     </div>
     <div class="card">
       <h3><i class="fa-solid fa-circle-check"></i> Pengecekan</h3>
       <ul id="sStatus" style="list-style:none;padding:0;margin:0 0 12px"></ul>
-      <button type="button" class="btn btn-accent" id="bSidikCek"><i class="fa-solid fa-fingerprint"></i> Tes sidik jari</button>
+      <button type="button" class="btn btn-accent" id="bSidikCek"><i class="fa-solid fa-fingerprint"></i> Tes sidik jari atau wajah</button>
     </div>
     <div class="card tabel">
       <h3><i class="fa-solid fa-table-list"></i> Data terdaftar</h3>
@@ -3834,20 +3834,24 @@ body.menu-hilang #app .main-content{margin-left:0!important}
   catat.id = 'catatMini';
   atas.append(jam, kal, catat);
   const agenda = () => { try { return JSON.parse(localStorage.getItem('agenda')) || []; } catch { return []; } };
+  let geser = 0;
+  const warnaJenis = a => a.jenis === 'Libur' ? 'libur' : a.jenis === 'Kegiatan' ? 'giat' : 'lain';
   const gambar = () => {
-    const [th, bl, hr] = hariIni().split('-').map(Number), bulan = hariIni().slice(0, 7);
-    const awal = new Date(th, bl - 1, 1).getDay(), jumlah = new Date(th, bl, 0).getDate(), isiBulan = agenda().filter(a => a.tgl.startsWith(bulan));
+    const kini = hariIni(), [y, m] = kini.split('-').map(Number), d = new Date(y, m - 1 + geser, 1);
+    const th = d.getFullYear(), bl = d.getMonth() + 1, bulan = `${th}-${String(bl).padStart(2, '0')}`;
+    const awal = d.getDay(), jumlah = new Date(th, bl, 0).getDate(), isiBulan = agenda().filter(a => a.tgl.startsWith(bulan)).sort((a, b) => a.tgl.localeCompare(b.tgl));
     let sel = ['Mg', 'Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb'].map(h => `<b>${h}</b>`).join('') + '<span></span>'.repeat(awal);
     for (let t = 1; t <= jumlah; t++) {
       const tgl = `${bulan}-${String(t).padStart(2, '0')}`, isi = isiBulan.filter(a => a.tgl === tgl);
-      const merah = new Date(th, bl - 1, t).getDay() === 5 || isi.some(a => a.jenis === 'Libur');
-      sel += `<button type="button" data-kal="${tgl}" class="${t === hr ? 'kini' : ''} ${merah ? 'merah' : ''} ${isi.length ? 'ada' : ''}" title="${esc(isi.map(a => a.judul).join(', '))}">${t}</button>`;
+      const merah = new Date(th, bl - 1, t).getDay() === 5;
+      sel += `<button type="button" data-kal="${tgl}" class="${tgl === kini ? 'kini' : ''} ${merah ? 'merah' : ''} ${isi.length ? 'w-' + warnaJenis(isi[0]) : ''}" title="${esc(isi.map(a => a.judul).join(', '))}">${t}</button>`;
     }
-    const nanti = isiBulan.filter(a => a.tgl >= hariIni()).sort((a, b) => a.tgl.localeCompare(b.tgl)).slice(0, 3);
-    kal.innerHTML = `<h3>${new Date(th, bl - 1, hr).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h3><div class="kisi">${sel}</div>`
-      + (nanti.map(a => `<p class="acara"><b>${+a.tgl.slice(8)}</b> ${esc(a.judul)}</p>`).join('') || '<p class="acara">Belum ada kegiatan.</p>');
+    kal.innerHTML = `<div class="kalNav"><button type="button" data-geser="-1" aria-label="Bulan sebelumnya">&#8249;</button><h3>${d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</h3><button type="button" data-geser="1" aria-label="Bulan berikutnya">&#8250;</button></div><div class="kisi">${sel}</div>`
+      + (isiBulan.map(a => `<p class="acara"><b class="w-${warnaJenis(a)}">${+a.tgl.slice(8)}</b> ${esc(a.judul)}</p>`).join('') || '<p class="acara">Belum ada kegiatan.</p>');
   };
   kal.onclick = async e => {
+    const n = e.target.closest('[data-geser]');
+    if (n) { geser += +n.dataset.geser; return gambar(); }
     const tgl = e.target.closest('[data-kal]')?.dataset.kal;
     if (!tgl) return;
     const isi = agenda().filter(a => a.tgl === tgl);
@@ -4255,6 +4259,9 @@ body.piket #kAwal{display:none!important}
   // [nada, jeda antar nada, bentuk gelombang]
   const BUNYI = {
     kling: [[1318.5, 1975.5], .09, 'sine'],
+    tambah: [[523, 659, 988], .09, 'sine'],
+    ubah: [[880, 1175], .12, 'triangle'],
+    tema: [[659, 831, 988, 1319], .07, 'sine'],
     simpan: [[784, 1046.5, 1318.5], .08, 'sine'],
     hapus: [[660, 440], .1, 'triangle'],
     sinyal: [[520, 520, 520], .18, 'square'],
@@ -4269,7 +4276,7 @@ body.piket #kAwal{display:none!important}
     klingAkhir = Date.now();
     const p = String(pesan);
     const tipe = /sinyal lemah/i.test(p) ? 'sinyal' : /terputus|tidak ada internet/i.test(p) ? 'putus' : /tersambung/i.test(p) ? 'sambung'
-      : jenis === 'gagal' ? 'gagal' : jenis === 'ingat' ? 'ingat' : /hapus/i.test(p) ? 'hapus' : /simpan|perbarui|tandai/i.test(p) ? 'simpan' : 'kling';
+      : jenis === 'gagal' ? 'gagal' : jenis === 'ingat' ? 'ingat' : /tema/i.test(p) ? 'tema' : /hapus/i.test(p) ? 'hapus' : /tambah|baru/i.test(p) ? 'tambah' : /perbarui|ubah|diedit|wali/i.test(p) ? 'ubah' : /simpan|tandai/i.test(p) ? 'simpan' : 'kling';
     const [nada, jeda, bentuk] = BUNYI[tipe], keras = bentuk === 'sine' || bentuk === 'triangle' ? .2 : .07;
     nada.forEach((f, i) => {
       const t = audio.currentTime + i * jeda, o = audio.createOscillator(), g = audio.createGain();
@@ -5434,7 +5441,7 @@ html body #login .login-isi>div:last-child{margin-top:12px!important}
 })();
 </script>
 <style>
-#bSidikMasuk{width:46px;height:46px;border-radius:50%;border:2px solid var(--primary-color);background:#fff;color:var(--primary-color);font-size:1.35rem;cursor:pointer}
+:is(#bSidikMasuk,#bWajahMasuk){width:46px;height:46px;border-radius:50%;border:2px solid var(--primary-color);background:#fff;color:var(--primary-color);font-size:1.35rem;cursor:pointer}
 #sidik .card{margin-bottom:14px}#sidik p,#sidik label,#sStatus{margin-top:8px;display:block}
 </style>
 <script>
@@ -5446,7 +5453,7 @@ html body #login .login-isi>div:last-child{margin-top:12px!important}
   const beri = (ikon, judul, pesan) => { notif(judul + ': ' + pesan, ikon === 'success' ? 'sukses' : 'gagal'); return Swal.fire(judul, pesan, ikon); };
   const tunggu = judul => Swal.fire({ title: judul, didOpen: () => Swal.showLoading(), allowOutsideClick: false });
 
-  // Kode sekali pakai disiapkan lebih dulu supaya jendela sidik jari cepat muncul
+  // Kode sekali pakai disiapkan lebih dulu supaya jendela sidik jari atau wajah cepat muncul
   let siap = null, waktuSiap = 0;
   const siapkan = () => {
     waktuSiap = Date.now();
@@ -5462,7 +5469,7 @@ html body #login .login-isi>div:last-child{margin-top:12px!important}
   };
   const pesanGalat = e => ({
     NotAllowedError: 'Dibatalkan atau waktu habis.',
-    SecurityError: 'Alamat web ini tidak bisa memakai sidik jari.',
+    SecurityError: 'Alamat web ini tidak bisa memakai sidik jari atau wajah.',
     NotSupportedError: 'Perangkat ini tidak mendukung.'
   })[e.name] || e.message || 'Cek internet dan deployment Apps Script.';
   const bisa = () => {
@@ -5488,14 +5495,14 @@ html body #login .login-isi>div:last-child{margin-top:12px!important}
       sessionStorage.setItem('token', token);
       sessionStorage.setItem('user', JSON.stringify(user));
       Swal.close(); masuk();
-      notif('Masuk dengan sidik jari: ' + user.nama);
+      notif('Masuk dengan sidik jari atau wajah: ' + user.nama);
     } catch (e) { beri('error', 'Login gagal', pesanGalat(e)); }
   };
 
   let daftar = [];
   const tampil = () => {
     $('tSidik').innerHTML = daftar.map((d, i) => `<tr><td>${esc(d.nama)}</td><td>${esc(d.label)}</td><td>${esc(d.dibuat)}</td><td>${esc(d.dipakai)}</td><td><button type="button" class="btn" style="background:#dc2626!important;color:#fff!important" data-sidik="${i}" aria-label="Hapus"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('')
-      || '<tr><td colspan="5" class="redup">Belum ada sidik jari terdaftar.</td></tr>';
+      || '<tr><td colspan="5" class="redup">Belum ada sidik jari atau wajah terdaftar.</td></tr>';
   };
   async function buka() {
     const ada = didukung() && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(() => false);
@@ -5539,7 +5546,7 @@ html body #login .login-isi>div:last-child{margin-top:12px!important}
     if (!bisa()) return;
     try {
       const j = await pindai('sidik_cek');
-      await beri(j.sukses ? 'success' : 'error', j.sukses ? 'Sidik jari cocok' : 'Tidak cocok', j.pesan);
+      await beri(j.sukses ? 'success' : 'error', j.sukses ? 'Sidik jari atau wajah cocok' : 'Tidak cocok', j.pesan);
       buka();
     } catch (e) { beri('error', 'Tes gagal', pesanGalat(e)); }
   };
@@ -5548,7 +5555,7 @@ html body #login .login-isi>div:last-child{margin-top:12px!important}
     const b = e.target.closest('[data-sidik]');
     if (!b) return;
     const d = daftar[b.dataset.sidik];
-    const ya = await Swal.fire({ title: 'Hapus sidik jari?', text: d.label + ' milik ' + d.nama, icon: 'warning', showCancelButton: true, confirmButtonText: 'Hapus', cancelButtonText: 'Batal' });
+    const ya = await Swal.fire({ title: 'Hapus sidik jari atau wajah?', text: d.label + ' milik ' + d.nama, icon: 'warning', showCancelButton: true, confirmButtonText: 'Hapus', cancelButtonText: 'Batal' });
     if (!ya.isConfirmed) return;
     tunggu('Menghapus…');
     try {
@@ -5724,7 +5731,6 @@ html body #sapa .kotak .nama{color:#86efac!important;-webkit-text-fill-color:#86
       window.dataTambahan = { ...window.dataTambahan, pengaturan: j.pengaturan };
       kini = tanda();
       notif('Tema default berhasil diterapkan untuk semua.', 'sukses');
-      Swal.fire('Berhasil', 'Gaya ini menjadi default semua perangkat.', 'success');
     } catch { galat(); }
   };
   let jeda;
@@ -5751,6 +5757,28 @@ html body #sapa .kotak .nama{color:#86efac!important;-webkit-text-fill-color:#86
   };
   segarkan();
   setInterval(segarkan, 2000); // setelah login dan saat hari berganti
+})();
+</script>
+<style>
+#kalMini .kalNav{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#kalMini .kalNav button{border:0;border-radius:8px;width:32px;height:32px;font-size:1.2rem;cursor:pointer;background:var(--tombol);color:var(--teks-tombol)}
+#kalMini .w-libur{background:#b91c1c!important;color:#fff!important}
+#kalMini .w-giat{background:#1d4ed8!important;color:#fff!important}
+#kalMini .w-lain{background:#fbbf24!important;color:#111827!important}
+#kalMini button.kini{outline:2px solid var(--text-color)}
+#kalMini .acara{color:var(--text-color)}
+#kalMini .acara b{display:inline-block;min-width:22px;text-align:center;border-radius:5px;padding:1px 4px}
+</style>
+<script>
+/* Lewati popup sukses yang isinya sama dengan notifikasi yang baru muncul */
+(() => {
+  const asli = Swal.fire.bind(Swal);
+  Swal.fire = (...a) => {
+    const o = typeof a[0] === 'object' ? a[0] : { title: a[0], text: a[1], icon: a[2] };
+    const baru = catatan[0] && Date.now() - catatan[0].t < 3000 ? catatan[0].pesan : '';
+    const sama = baru && [o.title, o.text, o.html].includes(baru) && !o.showCancelButton && !o.input && !['error', 'warning'].includes(o.icon);
+    return sama ? Promise.resolve({ isConfirmed: true }) : asli(...a);
+  };
 })();
 </script>
 </body>
