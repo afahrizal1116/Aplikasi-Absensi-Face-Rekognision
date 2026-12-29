@@ -3566,6 +3566,7 @@ body.menu-hilang #app .main-content{margin-left:0!important}
       el('pJudul').textContent = biasa ? 'Piket hari ini' : 'Petugas piket';
       data = await api('piket_data', { bulan: biasa ? hariIni().slice(0, 7) : el('pBulan').value });
       if (!data.sukses) return el('pIsi').textContent = data.pesan;
+      if (!biasa) { const hasil = data; api('guru_rekap', { bulan: hasil.bulan }).then(j => { if (j.sukses) hasil.detail = j.detail; }).catch(() => {}); }
       if (biasa) {
         const nama = data.harian.find(h => h.tanggal === hariIni())?.petugas || [];
         return el('pIsi').innerHTML = `<p>${new Date(hariIni() + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p><p><b>${esc((nama.length ? nama : tersimpan()).join(' & ') || 'Belum ada petugas')}</b></p>`;
@@ -3575,10 +3576,16 @@ body.menu-hilang #app .main-content{margin-left:0!important}
   };
   el('pBulan').onchange = muatPiket;
   el('pGanti').onclick = async () => { await pilihPetugas(); muatPiket(); };
-  el('pPdf').onclick = () => {
+  el('pPdf').onclick = async () => {
     if (!data?.sukses || data.bulan !== el('pBulan').value) return Swal.fire('Data belum siap', 'Tunggu rekap piket selesai dimuat.', 'warning');
+    const detail = data.detail;
+    if (!detail) return Swal.fire('Data mengajar belum siap', 'Muat ulang menu Rekap Guru, lalu coba lagi.', 'warning');
+    const mengajar = nama => {
+      const r = detail.filter(d => d.nama === nama && d.status === 'Hadir' && String(d.jam));
+      return [r.map(d => +d.tanggal.slice(8)).join(', ') || '-', r.reduce((n, d) => n + String(d.jam).split(',').filter(x => x !== '').length, 0)];
+    };
     window.cetakGuru('Rekap Petugas Piket', 'Bulan ' + new Date(data.bulan + '-01T00:00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }),
-      tabel(['Tanggal', 'Petugas'], data.harian.map(h => [h.tanggal, h.petugas.join(' & ') || '-'])) + tabel(['Nama Guru', 'Piket', 'Tidak piket'], data.baris.map(b => [b.nama, b.piket, b.tidak])));
+      tabel(['Tanggal', 'Petugas'], data.harian.map(h => [h.tanggal, h.petugas.join(' & ') || '-'])) + tabel(['Nama Guru', 'Piket', 'Tanggal mengajar', 'Total jam'], data.baris.map(b => [b.nama, b.piket, ...mengajar(b.nama)])));
   };
   el('pExcel').onclick = async () => {
     if (!data?.sukses) return;
@@ -5862,5 +5869,17 @@ html body #rekapguru #gJam th:nth-child(2){width:50%}
   };
 })();
 </script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lora:wght@700&display=swap');
+html body #rekapguru table:has(#gHarian){border-top:0!important;padding-top:0}
+html body #rekapguru #gHarian tr[data-nama]{border:2px solid var(--accent-color,#2563eb)!important;border-radius:14px;margin-top:12px;padding:10px!important}
+html body #rekapguru #gHarian td:nth-child(2){font-family:'Lora',Georgia,serif!important}
+html body #rekapguru #gHarian td:nth-child(5) .btn{width:32px!important;height:32px;min-height:0;min-width:0;padding:0!important;margin:0!important;border-radius:8px!important;font-size:.8rem}
+@media(max-width:600px){
+html body #rekapguru #gHarian tr[data-nama]{grid-template-columns:minmax(0,1fr) 32px}
+html body #rekapguru #gHarian td:nth-child(2){grid-column:1;grid-row:1;padding:0!important}
+html body #rekapguru #gHarian td:nth-child(5){grid-column:2;grid-row:1}
+}
+</style>
 </body>
 </html>
