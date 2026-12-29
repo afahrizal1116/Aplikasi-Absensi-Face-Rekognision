@@ -4908,12 +4908,16 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
   function gambarTukar() {
     const semua = sisiTukar();
     $('gTukar').hidden = !semua.length;
-    $('gTukar').innerHTML = '<b>Pengingat tukar jam</b>' + (data.tukar || []).map(t => `<div class="tk">${semua.filter(x => x.id === t.id).map(x => `<p class="${x.tgl === data.tanggal ? 'kini' : ''}">${x.tgl === data.tanggal ? '<em>Tanggal ini</em> ' : ''}${kalimat(x)}</p>`).join('')}<button type="button" class="btn" data-th="${esc(t.id)}">Hapus tukar</button></div>`).join('');
+    const hariIniSaja = semua.filter(x => x.tgl === data.tanggal), lain = semua.filter(x => x.tgl > data.tanggal);
+    const daftar = isi => isi.map(x => `<div class="tk"><p>${kalimat(x)}</p><button type="button" class="btn" data-th="${esc(x.id)}">Hapus tukar</button></div>`).join('') || '<p>Tidak ada.</p>';
+    $('gTukar').innerHTML = `<b>Tukar jam tanggal ini</b>${daftar(hariIniSaja)}<hr><b>Jadwal tukar berikutnya</b>${daftar(lain)}`;
     $('gHarian').querySelectorAll('tr[data-nama]').forEach(tr => {
-      const punya = semua.filter(x => (x.asal === tr.dataset.nama || x.ganti === tr.dataset.nama) && (x.tgl >= data.tanggal));
-      if (punya.length) tr.querySelector('.gj').insertAdjacentHTML('afterbegin', punya.map(x => `<p class="tanda${x.tgl === data.tanggal ? ' kini' : ''}">⇄ ${kalimat(x)}</p>`).join(''));
+      const milik = x => x.asal === tr.dataset.nama || x.ganti === tr.dataset.nama;
+      const kartu = tr.querySelector('.gj');
+      kartu.insertAdjacentHTML('afterbegin', hariIniSaja.filter(milik).map(x => `<p class="tanda kini">⇄ Tanggal ini: ${kalimat(x)}</p>`).join(''));
+      kartu.insertAdjacentHTML('beforeend', lain.filter(milik).map(x => `<p class="tanda">Bukan untuk tanggal ini. ${kalimat(x)}</p>`).join(''));
     });
-    const kini = semua.filter(x => x.tgl === data.tanggal);
+    const kini = hariIniSaja;
     if (kini.length && sudahIngat !== data.tanggal && (sudahIngat = data.tanggal)) notif(`Ada ${kini.length} jam tukar pada ${tglPendek(data.tanggal)}`, 'ingat');
   }
   let sudahIngat;
@@ -4935,6 +4939,19 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
     kirim('tukar_simpan', { ...h.value, tanggal: data.tanggal });
   }
 
+  function aturJam(tr) {
+    const status = tr.querySelector('select').value, libur = !!status && status !== 'Hadir';
+    if (libur) {
+      tr.dataset.jam = '';
+      tr.querySelector('.gj b').textContent = '-';
+    }
+    tr.querySelectorAll('[data-jamke]').forEach(b => {
+      if (libur) b.setAttribute('aria-pressed', 'false');
+      b.disabled = libur || !bolehUbah();
+    });
+  }
+  $('gHarian').addEventListener('change', e => { if (e.target.matches('select')) aturJam(e.target.closest('tr')); });
+
   function gambarHarian() {
     const kunci = bolehUbah() ? '' : 'disabled';
     $('gHarian').innerHTML = data.harian.map((h, i) => `<tr data-nama="${esc(h.nama)}" data-jam="${esc(h.jam || '')}"><td>${i + 1}</td><td>${esc(h.nama)}</td>
@@ -4943,6 +4960,7 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
       <td>${h.status && !kunci ? `<button type="button" class="btn" data-gh="${esc(h.nama)}" aria-label="Hapus absensi"><i class="fa-solid fa-trash"></i></button>` : ''}</td>
       <td class="gj"><small>Jam ke: <b>${ringkasJam(angkaJam(h.jam)) || '-'}</b></small><div>${[...Array(13).keys()].map(n => `<button type="button" data-jamke="${n}" aria-pressed="${angkaJam(h.jam).includes(n)}" ${kunci}>${n}</button>`).join('')}</div>${kunci ? '' : '<button type="button" class="btn" data-tukar>Tukar jam</button>'}</td></tr>`).join('');
     $('gSemua').disabled = $('gSimpan').disabled = !!kunci;
+    $('gHarian').querySelectorAll('tr[data-nama]').forEach(aturJam);
     gambarTukar();
     berubah = false;
   }
@@ -5950,5 +5968,6 @@ html body #rekapguru #pIsi table :is(th,td):last-child{width:auto!important}
 #rekapguru p.kini{background:#f59e0b33;border-radius:6px}
 html body #gTukar .btn{padding:4px 10px!important;min-height:0;margin:2px 0!important;font-size:.7rem}
 </style>
+<style>#gTukar hr{border:0;border-top:1px solid #8886;margin:10px 0}#rekapguru .gj button[data-jamke]:disabled{opacity:.35}</style>
 </body>
 </html>
