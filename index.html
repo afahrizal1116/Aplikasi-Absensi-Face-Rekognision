@@ -5673,7 +5673,7 @@ html body #sapa .kotak .nama{color:#86efac!important;-webkit-text-fill-color:#86
 @media(min-width:900px){html body #sapa .kotak{width:460px}html body #sapa p{font-size:1.05rem}html body #sapa .salam{font-size:1.6rem}html body #sapa .nama{font-size:1.4rem}}
 </style>
 <script>
-/* Gaya default diatur admin; perubahan pengguna hanya berlaku sampai halaman dimuat ulang */
+/* Default diatur admin; pilihan pribadi berlaku per perangkat sampai pergantian hari (WIB) */
 (() => {
   const simpanan = () => { try { return localStorage.getItem('gayaDefault') || ''; } catch { return ''; } };
   const dipilih = id => $(id).querySelector('.dipilih')?.dataset.v;
@@ -5681,44 +5681,76 @@ html body #sapa .kotak .nama{color:#86efac!important;-webkit-text-fill-color:#86
   const sakelar = () => [...$('panelGaya').querySelectorAll('input[type=checkbox]')];
   const kunci = c => c.dataset.efek || c.id;
   const baca = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
-  let terpasang = '';
   const pasang = teks => {
     let d; try { d = JSON.parse(teks); } catch { return; }
     if (!d) return;
-    terpasang = teks;
     klik('pTema', d.tema); klik('pLatar', d.latar); klik('pTransisi', d.transisi); klik('pKursor', d.kursor);
     sakelar().forEach(c => { if (kunci(c) in (d.sakelar || {})) { c.checked = d.sakelar[kunci(c)]; c.dispatchEvent(new Event('change')); } });
     $('wReset').click();
     ['wAksen', 'wLatar'].forEach(i => { if (d[i]) { $(i).value = d[i]; $(i).dispatchEvent(new Event('change')); } });
   };
+  const ambilGaya = () => JSON.stringify({ tema: document.body.dataset.theme, latar: document.body.dataset.latar, transisi: document.body.dataset.transisi,
+    kursor: dipilih('pKursor'), wAksen: baca('wAksen'), wLatar: baca('wLatar'),
+    sakelar: Object.fromEntries(sakelar().map(c => [kunci(c), c.checked])) });
+  const nama = () => user?.username || user?.nama || '';
+  const kunciHari = () => 'gayaHari:' + nama();
+  const pribadi = () => { try { const p = JSON.parse(localStorage.getItem(kunciHari())); return nama() && p.tgl === hariIni() ? p.gaya : ''; } catch { return ''; } };
+  const tanda = () => nama() + '|' + hariIni() + '|' + (pribadi() || simpanan());
+  let kini = '';
+  const segarkan = () => {
+    if (tanda() === kini) return;
+    kini = tanda();
+    pasang(pribadi() || simpanan());
+  };
   $('panelGaya').insertAdjacentHTML('beforeend', `<h4>Gaya default</h4>
     <button type="button" class="btn btn-accent" id="gSimpan" hidden><i class="fa-solid fa-floppy-disk"></i> Jadikan default untuk semua</button>
     <button type="button" class="btn pucat" id="gPulih" style="margin-top:8px"><i class="fa-solid fa-rotate-left"></i> Kembali ke default</button>
-    <p class="redup">Pilihan lain hanya sementara setelah default disimpan.</p>`);
+    <p class="redup">Pilihan Anda berlaku di perangkat ini sampai hari berganti.</p>`);
   const cekAdmin = () => { $('gSimpan').hidden = user?.role !== 'Admin'; };
   ['pointerenter', 'focusin', 'pointerdown'].forEach(e => $('panelGaya').addEventListener(e, cekAdmin));
   document.addEventListener('click', e => { if (e.target.closest('#bGaya, #bTema')) cekAdmin(); });
-  $('gPulih').onclick = () => simpanan() ? pasang(simpanan()) : Swal.fire('Belum ada default', 'Admin belum menyimpan gaya default.', 'info');
+  $('gPulih').onclick = () => {
+    if (!simpanan()) return Swal.fire('Belum ada default', 'Admin belum menyimpan gaya default.', 'info');
+    try { localStorage.removeItem(kunciHari()); } catch {}
+    kini = ''; segarkan();
+    notif('Tema default berhasil diterapkan.', 'sukses');
+  };
   $('gSimpan').onclick = async () => {
-    const nilai = JSON.stringify({ tema: document.body.dataset.theme, latar: document.body.dataset.latar, transisi: document.body.dataset.transisi,
-      kursor: dipilih('pKursor'), wAksen: baca('wAksen'), wLatar: baca('wLatar'),
-      sakelar: Object.fromEntries(sakelar().map(c => [kunci(c), c.checked])) });
+    const nilai = ambilGaya();
     try {
       const j = await api('pengaturan_simpan', { kunci: 'gayaDefault', nilai });
       if (!j.sukses) return Swal.fire('Gagal', j.pesan, 'error');
-      terpasang = nilai;
-      localStorage.setItem('gayaDefault', nilai);
+      try { localStorage.setItem('gayaDefault', nilai); localStorage.removeItem(kunciHari()); } catch {}
       window.dataTambahan = { ...window.dataTambahan, pengaturan: j.pengaturan };
-      Swal.fire('Tersimpan', 'Gaya ini menjadi default semua perangkat.', 'success');
+      kini = tanda();
+      notif('Tema default berhasil diterapkan untuk semua.', 'sukses');
+      Swal.fire('Berhasil', 'Gaya ini menjadi default semua perangkat.', 'success');
     } catch { galat(); }
   };
+  let jeda;
+  const catat = () => {
+    clearTimeout(jeda);
+    jeda = setTimeout(() => {
+      if (!nama()) return;
+      try {
+        localStorage.setItem(kunciHari(), JSON.stringify({ tgl: hariIni(), gaya: ambilGaya() }));
+        kini = tanda();
+        notif('Tema berhasil diterapkan di perangkat ini untuk hari ini.', 'sukses');
+      } catch { notif('Tema diterapkan, tetapi tidak bisa disimpan di perangkat ini.', 'ingat'); }
+    }, 500);
+  };
+  // isTrusted: hanya perubahan dari pengguna, bukan klik otomatis oleh skrip
+  document.addEventListener('click', e => { if (e.isTrusted && e.target.closest('#panelGaya [data-v], #wReset')) catat(); }, true);
+  document.addEventListener('change', e => { if (e.isTrusted && e.target.closest('#panelGaya input, #tema')) catat(); }, true);
   const asli = window.terapkanTambahan;
   window.terapkanTambahan = (...a) => {
     const d = window.dataTambahan?.pengaturan?.gayaDefault;
-    if (d && d !== terpasang) { try { localStorage.setItem('gayaDefault', d); } catch {} pasang(d); }
+    if (d) { try { localStorage.setItem('gayaDefault', d); } catch {} }
+    segarkan();
     return asli?.(...a);
   };
-  pasang(simpanan());
+  segarkan();
+  setInterval(segarkan, 2000); // setelah login dan saat hari berganti
 })();
 </script>
 </body>
