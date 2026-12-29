@@ -5826,10 +5826,19 @@ html body #sapa .kotak .nama{color:#86efac!important;-webkit-text-fill-color:#86
 </script>
 <!-- ===== TAMBAHAN: suara login/alert, satu notifikasi, nama guru ===== -->
 <style>
-html body #rekapguru #gHarian td:nth-child(2),html body #rekapguru #gRekap td:nth-child(2),html body #rekapguru #gJam td:nth-child(2){font-size:1rem!important;font-weight:700;text-align:left!important;padding-left:2px!important}
-html body #rekapguru #gRekap th:nth-child(2),html body #rekapguru #gJam th:nth-child(2){text-align:left!important;padding-left:2px!important}
+/* Pembatas antara tombol dan daftar guru */
+html body #rekapguru table:has(#gHarian){border-top:3px solid var(--accent-color,#2563eb);margin-top:14px;padding-top:4px}
+/* Nama diperbesar hanya di absensi harian */
+html body #rekapguru #gHarian td:nth-child(2){font-size:1rem!important;font-weight:700;text-align:left!important}
+/* Tabel rekap: ukuran nama sama dengan isi lain */
+html body #rekapguru #gRekap :is(th,td):nth-child(2),html body #rekapguru #gJam :is(th,td):nth-child(2){font-size:inherit!important;font-weight:inherit;text-align:left!important;padding-left:6px!important}
 #rekapguru #gJam table{width:100%}
-@media(max-width:600px){html body #rekapguru #gJam th:first-child,html body #rekapguru #gJam td:first-child{width:20px}html body #rekapguru #gJam th:nth-child(2){width:50%}}
+@media(max-width:600px){
+html body #rekapguru #gHarian tr{padding:10px 6px!important}
+html body #rekapguru #gHarian td:nth-child(2){padding:0 0 4px!important}
+html body #rekapguru #gJam :is(th,td):first-child{width:20px}
+html body #rekapguru #gJam th:nth-child(2){width:50%}
+}
 </style>
 <script>
 (() => {
