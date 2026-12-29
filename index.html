@@ -5672,5 +5672,54 @@ html body #sapa .kotak .salam{color:#fde047!important;-webkit-text-fill-color:#f
 html body #sapa .kotak .nama{color:#86efac!important;-webkit-text-fill-color:#86efac!important}
 @media(min-width:900px){html body #sapa .kotak{width:460px}html body #sapa p{font-size:1.05rem}html body #sapa .salam{font-size:1.6rem}html body #sapa .nama{font-size:1.4rem}}
 </style>
+<script>
+/* Gaya default diatur admin; perubahan pengguna hanya berlaku sampai halaman dimuat ulang */
+(() => {
+  const simpanan = () => { try { return localStorage.getItem('gayaDefault') || ''; } catch { return ''; } };
+  const dipilih = id => $(id).querySelector('.dipilih')?.dataset.v;
+  const klik = (id, v) => $(id).querySelector(`[data-v="${v}"]`)?.click();
+  const sakelar = () => [...$('panelGaya').querySelectorAll('input[type=checkbox]')];
+  const kunci = c => c.dataset.efek || c.id;
+  const baca = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+  let terpasang = '';
+  const pasang = teks => {
+    let d; try { d = JSON.parse(teks); } catch { return; }
+    if (!d) return;
+    terpasang = teks;
+    klik('pTema', d.tema); klik('pLatar', d.latar); klik('pTransisi', d.transisi); klik('pKursor', d.kursor);
+    sakelar().forEach(c => { if (kunci(c) in (d.sakelar || {})) { c.checked = d.sakelar[kunci(c)]; c.dispatchEvent(new Event('change')); } });
+    $('wReset').click();
+    ['wAksen', 'wLatar'].forEach(i => { if (d[i]) { $(i).value = d[i]; $(i).dispatchEvent(new Event('change')); } });
+  };
+  $('panelGaya').insertAdjacentHTML('beforeend', `<h4>Gaya default</h4>
+    <button type="button" class="btn btn-accent" id="gSimpan" hidden><i class="fa-solid fa-floppy-disk"></i> Jadikan default untuk semua</button>
+    <button type="button" class="btn pucat" id="gPulih" style="margin-top:8px"><i class="fa-solid fa-rotate-left"></i> Kembali ke default</button>
+    <p class="redup">Pilihan lain hanya sementara setelah default disimpan.</p>`);
+  const cekAdmin = () => { $('gSimpan').hidden = user?.role !== 'Admin'; };
+  ['pointerenter', 'focusin', 'pointerdown'].forEach(e => $('panelGaya').addEventListener(e, cekAdmin));
+  document.addEventListener('click', e => { if (e.target.closest('#bGaya, #bTema')) cekAdmin(); });
+  $('gPulih').onclick = () => simpanan() ? pasang(simpanan()) : Swal.fire('Belum ada default', 'Admin belum menyimpan gaya default.', 'info');
+  $('gSimpan').onclick = async () => {
+    const nilai = JSON.stringify({ tema: document.body.dataset.theme, latar: document.body.dataset.latar, transisi: document.body.dataset.transisi,
+      kursor: dipilih('pKursor'), wAksen: baca('wAksen'), wLatar: baca('wLatar'),
+      sakelar: Object.fromEntries(sakelar().map(c => [kunci(c), c.checked])) });
+    try {
+      const j = await api('pengaturan_simpan', { kunci: 'gayaDefault', nilai });
+      if (!j.sukses) return Swal.fire('Gagal', j.pesan, 'error');
+      terpasang = nilai;
+      localStorage.setItem('gayaDefault', nilai);
+      window.dataTambahan = { ...window.dataTambahan, pengaturan: j.pengaturan };
+      Swal.fire('Tersimpan', 'Gaya ini menjadi default semua perangkat.', 'success');
+    } catch { galat(); }
+  };
+  const asli = window.terapkanTambahan;
+  window.terapkanTambahan = (...a) => {
+    const d = window.dataTambahan?.pengaturan?.gayaDefault;
+    if (d && d !== terpasang) { try { localStorage.setItem('gayaDefault', d); } catch {} pasang(d); }
+    return asli?.(...a);
+  };
+  pasang(simpanan());
+})();
+</script>
 </body>
 </html>
